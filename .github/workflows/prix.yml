@@ -430,6 +430,16 @@ jobs:
                               k2 = base(c[1]); L = noms.get(k2, [])
                               if pris[k2] < len(L):
                                   lien[c[0]] = L[pris[k2]]; pris_tous.add(L[pris[k2]]); pris[k2] += 1; n += 1
+                          # noms presque identiques (ex. « Brillant » / « Brilliant ») : seulement s'il n'y a qu'une correspondance
+                          import difflib
+                          for c in reste:
+                              if c[0] in lien:
+                                  continue
+                              libres_noms = [k for k, L in noms.items() if pris[k] < len(L)]
+                              proche = difflib.get_close_matches(base(c[1]), libres_noms, n=2, cutoff=0.93)
+                              if len(proche) == 1:
+                                  L = noms[proche[0]]
+                                  lien[c[0]] = L[pris[proche[0]]]; pris_tous.add(lien[c[0]]); pris[proche[0]] += 1; n += 1
                       elif re.fullmatch(r'BT\d+', sid):
                           print(sid, ': pas encore sur Cardmarket')
                   if n:
@@ -553,6 +563,49 @@ jobs:
                                       tr2[cid] = round(g.get('trend') or 0, 2)
                           break
               print('%s : %d cartes avec un prix sur %d (extensions %s)' % (sid, sum(1 for c in t if c.startswith(sid + '-')), len(cartes), exts[:3]))
+          # cartes promo de l'appli (listes PROMO_JP = E9002-…, PROMO_EN = E9001-…) : « FP-081 », « FP-077 · version 1 »,
+          # « FB09-010 · version 1 », « Marqueur E-123 ». Toutes les versions d'un code, hors boosters FB, sont rangées
+          # par idProduct : sans version = la 1re ; « version N » = la N+1e (ou la Ne si la liste n'a pas la carte sans version).
+          try:
+              tous = collections.defaultdict(list)
+              for e in par:
+                  for code, ids in par[e].items():
+                      tous[code].extend(ids)
+              srcapp = open('docs/index.html', encoding='utf-8').read()
+              rxp = re.compile(r'^(?:Marqueur )?((?:FB|FS|SB|ST)\d\d-\d{2,3}|FP-\d{3}|E-\d{2,3})(?: · version (\d+))?$')
+              for var in ('PROMO_JP', 'PROMO_EN'):
+                  mm = re.search(r'const %s=(\[\[.*?\]\]);' % var, srcapp, re.S)
+                  if not mm:
+                      print(var, ': liste introuvable'); continue
+                  items, sans = [], set()
+                  for cid, lab in json.loads(mm.group(1)):
+                      m2 = rxp.match(str(lab).strip())
+                      if m2:
+                          items.append((cid, m2.group(1), int(m2.group(2) or 0)))
+                          if not m2.group(2):
+                              sans.add(m2.group(1))
+                  n0 = 0
+                  for cid, code, ver in items:
+                      k = ver if code in sans else max(0, ver - 1)
+                      ids = sorted(set(tous.get(code, [])))
+                      if len(ids) <= k:
+                          continue
+                      g = G.get(ids[k])
+                      v, src = meilleur(g, k == 0)
+                      if v is None:
+                          continue
+                      t[cid] = round(v, 2); n0 += 1
+                      lo = (g or {}).get('low')
+                      if isinstance(lo, (int, float)) and not isinstance(lo, bool) and lo > 0:
+                          l2[cid] = round(lo, 2)
+                      if src in ('trend', 'trend-foil', 'milieu'):
+                          f = '-foil' if src.endswith('-foil') else ''
+                          a[cid] = [round(g.get(x + f) or 0, 2) for x in ('avg30', 'avg7', 'avg1')]
+                          if src == 'milieu':
+                              tr2[cid] = round(g.get('trend') or 0, 2)
+                  print('%s : %d cartes promo avec un prix sur %d' % (var, n0, len(items)))
+          except Exception as ex:
+              print('cartes promo : impossible (%s)' % ex)
           if not t:
               print('aucun prix trouvé : je ne change rien.'); sys.exit(0)
           sortie['t'].update(t)

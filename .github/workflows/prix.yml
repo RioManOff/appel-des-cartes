@@ -379,7 +379,7 @@ jobs:
                   if 'idProduct' in p and 'idExpansion' in p:
                       parexp[p['idExpansion']].append(p)
               nz = lambda s: re.sub(r'[^a-z0-9]', '', html.unescape(s).lower().replace('&', 'and'))
-              base = lambda nom: nz(re.sub(r'\s*\((SLR|SPR|SCR|GDR|SR|CR|Foil|Non-Foil)\)\s*$', '', nom))
+              base = lambda nom: nz(re.sub(r'\s*\((SLR|SPR|SCR|GDR|SR|CR|Foil|Non-Foil|Concept Rare|Secret Rare|God Rare|Special Rare|Super Rare)\)\s*$', '', nom))
               pris_tous = set(lien.values())
               def libres_de(e):
                   noms = collections.defaultdict(list)
@@ -466,8 +466,8 @@ jobs:
           if len(t) < 1000:
               print('trop peu de prix Masters reconnus (%d) : je ne change rien.' % len(t)); sys.exit(0)
           try:
-              # on ne compte pas les prix des autres collections ajoutés plus loin (codes D…) : sinon la comparaison est faussée
-              avant = len([k for k in json.load(open('docs/prix_ms.json', encoding='utf-8')).get('t', {}) if not re.match(r'D\d', k)])
+              # on ne compte pas les prix ajoutés plus loin (autres collections D…, cartes promo E9001/E9002…) : sinon la comparaison est faussée
+              avant = len([k for k in json.load(open('docs/prix_ms.json', encoding='utf-8')).get('t', {}) if not re.match(r'[DE]\d', k)])
           except Exception:
               avant = 0
           if avant and len(t) < 0.9 * avant:

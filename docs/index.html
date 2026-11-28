@@ -3382,7 +3382,7 @@ html:is([data-ly=tab],[data-ly=pc]) .v-cart,html:is([data-ly=tab],[data-ly=pc]) 
 .cg-ph.err img{display:none}
 .cg-ph.err::after{content:'📷 Photo indisponible';display:block;padding:28px 12px;font-size:13px;opacity:.7}
 .gphv{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.94);padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
-.gphv img{max-width:100vw;max-height:100vh;object-fit:contain}
+.gphv img{max-width:100vw;max-height:100vh;object-fit:contain} .gphv{touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden} .gphv img{transform-origin:center center;will-change:transform;cursor:zoom-in;-webkit-user-drag:none} .gphv.gz-on img{cursor:grab} .gphh{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);padding:6px 12px;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;font-size:12px;white-space:nowrap;pointer-events:none;transition:opacity .3s} .gphv.gz-on .gphh{opacity:0}
 .gphx{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:20px}
 /* GPH2 */
 .chc .chpb{flex:none;width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line,rgba(255,255,255,.12));background:var(--cd,rgba(255,255,255,.06));font-size:20px;line-height:1;cursor:pointer;align-self:flex-end}
@@ -8871,7 +8871,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='28 nov. 2026 · 151';
+const BUILD='28 nov. 2026 · 152';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 
@@ -11330,10 +11330,39 @@ function gphPick(){let i=document.getElementById('gph-f');if(!i){i=document.crea
 function gphView(p){const v=document.createElement('div');v.id='gphv';v.className='gphv';v.setAttribute('role','dialog');v.setAttribute('aria-label','Photo');
  v.innerHTML=`<img src="${esc(gphUrl(p))}" alt="Photo envoyée dans le chat"><button type="button" class="gphx" aria-label="Fermer">✕</button>`;document.body.appendChild(v)}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
- const v=document.getElementById('gphv');if(v&&v.contains(t)){e.stopPropagation();v.remove();return}
+ const v=document.getElementById('gphv');if(v&&v.contains(t)){e.stopPropagation();if(t.closest('.gphx')||(t===v&&!GZ.mv&&GZ.s<=1.01))gphClose();return}
  if(t.closest('[data-gcphoto]')){e.stopPropagation();e.preventDefault();gphPick();return}
  const p=t.closest('[data-gcph]');if(p){e.stopPropagation();e.preventDefault();gphView(p.dataset.gcph)}},true);
-document.addEventListener('keydown',e=>{const v=document.getElementById('gphv');if(v&&e.key==='Escape'){e.stopPropagation();v.remove()}},true);
+document.addEventListener('keydown',e=>{const v=document.getElementById('gphv');if(v&&e.key==='Escape'){e.stopPropagation();gphClose()}},true);
+/* ===== GPHZ : zoom sur les photos du chat (pincer avec 2 doigts, double appui, glisser, molette sur PC) ===== */
+const GZ={s:1,x:0,y:0,mv:false,pt:new Map(),p0:null,lt:0,lx:0,ly:0};
+function gphClose(){const v=document.getElementById('gphv');if(v)v.remove();GZ.pt.clear();GZ.p0=null}
+function gzApply(anim){const v=document.getElementById('gphv'),im=v&&v.querySelector('img');if(!im)return;
+ const W=im.offsetWidth*GZ.s,H=im.offsetHeight*GZ.s,mx=Math.max(0,(W-innerWidth)/2),my=Math.max(0,(H-innerHeight)/2);
+ GZ.x=Math.min(mx,Math.max(-mx,GZ.x));GZ.y=Math.min(my,Math.max(-my,GZ.y));
+ im.style.transition=anim?'transform .2s ease':'none';im.style.transform=`translate(${GZ.x}px,${GZ.y}px) scale(${GZ.s})`;v.classList.toggle('gz-on',GZ.s>1.01)}
+function gzTo(ns,cx,cy,anim){ns=Math.min(6,Math.max(1,ns));const ox=cx-innerWidth/2,oy=cy-innerHeight/2,k=ns/GZ.s;
+ GZ.x=ox-(ox-GZ.x)*k;GZ.y=oy-(oy-GZ.y)*k;GZ.s=ns;if(ns===1){GZ.x=0;GZ.y=0}gzApply(anim)}
+{const g0=gphView;gphView=function(p){g0(p);Object.assign(GZ,{s:1,x:0,y:0,mv:false,p0:null,lt:0});GZ.pt.clear();
+ const v=document.getElementById('gphv');if(!v)return;v.insertAdjacentHTML('beforeend','<div class="gphh">Pince avec 2 doigts ou touche 2 fois pour zoomer</div>');
+ const im=v.querySelector('img');im.draggable=false;
+ v.addEventListener('pointerdown',e=>{if(e.target.closest('.gphx'))return;GZ.pt.set(e.pointerId,{x:e.clientX,y:e.clientY});GZ.mv=false;
+  if(GZ.pt.size===2){const [a,b]=[...GZ.pt.values()];GZ.p0={d:Math.hypot(a.x-b.x,a.y-b.y)||1,s:GZ.s,x:GZ.x,y:GZ.y,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2}}
+  else{GZ.p0=null;GZ.sx=e.clientX;GZ.sy=e.clientY;GZ.bx=GZ.x;GZ.by=GZ.y}});
+ v.addEventListener('pointermove',e=>{if(!GZ.pt.has(e.pointerId))return;GZ.pt.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(GZ.pt.size>=2&&GZ.p0){const [a,b]=[...GZ.pt.values()],d=Math.hypot(a.x-b.x,a.y-b.y),q=GZ.p0;GZ.mv=true;
+   const ns=Math.min(6,Math.max(1,q.s*d/q.d)),ox=q.cx-innerWidth/2,oy=q.cy-innerHeight/2,k=ns/q.s,mx=(a.x+b.x)/2-q.cx,my=(a.y+b.y)/2-q.cy;
+   GZ.s=ns;GZ.x=ox-(ox-q.x)*k+mx;GZ.y=oy-(oy-q.y)*k+my;gzApply(false)}
+  else if(GZ.pt.size===1){const dx=e.clientX-GZ.sx,dy=e.clientY-GZ.sy;if(Math.abs(dx)+Math.abs(dy)>8)GZ.mv=true;if(GZ.s>1.01){GZ.x=GZ.bx+dx;GZ.y=GZ.by+dy;gzApply(false)}}});
+ const up=e=>{if(!GZ.pt.has(e.pointerId))return;GZ.pt.delete(e.pointerId);
+  if(GZ.pt.size===1){const [a]=[...GZ.pt.values()];GZ.p0=null;GZ.sx=a.x;GZ.sy=a.y;GZ.bx=GZ.x;GZ.by=GZ.y}
+  if(GZ.pt.size===0&&!GZ.mv&&e.type==='pointerup'){const n=Date.now();
+   if(n-GZ.lt<320&&Math.hypot(e.clientX-GZ.lx,e.clientY-GZ.ly)<40){GZ.lt=0;GZ.mv=true;gzTo(GZ.s>1.01?1:2.5,e.clientX,e.clientY,true);return}
+   GZ.lt=n;GZ.lx=e.clientX;GZ.ly=e.clientY}};
+ v.addEventListener('pointerup',up);v.addEventListener('pointercancel',up);
+ v.addEventListener('wheel',e=>{e.preventDefault();gzTo(GZ.s*(e.deltaY<0?1.2:1/1.2),e.clientX,e.clientY,false)},{passive:false});
+ v.addEventListener('dblclick',e=>e.preventDefault())}}
+/* ===== GPHZ:END ===== */
 /* ===== GPH:END ===== */
 /* ===== GPH2 : photos dans les messages privés + aperçus lisibles (notifications, réponses, listes) ===== */
 const tkPlain=b=>String(b||'').replace(/⟦img:[^⟧]*⟧?/g,'📷 Photo').replace(/⟦bk1\|([^|⟧]*)[^⟧]*⟧?/g,'📒 Classeur « $1 »');
@@ -12698,6 +12727,7 @@ const TG={n:'Nouveau',a:'Amélioré',c:'Corrigé'};
 
 /* ---------- le journal : une entrée par version (la plus récente en haut) ---------- */
 const MJV=[
+{"v": 152, "d": "2026-11-28", "it": [["a", "🔍", "Zoom sur les photos du chat", "Touche une photo du chat Général ou d’un message privé : pince avec 2 doigts ou touche 2 fois pour zoomer, puis glisse pour te déplacer. La croix ✕ ou un appui à côté de la photo la ferme.", ""]]},
 {"v": 151, "d": "2026-11-28", "it": [["n", "✨", "BT32 : les 3 God Rares", "Les 3 God Rares (GDR) de BT32 sont ajoutées, avec leur prix Cardmarket. Les Concept Rares de BT32 ont aussi leur prix.", "coll"]]},
 {"v": 150, "d": "2026-11-28", "it": [["n", "💶", "Prix plus justes", "Fini les prix gonflés par une vente bizarre sur Cardmarket. Dans la fiche d’une carte, tu vois maintenant « À partir de » (le moins cher en vente) et la « Tendance des prix », comme sur Cardmarket. La BT32 et des promos Masters ont maintenant un prix.", "coll"]]},
 {"v": 147, "d": "2026-11-25", "it": [["n", "🎲", "Nouveaux Boosters", "L’onglet Boosters est refait : le paquet flotte sur scène aux couleurs de la série, tu choisis Booster, Display ou Case avec le temps d’attente en direct, et un gros bouton pour ouvrir. Duel, tournoi, boutique et collection virtuelle en un appui.", "luck"]]},

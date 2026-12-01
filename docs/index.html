@@ -3988,7 +3988,7 @@ function finCalc(inp){const sales=inp.sales||[],buys=inp.buys||[],exp=inp.exp||[
   ledger,issues,checks,
   nSales:sales.length,nUnknown:nUnk,unknownCA:finR2(unkCA),dup,dupBuy,dupSale,warn}}
 /* ===== FIN-CALC:END ===== */
-const mkX=v=>({fav:v.fav||{},sell:v.sell||{},sales:v.sales||[],upg:v.upg||{},act:v.act||{},buys:v.buys||[],exp:finMigExp(v.exp),fin:finNorm(v.fin,v.exp),bud:v.bud||0,duel:v.duel||{w:0,l:0,d:0},trash:v.trash||[],opened:v.opened||{},adj:v.adj&&typeof v.adj==='object'&&!Array.isArray(v.adj)?v.adj:{},soon:v.soon||[],added:v.added||{},cd:v.cd&&typeof v.cd==='object'?v.cd:{},db:dbNorm(v.db),al:alNorm(v.al),pp:ppNorm(v.pp),tour:tourNorm(v.tour),ms:msNorm(v.ms),msd:msdNorm(v.msd),game:v.game==='ms'?'ms':'fw',en:v.en&&typeof v.en==='object'&&!Array.isArray(v.en)?v.en:{},ens:v.ens&&typeof v.ens==='object'&&!Array.isArray(v.ens)?v.ens:{},fwed:v.fwed==='en'?'en':'jp',msen:v.msen&&typeof v.msen==='object'&&!Array.isArray(v.msen)?v.msen:{},msed:v.msed==='en'?'en':'fr',shc:v.shc&&typeof v.shc==='object'&&!Array.isArray(v.shc)?v.shc:{}});
+const mkX=v=>({fav:v.fav||{},sell:v.sell||{},sales:v.sales||[],upg:v.upg||{},act:v.act||{},buys:v.buys||[],exp:finMigExp(v.exp),fin:finNorm(v.fin,v.exp),bud:v.bud||0,duel:v.duel||{w:0,l:0,d:0},trash:v.trash||[],opened:v.opened||{},adj:v.adj&&typeof v.adj==='object'&&!Array.isArray(v.adj)?v.adj:{},soon:v.soon||[],added:v.added||{},cd:v.cd&&typeof v.cd==='object'?v.cd:{},db:dbNorm(v.db),al:alNorm(v.al),pp:ppNorm(v.pp),tour:tourNorm(v.tour),ms:msNorm(v.ms),msd:msdNorm(v.msd),game:v.game==='ms'?'ms':'fw',en:v.en&&typeof v.en==='object'&&!Array.isArray(v.en)?v.en:{},ens:v.ens&&typeof v.ens==='object'&&!Array.isArray(v.ens)?v.ens:{},fwed:v.fwed==='en'?'en':'jp',msen:v.msen&&typeof v.msen==='object'&&!Array.isArray(v.msen)?v.msen:{},msed:v.msed==='en'?'en':'fr',shc:v.shc&&typeof v.shc==='object'&&!Array.isArray(v.shc)?v.shc:{},adv:v.adv&&typeof v.adv==='object'&&!Array.isArray(v.adv)&&v.adv.o&&typeof v.adv.o==='object'?{y:+v.adv.y||0,o:v.adv.o}:undefined,cdb:v.cdb&&typeof v.cdb==='object'&&!Array.isArray(v.cdb)?v.cdb:{},refok:v.refok?1:0,refs:Array.isArray(v.refs)?v.refs:[],refby:typeof v.refby==='string'?v.refby:'',shcd:v.shcd?1:0});
 let X=mkX({});try{const v=JSON.parse(localStorage.getItem('fb_x')||'null');if(v){if(!(v.fin&&v.fin.v>=FIN_VER)){try{if(!localStorage.getItem('fb_x_bak_v1'))localStorage.setItem('fb_x_bak_v1',localStorage.getItem('fb_x'));if(!localStorage.getItem('fb_x_bak_v2')&&v.fin&&v.fin.v===2)localStorage.setItem('fb_x_bak_v2',localStorage.getItem('fb_x'))}catch(e){}}X=mkX(v)}}catch(e){}
 const toTrash=(t,label,data)=>{X.trash.unshift({id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t,d:new Date().toISOString(),label,data});X.trash=X.trash.slice(0,60);saveX()};
 const nb=v=>parseFloat(String(v||'').replace(',','.'))||0,eur=v=>(v<0?'−':'')+Math.abs(v).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €',today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
@@ -8871,7 +8871,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='1 déc. 2026 · 157';
+const BUILD='1 déc. 2026 · 159';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 
@@ -9734,7 +9734,7 @@ function dzArtLite(c){const q=msOwn(c[0]);let im='';try{im=PH[c[0]]||MS_CI[c[0]]
 let DZI=null;
 function dzFind(W,have){if(!W.length||typeof DZ_SETS==='undefined')return [];
  if(!DZI){DZI=[];try{fdRaw('')}catch(e){}
-  DZ_SETS.forEach(st=>{const sn=st.n;st.c.forEach(c=>{const nm=c[1],x=/ DA$/.test(nm)?' dramatic art dramatique':/ SP$/.test(nm)?' super parallele parallel':/ P$/.test(nm)?' parallele parallel':'';
+  DZ_SETS.forEach(st=>{if(st.id==='D99001')return;const sn=st.n;st.c.forEach(c=>{const nm=c[1],x=/ DA$/.test(nm)?' dramatic art dramatique':/ SP$/.test(nm)?' super parallele parallel':/ P$/.test(nm)?' parallele parallel':'';
    DZI.push({id:c[0],name:nm,h:cxN(nm+' '+sn+x)});try{if(FDRAW&&!FDRAW[c[0]])FDRAW[c[0]]=[c,st]}catch(e){}})})}
  const H=new Set(have.map(c=>c.id)),out=[];for(const x of DZI){if(!H.has(x.id)&&W.every(t=>x.h.includes(t)))out.push({id:x.id,name:x.name})}return out}
 
@@ -12053,6 +12053,16 @@ function cxNoF(id,nm){const em=/^Energy marker (E\d*-\d+)(?: · version (\d+))?/
 /* ===== DZ-TH : couvertures des anciennes collections chargées à part (page plus légère) ===== */
 (function(){fetch('dz-th.json').then(r=>r.ok?r.json():{}).then(T=>{for(const k in T)if(!DZ_TH[k])DZ_TH[k]=T[k];if(DZ_TH[330]&&!DZ_TH[9330])DZ_TH[9330]=DZ_TH[330];if(document.querySelector('.sheet'))try{render()}catch(e){}}).catch(()=>{})})();
 /* ===== DZ-TH:END ===== */
+/* ===== DZDA : série « Dramatic Art » des Heroes — les cartes DA de toutes les séries réunies (mêmes cartes, même collection), photos dans D99001.json ===== */
+(function(){try{const C=DZ_COL[199];if(!C||DZ_BY['D99001'])return;const L=[];
+ DZ_SETS.forEach(st=>{if(!/Heroes/.test(st.dz.col))return;st.c.forEach(c=>{if(/ DA$/.test(c[1]||''))L.push([c[0],c[1],'C'])})});
+ if(!L.length)return;
+ const s={id:'D99001',n:C.n+' · Dramatic Art',dz:{cat:C.cat,idc:199,col:C.n,ser:'Dramatic Art (toutes les séries)',r:'local',n:L.length,w:3},c:L};
+ DZ_SETS.push(s);DZ_BY[s.id]=s;C.s.push(s);window.DZDA=new Set(L.map(c=>c[0]))}catch(e){}})();
+{const h1=msHi;msHi=function(k){try{if(window.DZDA&&DZDA.has(k)&&S.mss==='D99001'){if(MS_CI[k])return;return dzHi('D99001')}}catch(e){}return h1(k)}}
+{const f0=cxNoF;cxNoF=function(id,nm){try{if(window.DZDA&&DZDA.has(id)&&nm)return String(nm).replace(/[<>&"]/g,'')}catch(e){}return f0.apply(this,arguments)}}
+{const o0=dzOwnMap;dzOwnMap=function(){const m=o0();try{if(window.DZDA){let n=0;DZDA.forEach(id=>{if(msOwn(id)>0)n++});m.D99001=n}}catch(e){}return m}}
+
 
 phLoad();pxCache();msPxCache();render();pxNet();msPxLoad();
 </script>
@@ -12914,6 +12924,8 @@ const TG={n:'Nouveau',a:'Amélioré',c:'Corrigé'};
 
 /* ---------- le journal : une entrée par version (la plus récente en haut) ---------- */
 const MJV=[
+{"v": 159, "d": "2026-12-01", "it": [["c", "🎄", "Calendrier de l’Avent", "Les cases ouvertes et les boosters bonus restent bien gardés quand tu fermes et rouvres l’appli.", "home"]]},
+{"v": 158, "d": "2026-12-01", "it": [["n", "✨", "Série Dramatic Art", "Les 73 cartes Dramatic Art des Heroes sont réunies dans une seule série : choisis la série et tape « Dramatic ». Ce sont les mêmes cartes que dans leurs séries d’origine : les cocher ici les coche aussi là-bas.", ""]]},
 {"v": 157, "d": "2026-12-01", "it": [["f", "🔎", "Recherche dans les anciennes séries", "« Rechercher une carte » trouve maintenant aussi les anciennes séries : Heroes, Carddass, cartes américaines… Tape par exemple BM11-ASEC, ou « dramatic » pour toutes les Dramatic Art.", "find"]]},
 {"v": 156, "d": "2026-12-01", "it": [["n", "❄️", "Ambiance de Noël", "Tout le mois de décembre : de la neige tombe doucement, et l’en-tête passe en rouge et vert avec une guirlande. Tu peux couper la neige dans Réglages.", "set"]]},
 {"v": 155, "d": "2026-12-01", "it": [["n", "🎄", "Calendrier de l’Avent", "Sur l’accueil, du 1er au 24 décembre : une case à ouvrir chaque jour, avec des boosters, displays et points en plus pour tes boosters virtuels. Le 24, une case entière !", "home"], ["n", "🤝", "Parrainage", "Sur l’accueil : partage ton lien. Quand un ami crée son compte avec, vous recevez chacun 1 display virtuel offert.", "home"]]},

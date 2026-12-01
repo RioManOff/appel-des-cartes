@@ -5662,9 +5662,9 @@ document.addEventListener('click',ev=>{if(S.tab!=='luck')return;const t=ev.targe
 /* ===== cases de collection (style classeur) ===== */
 const RPR={'FB02-141_ALT':'FB01-066','FB02-142_ALT':'FS01-15','FB02-143_ALT':'FS03-15','FB02-144_ALT':'FS04-16','FB03-141_ALT':'FB01-016','FB03-142_ALT':'FB01-049','FB03-143_ALT':'FS04-09','FB04-131_ALT':'FB03-077','FB04-132_ALT':'FB03-102','FB04-133_ALT':'FB03-137','FB05-121_ALT':'FB01-014','FB05-122_ALT':'FB01-049','FB05-123_ALT':'FB01-077','FB05-124_ALT':'FB02-035','FB05-125_ALT':'FB02-044','FB05-126_ALT':'FB02-089','FB05-127_ALT':'FB02-135','FB05-128_ALT':'FB03-020','FB05-129_ALT':'FB03-042','FB05-130_ALT':'FB03-125','FB05-131_ALT':'FB04-091','FB05-132_ALT':'FB04-109','FB05-133_ALT':'FS05-16','FB06-121_ALT':'FB03-039','FB06-122_ALT':'FB04-002','FB06-123_ALT':'FB05-115','FB07-123_ALT':'FB04-095','FB07-124_ALT':'FP-027','FB07-125_ALT':'FS05-03','FB08-123_ALT':'FB02-049','FB08-124_ALT':'FB02-104','FB08-125_ALT':'FB04-105'};
 function csCell(id,name,px,own,cardBtnHtml,decA,incA){
-  const rp=RPR[id];const tg=rp?null:/[_-](ALT\d?|SPR|SCR\w*|[A-Z]{2,4})$/.exec(id);if(tg)tg.index=tg.index;
+  const dzl=/^[DE]\d+-\d+$/.test(id)&&name&&!/^Carte n°/.test(name)?name:'';const rp=RPR[id];const tg=rp||dzl?null:/[_-](ALT\d?|SPR|SCR\w*|[A-Z]{2,4})$/.exec(id);if(tg)tg.index=tg.index;
   const ic=`<span class="cs-ic"><u class="${X.fav[id]?'f':''}">♥</u><u class="${X.sell[id]?'s':''}">⇄</u>${X.upg[id]?'<u class="u">🔧</u>':''}</span>`;
-  return `<div class="tile cs${own>0?' has':''}" title="${esc(name||id)}"><div class="cs-a">${cardBtnHtml}<button class="adj m" ${decA} aria-label="Retirer une carte">−</button><button class="adj p" ${incA} aria-label="Ajouter une carte">+</button><span class="cs-q">${own||0}</span></div><div class="cs-h"><b>${esc(rp?rp:tg?id.slice(0,tg.index).replace('-',' '):id.replace('-',' '))}</b>${ic}${rp?'<span class="cs-t">RÉIMP.</span>':tg?`<span class="cs-t">${esc(tg[1])}</span>`:''}<span class="cs-p">${px?eur(px):'—'}</span><span class="cs-e" aria-hidden="true">✎</span></div></div>`}
+  return `<div class="tile cs${own>0?' has':''}" title="${esc(name||id)}"><div class="cs-a">${cardBtnHtml}<button class="adj m" ${decA} aria-label="Retirer une carte">−</button><button class="adj p" ${incA} aria-label="Ajouter une carte">+</button><span class="cs-q">${own||0}</span></div><div class="cs-h"><b>${esc(dzl||(rp?rp:tg?id.slice(0,tg.index).replace('-',' '):id.replace('-',' ')))}</b>${ic}${rp?'<span class="cs-t">RÉIMP.</span>':tg?`<span class="cs-t">${esc(tg[1])}</span>`:''}<span class="cs-p">${px?eur(px):'—'}</span><span class="cs-e" aria-hidden="true">✎</span></div></div>`}
 function csPages(list,fn,own){
   if(!list.length)return '';let o='';
   for(let i=0;i<list.length;i+=9){const pg=list.slice(i,i+9),ok=pg.every(c=>own(c)>0);
@@ -8871,7 +8871,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='1 déc. 2026 · 156';
+const BUILD='1 déc. 2026 · 157';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 
@@ -9728,6 +9728,16 @@ const lk2Up=e=>{const t=LK2.t;if(!t||e.pointerId!==t.id)return;LK2.t=null;const 
  if(t.h)LK2.sw=Date.now()};
 document.addEventListener('pointerup',lk2Up,{passive:true});document.addEventListener('pointercancel',lk2Up,{passive:true});
 /* ===== LK2:END ===== */
+/* ===== DZFIND : « Rechercher une carte » cherche aussi dans les anciennes séries (Heroes, Carddass, cartes américaines…) ===== */
+function dzArtLite(c){const q=msOwn(c[0]);let im='';try{im=PH[c[0]]||MS_CI[c[0]]||''}catch(e){}
+ return `<div class="art r-U ${q?'':'miss'}">${im?`<img class="cimg" decoding="async" src="${bU('m'+c[0],im)}" alt="${esc(c[1])}" draggable="false">`:p3(msNum(c[0]))}${q>1?`<span class="qty">×${q}</span>`:''}</div>`}
+let DZI=null;
+function dzFind(W,have){if(!W.length||typeof DZ_SETS==='undefined')return [];
+ if(!DZI){DZI=[];try{fdRaw('')}catch(e){}
+  DZ_SETS.forEach(st=>{const sn=st.n;st.c.forEach(c=>{const nm=c[1],x=/ DA$/.test(nm)?' dramatic art dramatique':/ SP$/.test(nm)?' super parallele parallel':/ P$/.test(nm)?' parallele parallel':'';
+   DZI.push({id:c[0],name:nm,h:cxN(nm+' '+sn+x)});try{if(FDRAW&&!FDRAW[c[0]])FDRAW[c[0]]=[c,st]}catch(e){}})})}
+ const H=new Set(have.map(c=>c.id)),out=[];for(const x of DZI){if(!H.has(x.id)&&W.every(t=>x.h.includes(t)))out.push({id:x.id,name:x.name})}return out}
+
 /* ===== XMAS : ambiance de Noël en décembre (bandes rouge et vert, guirlande, neige) — coupable dans Réglages ===== */
 const xmasMonth=()=>new Date(window.ADV_NOW||Date.now()).getMonth()===11;
 const xmasOn=()=>{try{return localStorage.getItem('fb_xmas')!=='0'}catch(e){return true}};
@@ -9916,8 +9926,8 @@ let FDRAW=null;const fdRaw=id=>{if(!FDRAW){FDRAW={};MS_SETS.forEach(t=>t.c.forEa
 find=function(){const W=cxWords(S.fq||''),q=W.length;let fw=[],ms=[];
  if(q){fw=cards.filter(c=>{const h=cxN([c.name,c.id,c.n,c.rar,c.ver,c.ext,serNm(c.ext)].join(' '));return W.every(t=>h.includes(t))});
   try{msBindInit()}catch(e){}
-  ms=MS_ALL.filter(c=>{const r=fdRaw(c.id),h=cxN([c.id,r?r[0][1]:c.name,c.rar,c.ext,r?r[1].n:'','promo'.repeat(c.ext==='PROMO'?1:0)].join(' '));return W.every(t=>h.includes(t))})}
- const n=fw.length+ms.length,msT=c=>{const r=fdRaw(c.id);if(!r)return '';return csCell(c.id,c.name,msPx(c.id),msOwn(c.id),`<button class="card" data-fdms="${esc(c.id)}" aria-label="${esc(c.id)} · ${esc(r[1].n)}" style="width:100%">${msArt(r[0])}</button>`,'data-ms="dec" data-id="'+esc(c.id)+'"','data-ms="inc" data-id="'+esc(c.id)+'"')};
+  ms=MS_ALL.filter(c=>{const r=fdRaw(c.id),h=cxN([c.id,r?r[0][1]:c.name,c.rar,c.ext,r?r[1].n:'','promo'.repeat(c.ext==='PROMO'?1:0),/ DA$/.test(c.id)?'dramatic art dramatique da':'',/ SP$/.test(c.id)?'super parallele parallel sp':/ P$/.test(c.id)?'parallele parallel':''].join(' '));return W.every(t=>h.includes(t))})}
+ ms=ms.concat(dzFind(W,ms));const n=fw.length+ms.length,msT=c=>{const r=fdRaw(c.id);if(!r)return '';return csCell(c.id,c.name,msPx(c.id),msOwn(c.id),`<button class="card" data-fdms="${esc(c.id)}" aria-label="${esc(/^[DE]\d+-/.test(c.id)?c.name:c.id)} · ${esc(r[1].n)}" style="width:100%">${/^[DE]\d+-/.test(c.id)?dzArtLite(r[0]):msArt(r[0])}</button>`,'data-ms="dec" data-id="'+esc(c.id)+'"','data-ms="inc" data-id="'+esc(c.id)+'"')};
  const sec=(t,l)=>l.length?`<h3 style="margin:16px 2px 6px">${t} <small class="sub">${l.length>120?'120 premières sur '+l.length:l.length}</small></h3>`:'';
  return header()+`<h2>Rechercher une carte</h2><input type="search" id="fq" placeholder="🔎 Nom ou numéro dans toutes les séries" value="${esc(S.fq)}" aria-label="Rechercher">`
   +(q?`<div class="sub" style="margin-top:8px">${n} carte${n>1?'s':''}${n?'':' · essaie le numéro seul (187) ou un mot du nom'}</div>`
@@ -12904,6 +12914,7 @@ const TG={n:'Nouveau',a:'Amélioré',c:'Corrigé'};
 
 /* ---------- le journal : une entrée par version (la plus récente en haut) ---------- */
 const MJV=[
+{"v": 157, "d": "2026-12-01", "it": [["f", "🔎", "Recherche dans les anciennes séries", "« Rechercher une carte » trouve maintenant aussi les anciennes séries : Heroes, Carddass, cartes américaines… Tape par exemple BM11-ASEC, ou « dramatic » pour toutes les Dramatic Art.", "find"]]},
 {"v": 156, "d": "2026-12-01", "it": [["n", "❄️", "Ambiance de Noël", "Tout le mois de décembre : de la neige tombe doucement, et l’en-tête passe en rouge et vert avec une guirlande. Tu peux couper la neige dans Réglages.", "set"]]},
 {"v": 155, "d": "2026-12-01", "it": [["n", "🎄", "Calendrier de l’Avent", "Sur l’accueil, du 1er au 24 décembre : une case à ouvrir chaque jour, avec des boosters, displays et points en plus pour tes boosters virtuels. Le 24, une case entière !", "home"], ["n", "🤝", "Parrainage", "Sur l’accueil : partage ton lien. Quand un ami crée son compte avec, vous recevez chacun 1 display virtuel offert.", "home"]]},
 {"v": 154, "d": "2026-12-01", "it": [["n", "🎲", "Boosters : choisis ta série comme dans Collection", "En haut de Boosters, il y a maintenant les drapeaux Japonais, Français et Anglais. Touche un drapeau, puis choisis ta série dans la bande « Mes séries », avec le % de ta collection virtuelle.", "luck"], ["n", "📚", "Nouvelle collection virtuelle", "La collection virtuelle a le même écran que ta Collection : le % de la série, les raretés, Full Set, Master Set, les doubles et les filtres Toutes / Obtenues / Manquantes / Doubles.", "luck"]]},

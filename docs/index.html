@@ -7248,9 +7248,9 @@ const cp2=n=>String(n).padStart(2,'0'),cymd=d=>d.getFullYear()+'-'+cp2(d.getMont
 const cdKey=(k,t)=>{const d=new Date(t===undefined?Date.now():t);return k==='pack'?cymd(d):k==='box'?cymd(new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7)):d.getFullYear()+'-'+cp2(d.getMonth()+1)};
 /* prochaine remise à zéro : demain 00h, lundi 00h, le 1er du mois suivant 00h */
 const cdNext=(k,t)=>{const d=new Date(t===undefined?Date.now():t);return k==='pack'?new Date(d.getFullYear(),d.getMonth(),d.getDate()+1):k==='box'?new Date(d.getFullYear(),d.getMonth(),d.getDate()+7-(d.getDay()+6)%7):new Date(d.getFullYear(),d.getMonth()+1,1)};
-const cdOk=k=>(X.cd||{})[k]!==cdKey(k),cdLeft=k=>Math.max(0,cdNext(k).getTime()-Date.now());
+const cdOk=k=>(X.cd||{})[k]!==cdKey(k)||cdBon(k)>0,cdBon=k=>Math.max(0,+((X.cdb||{})[k])||0),cdLeft=k=>Math.max(0,cdNext(k).getTime()-Date.now());
 const cdFmt=ms=>{const s=Math.max(1,Math.ceil(ms/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?d+' j '+h+' h':h?h+' h '+cp2(m)+' min':m?m+' min '+cp2(s%60)+' s':s+' s'};
-function cdTake(k){if(!cdOk(k)){toast('⏳ '+CDI[k].nx+' dans '+cdFmt(cdLeft(k)));return false}X.cd=X.cd&&typeof X.cd==='object'?X.cd:{};X.cd[k]=cdKey(k);saveX();return true}
+function cdTake(k){if(!cdOk(k)){toast('⏳ '+CDI[k].nx+' dans '+cdFmt(cdLeft(k)));return false}X.cd=X.cd&&typeof X.cd==='object'?X.cd:{};if(X.cd[k]===cdKey(k)){X.cdb=X.cdb&&typeof X.cdb==='object'?X.cdb:{};X.cdb[k]=cdBon(k)-1}else X.cd[k]=cdKey(k);saveX();return true}
 /* un booster / display / case commencé reste sur l'appareil : si on quitte l'appli, on le reprend là où on s'était arrêté */
 let PARK={};try{const v=JSON.parse(localStorage.getItem('fb_vop')||'null');if(v&&typeof v==='object')PARK=v}catch(e){}
 Object.keys(PARK).forEach(k=>{const o=PARK[k];if(!CDI[k]||!o||!Array.isArray(o.packs)||!o.packs.length||o.packs.every(x=>x.st))delete PARK[k]});
@@ -7269,7 +7269,7 @@ const cdImg=k=>k==='pack'?PACKIMG[HX()]:k==='box'?DISPIMG[HX()]:CASEIMG;
 function cdBtn(k,first,duel){const I=CDI[k],pk=cdPend(k),st=first?'':'margin-top:8px;',img=pimg(cdImg(k),'','height:34px;max-width:60px;object-fit:contain;flex:none'),
  row=(a,b)=>`<span style="display:flex;align-items:center;justify-content:center;gap:10px;text-align:left">${img}<span><b>${a}</b><small style="display:block;margin-top:2px;font-weight:500;font-size:12px;opacity:.85">${b}</small></span></span>`;
  if(pk){const n=pk.packs.filter(x=>x.st).length,t=pk.packs.length;return `<button class="btn" style="${st}" data-oresume="${k}">${row('▶ Reprendre '+(pk.duel?'ton duel ('+I.n+' '+pk.ext+')':I.art+' '+pk.ext),t>1?n+' / '+t+' boosters ouverts':'Pas encore ouvert')}</button>`}
- if(cdOk(k))return `<button class="btn" style="${st}" ${duel?'data-dlgo':'data-oi'}="${k}">${row(duel?CDL[k][1]:CDL[k][0]+HX()+CDX[k],'Disponible · 1 par '+I.sh+(k==='case'&&!duel?' · 12 displays':''))}</button>`;
+ if(cdOk(k))return `<button class="btn" style="${st}" ${duel?'data-dlgo':'data-oi'}="${k}">${row(duel?CDL[k][1]:CDL[k][0]+HX()+CDX[k],((X.cd||{})[k]===cdKey(k)?'🎁 Bonus · '+cdBon(k)+' en réserve':'Disponible · 1 par '+I.sh+(cdBon(k)?' · 🎁 +'+cdBon(k)+' en réserve':''))+(k==='case'&&!duel?' · 12 displays':''))}</button>`;
  return `<button class="btn alt" style="${st}" data-cdlock="${k}" aria-disabled="true">${row('⏳ '+I.nx+' dans <span data-cdt="'+k+'">'+cdFmt(cdLeft(k))+'</span>',I.lim+' · '+I.back)}</button>`}
 /* en fin d'ouverture : « ouvrir un autre » si c'est permis, sinon le décompte */
 function cdAfter(k,duel,lab){const I=CDI[k];if(cdOk(k))return `<button class="btn" style="margin-top:12px" ${duel?'data-dlgo':'data-oi'}="${k}">${lab}</button>`;
@@ -7758,7 +7758,7 @@ return `<div class="panel" style="margin-top:10px"><b>📊 Tes tirages</b>${per(
 const virtVal=e=>{const AL=cards.concat(HMA()),f=l=>l.reduce((a,c)=>a+(VIRT.q[c.id]||0)*HP(c),0),np=AL.filter(c=>VIRT.q[c.id]>0&&!HP(c)).length;return `<div class="panel" style="margin-top:10px">💰 Valeur virtuelle ${e} : <b>${eur(f(HS(e)))}</b> · toutes séries : <b>${eur(f(AL))}</b><div class="sub">Calculée avec le prix de la fiche, sinon le prix Cardmarket (${np} carte${np>1?'s':''} tirée${np>1?'s':''} sans prix, comptée${np>1?'s':''} 0 €).</div></div>`};
 function virtView(){mhImgs();const e=HX(),all=HS(e),own=all.filter(c=>VIRT.q[c.id]>0),l=(S.hzo?own:all).map(c=>({...c,own:VIRT.q[c.id]||0})),tot=Object.values(VIRT.q).reduce((a,x)=>a+x,0);
 return header()+`<button class="btn alt" style="margin-bottom:8px;text-align:left" data-vback>← Mode hasard</button><h2 style="margin-top:0">📚 Collection virtuelle</h2><div class="panel">Boosters ouverts : <b>${HZM()?(VIRT.bs||{})[e]||0:VIRT.b}</b> · cartes tirées : <b>${tot}</b><div class="sub">Séparée de ta vraie collection : elle ne se remplit qu'en ouvrant des boosters ici.</div></div>${pullStats()}
-${mhSwitch()}${HZM()?mhPick():serBar('margin:10px 0;text-align:left',e)}
+${lk2Flags()}${HZM()?mhBar():serBar('margin:10px 0;text-align:left',e)}${lk2Rail(HZM(),e)}
 ${own.length===all.length?celeb(e):''}<div class="panel">Obtenues : <b>${own.length} / ${all.length}</b> (${pct(own.length,all.length)} %)<div class="bar"><i style="width:${pct(own.length,all.length)}%"></i></div></div>
 ${virtVal(e)}<div class="row" style="margin-top:10px"><button class="chip" aria-pressed="${S.hzo}" data-vown>Seulement obtenues</button></div>
 <div class="grid" style="margin-top:8px">${l.map(c=>`<div class="tile"><div class="card">${art(c)}<div class="meta">${c.name}<br><span>${c.id}${c.rar?' · '+c.rar:''}</span></div></div></div>`).join('')||'<p class="sub" style="grid-column:1/-1">Rien pour le moment. Ouvre un booster !</p>'}</div>
@@ -8428,7 +8428,7 @@ function hmGift(){let m=ONL.mem||0;if(!m){try{m=parseInt(localStorage.getItem('f
   +(m?`<div class="gift-b" role="progressbar" aria-valuemin="0" aria-valuemax="${GIFT_N}" aria-valuenow="${Math.min(m,GIFT_N)}" aria-label="Membres inscrits"><i style="width:${p}%"></i></div>`:'')
   +(done?'':`<div class="gift-a">${SBS?'':'<button type="button" class="btn" data-cmlogin>Je crée mon compte</button>'}<button type="button" class="btn alt" data-giftsh>📣 Inviter des amis</button></div>`)+`</section>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-giftsh]');if(!b)return;e.stopPropagation();
- const t='🎁 Tirage au sort quand L’Appel des Cartes atteint '+GIFT_N+' membres : une protection imprimée en 3D au choix à gagner ! Appli gratuite pour gérer ta collection Dragon Ball : '+SITE;
+ const t='🎁 Tirage au sort quand L’Appel des Cartes atteint '+GIFT_N+' membres : une protection imprimée en 3D au choix à gagner ! Appli gratuite pour gérer ta collection Dragon Ball : '+refUrl();
  if(navigator.share)navigator.share({text:t}).catch(()=>{});else copyText(t).then(ok=>toast(ok?'Message copié : colle-le à tes amis ✓':'Copie impossible ici'))},true);
 
 /* ===== 100 · Scellés : encart « Protège ton display » vers la Boutique ===== */
@@ -8871,7 +8871,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='29 nov. 2026 · 153';
+const BUILD='1 déc. 2026 · 155';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 
@@ -9694,7 +9694,7 @@ function lk2(){const ms=HZM(),e=HX(),k=lk2Kind(),I=CDI[k],p=cdPend(k),ok=cdOk(k)
   return `<button type="button" class="lk2-k ${st.c}" data-lkk="${kk}" aria-pressed="${kk===k}" aria-label="${lab}, ${sub}, ${st.c==='ok'?'disponible':st.c==='go'?'à reprendre':'en attente'}"><span class="lk2-ki" aria-hidden="true">${im?`<img src="${im}" alt="" decoding="async" draggable="false">`:`<i>${ic}</i>`}</span><b>${lab}</b><small>${sub}</small><span class="lk2-ks">${st.t}</span></button>`}).join('');
  let cta;
  if(p){const n=p.packs.filter(x=>x.st).length,t=p.packs.length;cta=`<button type="button" class="lk2-go go" data-oresume="${k}"><b>▶ Reprendre ${p.duel?'ton duel':I.art} ${esc(p.ext)}</b><small>${t>1?n+' / '+t+' boosters ouverts':'Pas encore ouvert'}</small></button>`}
- else if(ok)cta=`<button type="button" class="lk2-go" data-oi="${k}"><b>Ouvrir ${k==='case'?'une case':k==='box'?'un display':'un booster'} ${esc(e)}</b><small>Disponible · 1 par ${I.sh}</small></button>`;
+ else if(ok)cta=`<button type="button" class="lk2-go" data-oi="${k}"><b>Ouvrir ${k==='case'?'une case':k==='box'?'un display':'un booster'} ${esc(e)}</b><small>${(X.cd||{})[k]===cdKey(k)?'🎁 Bonus · '+cdBon(k)+' en réserve':'Disponible · 1 par '+I.sh+(cdBon(k)?' · 🎁 +'+cdBon(k)+' en réserve':'')}</small></button>`;
  else cta=`<button type="button" class="lk2-go wait" data-cdlock="${k}" aria-disabled="true"><b>⏳ ${I.nx} dans <span data-cdt="${k}">${cdFmt(cdLeft(k))}</span></b><small>${I.lim} · ${I.back}</small></button><button type="button" class="lk2-alt" data-shop>🛒 En attendant, la boutique n’a pas d’attente · 🪙 ${fr(pts)}</button>`;
  const badge=p?(here?'<em class="pend" aria-hidden="true">▶</em>':''):ok?'':'<em aria-hidden="true">⏳</em>',act=p?(here?`data-oresume="${k}"`:''):ok?`data-oi="${k}"`:`data-cdlock="${k}"`;
  const stage=`<section class="lk2-st lk2-${k}${p?(here?' pend':''):ok?'':' lock'}" style="--cr:${rgb}" aria-label="Série ${esc(e)}, ${nm}">`
@@ -9708,8 +9708,8 @@ function lk2(){const ms=HZM(),e=HX(),k=lk2Kind(),I=CDI[k],p=cdPend(k),ok=cdOk(k)
   `<button type="button" class="lk2-m virt" data-vopen><i aria-hidden="true">📚</i><b>Collection virtuelle</b><small>${fr(dist)} carte${dist>1?'s':''} · ${fr(opened)} booster${opened>1?'s':''} ouvert${opened>1?'s':''}</small></button>`].join('');
  const rules=ms?`Ouvre des boosters Masters virtuels de ${MH_N} cartes (édition française). Taux estimés d’après les observations de la communauté (Bandai ne les publie pas) : 7 communes, 3 peu communes, 1 carte foil, 1 emplacement rare qui peut devenir SR, SPR, SCR… Un display = 24 boosters (au moins une SR ou mieux), une case = 12 displays.`
   :`Boosters de 6 cartes, comme un paquet japonais. Taux estimés d’après des observations de la communauté (Bandai ne les publie pas). Un display = 24 boosters, une case = 12 displays.`;
- return header()+`<h2 class="lk2-sr">Boosters</h2><div class="lk2-row"><div class="lk2-sw" role="group" aria-label="Jeu"><button type="button" data-hzg="fw" aria-pressed="${!ms}">Fusion World</button><button type="button" data-hzg="ms" aria-pressed="${ms}">Masters et autres</button></div><button type="button" class="lk2-pts" data-shop aria-label="Boutique virtuelle, ${pts} points">🪙 <b>${fr(pts)}</b></button></div>`
-  +stage+`<div class="lk2-ks3" role="group" aria-label="Que veux-tu ouvrir ?">${tiles}</div>`+cta+(S.celeb===e?celeb(e):'')+stockPanel()
+ return header()+`<h2 class="lk2-sr">Boosters</h2>${lk2Flags()}`
+  +stage+lk2Rail(ms,e)+`<div class="lk2-ks3" role="group" aria-label="Que veux-tu ouvrir ?">${tiles}</div>`+cta+(S.celeb===e?celeb(e):'')+stockPanel()
   +`<div class="lk2-ms">${modes}</div>`
   +`<details class="lk2-ru"><summary>ⓘ Règles et taux</summary><p>Des boosters pour de faux : les cartes vont dans ta collection virtuelle, jamais dans la vraie.</p><p>${rules}</p><p>⏳ 1 booster par jour (00h) · 1 display par semaine (lundi 00h) · 1 case par mois (le 1er, 00h), partagés entre Fusion World et Masters. Un duel compte comme une ouverture ; la boutique 🛒 n’a pas d’attente.</p></details>`
   +(ms?mhPickSheet():'')}
@@ -9728,6 +9728,147 @@ const lk2Up=e=>{const t=LK2.t;if(!t||e.pointerId!==t.id)return;LK2.t=null;const 
  if(t.h)LK2.sw=Date.now()};
 document.addEventListener('pointerup',lk2Up,{passive:true});document.addEventListener('pointercancel',lk2Up,{passive:true});
 /* ===== LK2:END ===== */
+/* ===== ADV : calendrier de l'Avent (1er → 24 décembre, une case par jour, heure de l'appareil) ===== */
+const ADVR={B:['🎲','1 booster en plus','pack'],D:['📦','1 display en plus','box'],C:['🎁','1 case en plus','case']};
+const ADV=['B','P120','B','P180','B','P240','D','B','P120','B','P180','B','P240','D','B','P120','B','P300','B','P240','D','B','P600','C'];
+const advNow=()=>new Date(window.ADV_NOW||Date.now()),advDay=()=>{const d=advNow();return d.getMonth()===11&&d.getDate()<=24?d.getDate():0};
+const advInfo=c=>c[0]==='P'?['🪙',c.slice(1)+' points',''] :ADVR[c];
+function advSt(){const y=advNow().getFullYear();if(!X.adv||X.adv.y!==y)X.adv={y,o:{}};return X.adv}
+function advCard(){try{const t=advDay();if(!t)return '';const A=advSt(),n=Object.keys(A.o).length;
+ const cell=d=>{const c=ADV[d-1],o=A.o[d],I=advInfo(c);
+  if(o)return `<div class="adv-c ok" role="img" aria-label="Case du ${d} décembre ouverte : ${I[1]}"><b>${d}</b><span aria-hidden="true">${I[0]}</span></div>`;
+  if(d===t)return `<button type="button" class="adv-c now" data-adv="${d}" aria-label="Ouvrir la case du ${d} décembre"><b>${d}</b><span>Ouvrir</span></button>`;
+  if(d<t)return `<div class="adv-c ms" role="img" aria-label="Case du ${d} décembre pas ouverte à temps"><b>${d}</b><span aria-hidden="true">·</span></div>`;
+  return `<div class="adv-c lk" role="img" aria-label="Case du ${d} décembre, à ouvrir ce jour-là"><b>${d}</b><span aria-hidden="true">🔒</span></div>`};
+ return `<section class="adv" aria-label="Calendrier de l’Avent"><div class="adv-h"><b>🎄 Calendrier de l’Avent</b><span>${n} / 24</span></div>`
+  +`<p class="adv-p">${A.o[t]?'Case du jour ouverte. Reviens demain pour la suivante !':'Ta case du jour t’attend : boosters, displays et points pour tes boosters virtuels.'}</p>`
+  +`<div class="adv-g">${Array.from({length:24},(_,i)=>cell(i+1)).join('')}</div></section>`}catch(e){return ''}}
+function advOverlay(){const d=S.advShow;if(!d||S.tab!=='home')return '';const I=advInfo(ADV[d-1]);
+ return `<div class="adv-o" role="dialog" aria-modal="true" aria-labelledby="advt"><div class="adv-m"><div class="adv-e" aria-hidden="true">${I[0]}</div><small>Case du ${d} décembre</small><h3 id="advt">${I[1]} !</h3>`
+  +`<p>${I[2]?'Il t’attend dans Boosters : ouvre-le quand tu veux, en plus de ton ouverture habituelle.':'Tes points sont dans la Boutique virtuelle des Boosters.'}</p>`
+  +`<button type="button" class="btn" data-go="luck">🎲 Aller aux Boosters</button><button type="button" class="btn alt" data-advx>Fermer</button></div></div>`}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-adv],[data-advx],.adv-o [data-go]');if(!b)return;
+ if(b.dataset.adv){ev.stopPropagation();const d=+b.dataset.adv;if(d!==advDay())return;const A=advSt();if(A.o[d])return;const c=ADV[d-1];
+  if(c[0]==='P'){VIRT.pts=(VIRT.pts||0)+(+c.slice(1));saveV()}else{const k=ADVR[c][2];X.cdb=X.cdb&&typeof X.cdb==='object'?X.cdb:{};X.cdb[k]=cdBon(k)+1}
+  A.o[d]=c;saveX();try{vib&&vib(30)}catch(e){}S.advShow=d;render();return}
+ if(b.dataset.advx!==undefined){ev.stopPropagation();S.advShow=0;render();return}
+ S.advShow=0},true);
+
+/* ===== REF : parrainage — lien ?parrain=pseudo ; colonne « parrain » de profiles (parrainage.sql) ===== */
+const REF_SITE='https://riomanoff.github.io/appel-des-cartes/';
+const REF={t:0,busy:false,list:[]};try{const v=JSON.parse(localStorage.getItem('fb_refl')||'null');if(Array.isArray(v))REF.list=v}catch(e){}
+function refUrl(){return SBS&&SBS.pseudo?REF_SITE+'?parrain='+encodeURIComponent(SBS.pseudo):REF_SITE}
+(function(){try{const q=new URLSearchParams(location.search),p=(q.get('parrain')||'').trim().slice(0,20);if(!p)return;
+ localStorage.setItem('fb_ref',p);q.delete('parrain');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
+ setTimeout(()=>{if(!(SBS&&SBS.pseudo&&cmLow(SBS.pseudo)===cmLow(p)))toast('🎁 '+p+' t’invite : crée ton compte pour recevoir 1 display virtuel offert')},2500)}catch(e){}})();
+const refGive=k=>{X.cdb=X.cdb&&typeof X.cdb==='object'?X.cdb:{};X.cdb[k]=cdBon(k)+1};
+async function refClaim(){let p0='';try{p0=localStorage.getItem('fb_ref')||''}catch(e){}if(!p0||X.refok)return;
+ const drop=()=>{try{localStorage.removeItem('fb_ref')}catch(e){}};
+ if(cmLow(p0)===cmLow(SBS.pseudo)){drop();return}
+ const r=await frApi('/rest/v1/profiles?select=user_id,pseudo&pseudo=ilike.'+encodeURIComponent(p0.replace(/[%*]/g,''))),p=(r||[]).find(x=>cmLow(x.pseudo)===cmLow(p0));
+ if(!p||p.user_id===SBS.uid){drop();return}
+ await frApi('/rest/v1/profiles?user_id=eq.'+SBS.uid,{method:'PATCH',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({parrain:p.user_id})});
+ const v=await frApi('/rest/v1/profiles?select=parrain&user_id=eq.'+SBS.uid),ok=!!(v&&v[0]&&v[0].parrain===p.user_id);
+ X.refok=1;if(ok){X.refby=p.pseudo;refGive('box');toast('🎁 Bienvenue ! '+p.pseudo+' t’offre 1 display virtuel : il t’attend dans Boosters')}
+ else toast('Le parrainage marche seulement pour un compte tout neuf');saveX();drop();render()}
+async function refCheck(){const r=await frApi('/rest/v1/profiles?select=user_id,pseudo&parrain=eq.'+SBS.uid+'&limit=1000');REF.list=(r||[]).map(x=>({u:x.user_id,p:x.pseudo||'?'}));
+ try{localStorage.setItem('fb_refl',JSON.stringify(REF.list))}catch(e){}
+ let done=[];try{done=JSON.parse(localStorage.getItem('fb_refs')||'[]')}catch(e){}const D=new Set([...(Array.isArray(X.refs)?X.refs:[]),...(Array.isArray(done)?done:[])]);
+ const nw=REF.list.filter(x=>!D.has(x.u));if(nw.length){nw.forEach(x=>{D.add(x.u);refGive('box')});X.refs=[...D];try{localStorage.setItem('fb_refs',JSON.stringify(X.refs))}catch(e){}saveX();
+  toast('🎉 '+(nw.length>1?nw.length+' amis ont':nw[0].p+' a')+' rejoint l’appli grâce à toi : +'+nw.length+' display'+(nw.length>1?'s':'')+' virtuel'+(nw.length>1?'s':''));render()}
+ else if(S.tab==='home')render()}
+async function refTick(){if(REF.busy||typeof SBS==='undefined'||!SBS||!SBS.uid||!SBS.pseudo)return;REF.busy=true;
+ try{if(!X.refok)await refClaim().catch(()=>{});if(Date.now()-REF.t>6e5){REF.t=Date.now();await refCheck()}}catch(e){}finally{REF.busy=false}}
+setTimeout(refTick,4000);setInterval(()=>{if(!document.hidden)refTick()},15000);
+function refCard(){const n=REF.list.length,me=typeof SBS!=='undefined'&&SBS&&SBS.pseudo;
+ return `<section class="ref" aria-label="Parrainage"><div class="ref-h"><b>🤝 Parrainage</b>${n?`<span>${n} filleul${n>1?'s':''}</span>`:''}</div>`
+  +`<p>Invite un ami avec ton lien. Quand il crée son compte, vous recevez chacun <b>1 display virtuel</b> offert.</p>`
+  +(me?`<button type="button" class="btn" data-refsh>📣 Partager mon lien</button>`:`<button type="button" class="btn" data-cmlogin>Je crée mon compte</button><small class="ref-s">Il faut un compte pour avoir ton lien.</small>`)
+  +(n?`<div class="ref-l">${REF.list.slice(0,12).map(x=>`<span>${esc(x.p)}</span>`).join('')}${n>12?`<span>+${n-12}</span>`:''}</div>`:'')
+  +(X.refby?`<small class="ref-s">Tu as été parrainé par ${esc(X.refby)}.</small>`:'')+`</section>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-refsh]');if(!b)return;e.stopPropagation();
+ const t='🐉 Rejoins-moi sur L’Appel des Cartes, l’appli gratuite pour ta collection Dragon Ball ! Crée ton compte avec mon lien et on reçoit chacun 1 display virtuel offert : '+refUrl();
+ if(navigator.share)navigator.share({text:t}).catch(()=>{});else copyText(t).then(ok=>toast(ok?'Message copié : colle-le à tes amis ✓':'Copie impossible ici'))},true);
+try{const st=document.createElement('style');st.textContent=`
+#app .adv{position:relative;margin:14px 0;padding:14px 14px 15px;border-radius:20px;color:#fff;overflow:hidden;border:1px solid rgba(255,210,92,.45);
+ background:radial-gradient(1.5px 1.5px at 12% 18%,#fff9 50%,transparent 51%),radial-gradient(1.5px 1.5px at 78% 12%,#fff8 50%,transparent 51%),radial-gradient(2px 2px at 52% 8%,#fff6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 90% 40%,#fff7 50%,transparent 51%),radial-gradient(120% 100% at 0% 0%,#8d1426,#3a0b14 62%,#1c070b)}
+#app .adv-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+#app .adv-h b{font:800 22px/1.1 'Big Shoulders Display',Impact,sans-serif;letter-spacing:.2px}
+#app .adv-h span{font:700 14px/1 Barlow,sans-serif;color:#FFD25C}
+#app .adv-p{margin:6px 0 0;font:500 13.5px/1.4 Barlow,sans-serif;color:#ffffffd0}
+#app .adv-g{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px}
+#app .adv-c{aspect-ratio:1;min-width:0;margin:0;padding:0;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+ background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff;font:800 19px/1 'Big Shoulders Display',Impact,sans-serif}
+#app .adv-c span{font:700 11px/1 Barlow,sans-serif;opacity:.9}
+#app .adv-c.ok{background:rgba(255,210,92,.16);border-color:rgba(255,210,92,.45)}#app .adv-c.ok span{font-size:15px;opacity:1}
+#app .adv-c.lk{opacity:.5}#app .adv-c.ms{opacity:.28}
+#app .adv-c.now{cursor:pointer;background:linear-gradient(180deg,#FFE08A,#F5B82E);border-color:#fff8;color:#4a1d00;box-shadow:0 0 0 3px rgba(255,210,92,.35),0 8px 18px -8px #F5B82E;animation:advp 1.6s ease-in-out infinite}
+#app .adv-c.now span{color:#4a1d00}
+#app .adv-c.now:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@keyframes advp{50%{transform:scale(1.07)}}
+#app .adv-o{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.62)}
+#app .adv-m{width:min(340px,100%);padding:22px 20px 18px;border-radius:24px;text-align:center;color:#fff;border:1px solid rgba(255,210,92,.5);
+ background:radial-gradient(120% 90% at 50% 0%,#8d1426,#2a0910 75%);animation:advin .4s cubic-bezier(.2,1.4,.4,1)}
+#app .adv-e{font-size:72px;line-height:1.1;animation:advb .7s ease-out}
+#app .adv-m small{display:block;margin-top:4px;font:700 13px/1 Barlow,sans-serif;color:#FFD25C}
+#app .adv-m h3{margin:8px 0 6px;font:800 28px/1.1 'Big Shoulders Display',Impact,sans-serif}
+#app .adv-m p{margin:0 0 14px;font:500 14px/1.45 Barlow,sans-serif;color:#ffffffd8}
+#app .adv-m .btn{margin:8px 0 0}
+@keyframes advin{from{transform:scale(.8);opacity:0}}@keyframes advb{0%{transform:scale(.3) rotate(-20deg)}70%{transform:scale(1.15) rotate(6deg)}}
+#app .ref{margin:14px 0;padding:14px;border-radius:18px;background:var(--sf);border:1px solid color-mix(in srgb,var(--gold) 35%,transparent)}
+#app .ref-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+#app .ref-h b{font:800 20px/1.1 'Big Shoulders Display',Impact,sans-serif}#app .ref-h span{font:700 13px/1 Barlow,sans-serif;color:var(--cxg,var(--gold))}
+#app .ref p{margin:6px 0 10px;font:500 14px/1.45 Barlow,sans-serif;color:var(--mu)}#app .ref p b{color:var(--tx)}
+#app .ref .btn{margin:0}#app .ref-s{display:block;margin-top:8px;font:500 12.5px/1.4 Barlow,sans-serif;color:var(--mu)}
+#app .ref-l{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#app .ref-l span{padding:5px 10px;border-radius:999px;background:color-mix(in srgb,var(--gold) 14%,transparent);font:600 13px/1 Barlow,sans-serif}
+@media (prefers-reduced-motion:reduce){#app .adv-c.now,#app .adv-m,#app .adv-e{animation:none}}`;document.head.appendChild(st)}catch(e){}
+
+try{const st=document.createElement('style');st.textContent='#app[data-tab="luck"] .sr-hd>button:not(.sr-x){display:none}';document.head.appendChild(st)}catch(e){}
+/* ===== VIRT4 : la collection virtuelle a la même tête que la Collection (drapeaux, vitrine, bande, filtres) ===== */
+function vxCtx(){const ms=HZM(),e=HX(),L=HS(e);
+ const F={own:S.vo||'',ver:S.vv||'',rar:S.vr||'',fx:'',typ:''};
+ if(ms){const set=MS_SETS.find(t=>t.id===e)||dzSet(e)||{id:e,n:e,c:[]};
+  return{ed:'ms',id:e,nm:msSetName(e)||srxName(e)||set.n||e,set,L,rgb:MS_COL[e]||'229,9,20',own:c=>VIRT.q[c.id]||0,isAlt:c=>!!c.ver&&c.ver!=='Normal',want:()=>0,px:c=>HP(c)||0,altLab:'Spéciales',F,q:'',sealed:false,pool:()=>L}}
+ return{ed:'fw',id:e,nm:serNm(e),L,rgb:srRGB(e),own:c=>VIRT.q[c.id]||0,isAlt:c=>c.ver!=='Normal',want:()=>0,px:c=>pxv(c)||0,altLab:'Alt Art',F,q:'',sealed:false,pool:()=>L}}
+virtView=function(){mhImgs();const x=vxCtx(),e=x.id,s=cxStat(x),tot=Object.values(VIRT.q).reduce((a,v)=>a+v,0),ob=HZM()?(VIRT.bs||{})[e]||0:VIRT.b;
+ let h=cxHero(x,s);
+ h=h.replace(/data-cxr="/g,'data-vr="').replace(/data-cxv="/g,'data-vv="').replace(/data-cxo="/g,'data-vo="').replace(/data-msset="/g,'data-hzx="')
+  .replace(/<button type="button" class="c4-sh"[^]*?<\/button>/,'').replace(/carte(s?) possédée(s?)<\/small>/,'carte$1 tirée$1</small>');
+ const base=x.L.filter(c=>cxPass(x,c,1)),cnt={'':base.length,y:0,n:0,d:0};for(const c of base){const o=x.own(c);if(o)cnt.y++;else cnt.n++;if(o>1)cnt.d++}
+ const l=x.F.own?base.filter(c=>cxPass(x,c)):base;
+ const seg=`<div class="cx-seg" role="group" aria-label="Quelles cartes afficher">${[['','Toutes'],['y','Obtenues'],['n','Manquantes'],['d','Doubles']].map(([v,t])=>`<button type="button" data-vo="${v}" aria-pressed="${x.F.own===v}" aria-label="${t} : ${cnt[v]}">${cxSp(t)}<b>${cnt[v]}</b></button>`).join('')}</div>`;
+ const P=[];if(x.F.rar)P.push(['vr','Rareté '+x.F.rar]);if(x.F.ver)P.push(['vv',x.F.ver==='alt'?x.altLab:'Normales']);
+ const pills=P.length?`<div class="cx-pills">${P.map(([k,t])=>`<button type="button" class="cx-pill" data-vrm="${k}" aria-label="Retirer le filtre ${esc(t)}">${esc(t)}${CXIC.x}</button>`).join('')}</div>`:'';
+ const tile=c=>{const q=x.own(c),nm=c.name||'';return `<div class="cx-t rc-${c4Rc(c.rar)}${x.isAlt(c)?' alt':''}${q?' own':''}"><div class="cx-a"><div class="card" role="img" aria-label="${esc(nm||c.id)}, ${q?q+' exemplaire'+cxS(q,''):'pas encore tirée'}">${art({...c,own:q})}</div>${q>1?`<span class="cx-st vx-q"><b>×${q}</b></span>`:''}</div><div class="cx-i"><b class="cx-no">${cxNoF(c.id,nm)}</b>${c.rar?`<span class="cx-r rc-${c4Rc(c.rar)}">${esc(c.rar)}</span>`:''}<span class="cx-px"></span><span class="cx-nm">${esc(nm)}</span></div></div>`};
+ const body=l.length?`<div class="cx-g v-grid">${l.slice(0,S.vn||216).map(tile).join('')}</div>${l.length>(S.vn||216)?`<button type="button" class="cx-more" data-vmore>Afficher plus de cartes <small>(${l.length-(S.vn||216)} restante${cxS(l.length-(S.vn||216),'')})</small></button>`:''}`
+  :`<div class="cx-empty"><b>${x.F.own==='n'&&!P.length?'Série complète : il ne te manque rien !':x.F.own==='y'&&!P.length?'Rien pour le moment. Ouvre un booster !':'Aucune carte ne correspond.'}</b></div>`;
+ return header()+`<button class="btn alt" style="margin-bottom:8px;text-align:left" data-vback>← Boosters</button><h2 style="margin-top:0">📚 Collection virtuelle</h2>`
+  +lk2Flags()+h+lk2Rail(HZM(),e)
+  +`<div class="sub vx-sum">Boosters ouverts : <b>${ob}</b> · cartes tirées : <b>${tot}</b> · séparée de ta vraie collection.</div>`
+  +(x.L.length&&s.o===x.L.length?celeb(e):'')+seg+pills+body
+  +`<button class="btn alt" style="margin-top:14px" data-vreset>🗑️ Réinitialiser la collection virtuelle</button>`+(HZM()?mhPickSheet():'')};
+document.addEventListener('click',ev=>{if(S.tab!=='luck'||!S.hzv)return;const t=ev.target,b=t.closest&&t.closest('[data-vr],[data-vv],[data-vo],[data-vrm],[data-vmore]');if(!b)return;ev.stopPropagation();const d=b.dataset;
+ if(d.vr!==undefined)S.vr=S.vr===d.vr?'':d.vr;else if(d.vv!==undefined)S.vv=S.vv===d.vv?'':d.vv;else if(d.vo!==undefined)S.vo=d.vo;
+ else if(d.vrm!==undefined){if(d.vrm==='vr')S.vr='';else S.vv=''}else if(d.vmore!==undefined){S.vn=(S.vn||216)+216}
+ render()},true);
+{const R1=render;let K='';render=function(){try{const k=S.hzv?(HZM()?'m':'f')+HX():'';if(k!==K){K=k;S.vr='';S.vv='';S.vo='';S.vn=0}}catch(e){}return R1.apply(this,arguments)}}
+try{const st=document.createElement('style');st.textContent='#app .vx-sum{margin:2px 2px 12px}#app .vx-q{pointer-events:none}';document.head.appendChild(st)}catch(e){}
+/* ===== LK2RAIL : la bande « Mes séries » de la Collection, aussi dans Boosters et la collection virtuelle (progression virtuelle) ===== */
+/* les 3 drapeaux de la Collection : Japonais = Fusion World, Français = Masters, Anglais = les deux */
+function lk2Flags(){const ms=HZM(),ed=S.hzl==='en'?'en':ms?'fr':'jp',b=(v,f,l,a)=>`<button type="button" data-hzl="${v}" aria-pressed="${ed===v}" aria-label="${a}">${FLAG[f]}<span>${l}</span></button>`;
+ return `<div class="cx-ed lk2-ed" role="group" aria-label="Choisir l’édition">${b('jp','jp','Japonais','Boosters japonais : Fusion World')}${b('fr','fr','Français','Boosters français : Masters et autres')}${b('en','gb','Anglais','Boosters anglais : Fusion World et Masters')}</div>`}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-hzl]');if(!b||S.tab!=='luck')return;ev.stopPropagation();const v=b.dataset.hzl;
+ S.hzl=v==='en'?'en':'';if(v==='jp')S.hzm=false;else if(v==='fr'){S.hzm=true;if(!S.hxm)S.hxm=MS_SETS[0].id}
+ S.celeb=null;S.mspick=false;S.pick=false;render()},true);
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('.lk2-rail [data-ext]');if(!b||S.tab!=='luck')return;ev.stopPropagation();S.hzm=false;S.ext=b.dataset.ext;S.celeb=null;S.pick=false;render()},true);
+function lk2Rail(ms,e){try{
+ const en=S.hzl==='en',FWL=()=>srOrder('luck').filter(y=>/^FB\d/.test(y.e)).sort((a,b)=>a.e<b.e?-1:1).map(y=>({id:y.e,nm:y.nm,o:y.s.o,n:y.s.n,at:`data-ext="${y.e}"`,img:'',cls:PACKIMG[y.e]?'srp-'+y.e:''})),
+  MSL=()=>mhB().map(t=>{const v=mhVs(t.id),g=MS_IMG[t.id]||{};return{id:t.id,nm:t.n,o:v.o,n:v.n,at:`data-hzx="${t.id}"`,img:g.pk||'',cls:''}});
+ const L=en?FWL().concat(MSL()):ms?MSL():FWL(); if(L.length<2)return '';const done=L.filter(y=>y.n&&y.o>=y.n).length;
+ return `<div class="c4-rh lk2-rh"><b>Mes séries</b><span>${done?done+' complète'+cxS(done,'')+' · ':''}${L.length} série${cxS(L.length,'')}</span></div><div class="c4-rail lk2-rail" role="navigation" aria-label="Changer de série">${L.map(y=>{const p=cxPc(y.o,y.n),cur=y.id===e,ok=y.n&&y.o>=y.n;
+  return `<button type="button" class="c4-ri${cur?' cur':''}${ok?' ok':''}${y.o?'':' z'}" ${y.at}${cur?' aria-current="true"':''} aria-label="${esc(y.id)} ${esc(y.nm)}, ${y.o} carte${cxS(y.o,'')} sur ${y.n} dans la collection virtuelle">`
+   +`<span class="c4-rt ${y.cls}"${y.img?` style="background-image:url(${y.img})"`:''}>${!y.img&&!y.cls?`<b>${esc(y.id)}</b>`:''}${ok?'<i>✓</i>':''}</span><span class="c4-rc">${esc(y.id)}</span><span class="c4-rb"><i style="width:${p}%"></i></span><span class="c4-rp">${p}%</span></button>`}).join('')}</div>`}catch(err){return ''}}
+
 /* ===== SHC0 : coûts de fabrication de départ des articles de la Boutique (gérant seul, une seule fois ; modifiables dans ✏️ → Coût) ===== */
 const SHC0={1:7.2,2:7.3,3:1.3,11:3,12:2.2,13:.5,14:.7,7:1.8,15:.9,16:4.4,9:4,10:3,17:.7,18:2.6,19:2.8,21:.7};
 {const R0=render;render=function(){try{if(typeof SHP!=='undefined'&&SHP.admin&&!X.shcd){X.shc=X.shc||{};for(const k in SHC0)if(X.shc[k]==null||X.shc[k]==='')X.shc[k]=SHC0[k];X.shcd=1;saveX()}}catch(e){}return R0.apply(this,arguments)}}
@@ -11615,11 +11756,11 @@ function hm2Coll(){let fo=0,fa=cards.length,mo=0,ma=0;cards.forEach(c=>{if(c.own
 homeV=function(){const H=hmHand(),TL=[['find','🔎','Recherche'],['luck','🎲','Boosters'],['bind','📒','Classeurs'],['#sealed','📦','Scellé'],['@ann','📢','Annonces'],['trade','💶','Ventes'],['budget','💰','Budget'],['print','🖨️','Liste']];
  return header()+pollBox()+remBanner()+alBanner()+greet()+hmFan(H)
  +`<div class="row hmchips">${[['best','Plus belles'],['last','Derniers ajouts'],['fav','Favoris']].map(([k,t])=>`<button class="chip" aria-pressed="${H.mode===k}" data-hf="${k}">${t}</button>`).join('')}</div>`
- +hm2Mission()+hmVal()+hm2ForYou()+hm2Coll()
+ +advCard()+hm2Mission()+hmVal()+hm2ForYou()+hm2Coll()
  +`<div class="hmcta"><button class="hmscan" data-cam><span>📷</span><b>Scanner une carte</b><small>Place la carte devant l’appareil photo</small></button><button data-hburst><span>⚡</span><b>Rafale</b><small>Saisir plusieurs numéros</small></button></div>`
  +`<div class="hmgrid">${TL.map(([k,i,t])=>`<button class="hmt" ${k[0]==='#'?'data-hgo="'+k.slice(1)+'"':k[0]==='@'?'data-annopen':'data-go="'+k+'"'}><span>${i}</span>${t}</button>`).join('')}</div>`
  +`<div class="hmhrow" style="justify-content:flex-end"><button class="chip" data-share>📤 Partager ma collection</button></div>`
- +hmGift()+dbHomeCard()
+ +hmGift()+refCard()+dbHomeCard()+advOverlay()
  +(hmMs()?`<h2 class="hmh">💶 Mes ventes</h2>`+hmMoney():(typeof AD!=='undefined'&&AD.d?adCard():''))
  +hmNews()
  +`<div class="hmsoc"><h2 class="hmh" style="margin-top:0">Retrouve RioMan0ff</h2><div class="hmlinks"><a class="hml" href="https://www.whatnot.com/user/rioman0ff" target="_blank" rel="noopener noreferrer" aria-label="Profil Whatnot de RioMan0ff (s’ouvre dans un nouvel onglet)"><span class="hmi" aria-hidden="true">${HMLG.wn}</span><span><b>Whatnot</b><small>RioMan0ff</small></span></a><a class="hml" href="https://www.instagram.com/rioman___/" target="_blank" rel="noopener noreferrer" aria-label="Profil Instagram rioman___ (s’ouvre dans un nouvel onglet)"><span class="hmi" aria-hidden="true">${HMLG.ig}</span><span><b>Instagram</b><small>rioman___</small></span></a><a class="hml" href="https://www.tiktok.com/@riomanoff0" target="_blank" rel="noopener noreferrer" aria-label="Profil TikTok de riomanoff0 (s’ouvre dans un nouvel onglet)"><span class="hmi" aria-hidden="true">${HMLG.tt}</span><span><b>TikTok</b><small>riomanoff0</small></span></a><a class="hml" href="${DISC}" target="_blank" rel="noopener noreferrer" aria-label="Discord : une idée ou un bug ? (s’ouvre dans un nouvel onglet)"><span class="hmi" aria-hidden="true">${HMLG.dc}</span><span><b>Discord</b><small>Idée ou bug ?</small></span></a></div></div>`};
@@ -12731,6 +12872,8 @@ const TG={n:'Nouveau',a:'Amélioré',c:'Corrigé'};
 
 /* ---------- le journal : une entrée par version (la plus récente en haut) ---------- */
 const MJV=[
+{"v": 155, "d": "2026-12-01", "it": [["n", "🎄", "Calendrier de l’Avent", "Sur l’accueil, du 1er au 24 décembre : une case à ouvrir chaque jour, avec des boosters, displays et points en plus pour tes boosters virtuels. Le 24, une case entière !", "home"], ["n", "🤝", "Parrainage", "Sur l’accueil : partage ton lien. Quand un ami crée son compte avec, vous recevez chacun 1 display virtuel offert.", "home"]]},
+{"v": 154, "d": "2026-12-01", "it": [["n", "🎲", "Boosters : choisis ta série comme dans Collection", "En haut de Boosters, il y a maintenant les drapeaux Japonais, Français et Anglais. Touche un drapeau, puis choisis ta série dans la bande « Mes séries », avec le % de ta collection virtuelle.", "luck"], ["n", "📚", "Nouvelle collection virtuelle", "La collection virtuelle a le même écran que ta Collection : le % de la série, les raretés, Full Set, Master Set, les doubles et les filtres Toutes / Obtenues / Manquantes / Doubles.", "luck"]]},
 {"v": 152, "d": "2026-11-28", "it": [["a", "🔍", "Zoom sur les photos du chat", "Touche une photo du chat Général ou d’un message privé : pince avec 2 doigts ou touche 2 fois pour zoomer, puis glisse pour te déplacer. La croix ✕ ou un appui à côté de la photo la ferme.", ""]]},
 {"v": 151, "d": "2026-11-28", "it": [["n", "✨", "BT32 : les 3 God Rares", "Les 3 God Rares (GDR) de BT32 sont ajoutées, avec leur prix Cardmarket. Les Concept Rares de BT32 ont aussi leur prix.", "coll"]]},
 {"v": 150, "d": "2026-11-28", "it": [["n", "💶", "Prix plus justes", "Fini les prix gonflés par une vente bizarre sur Cardmarket. Dans la fiche d’une carte, tu vois maintenant « À partir de » (le moins cher en vente) et la « Tendance des prix », comme sur Cardmarket. La BT32 et des promos Masters ont maintenant un prix.", "coll"]]},

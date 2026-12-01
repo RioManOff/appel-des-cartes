@@ -8871,7 +8871,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='1 déc. 2026 · 155';
+const BUILD='1 déc. 2026 · 156';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 
@@ -8935,7 +8935,7 @@ const thn={dark:'Sombre',light:'Clair',auto:'Automatique'}[TH]||'',snn=['Coupés
 return header()+`<h2>Réglages</h2>${status}`
  +`<div class="panel stg">${g('compte','👤','Compte et profil',lg?(SBS.pseudo||'Connecté'):'Mode local')}${g('data','💾','Mes données',bks)}</div>`
  +`<div class="panel stg">${g('aff','🎨','Affichage',thn)}${g('son','🔊','Sons et vibrations',snn)}${g('scn','📷','Scanner',SCQ?'Demande si doublon':'Ajout direct')}</div>`
- +`<div class="panel stg">${g('prix','💶','Prix des cartes',MKON?'Cardmarket activé':'Désactivé')}</div>`
+ +(xmasMonth()?`<div class="panel stg">${lrow('data-xmtg','❄️','Neige de Noël',xmasOn()?'Activée':'Coupée')}</div>`:'')+`<div class="panel stg">${g('prix','💶','Prix des cartes',MKON?'Cardmarket activé':'Désactivé')}</div>`
  +`<div class="panel stg">${g('aide','🧭','Aide et infos',BUILD)}</div>`}
 function sheet(){const c=cards.find(x=>x.id===S.sel);if(!c)return'';
 const st=(k,t)=>`<div>${t}</div><div class="stepper"><button data-${k}="-1" aria-label="Retirer">➖</button><b>${c[k==='q'?'own':'want']}</b><button data-${k}="1" aria-label="Ajouter">➕</button></div>`;
@@ -9728,6 +9728,38 @@ const lk2Up=e=>{const t=LK2.t;if(!t||e.pointerId!==t.id)return;LK2.t=null;const 
  if(t.h)LK2.sw=Date.now()};
 document.addEventListener('pointerup',lk2Up,{passive:true});document.addEventListener('pointercancel',lk2Up,{passive:true});
 /* ===== LK2:END ===== */
+/* ===== XMAS : ambiance de Noël en décembre (bandes rouge et vert, guirlande, neige) — coupable dans Réglages ===== */
+const xmasMonth=()=>new Date(window.ADV_NOW||Date.now()).getMonth()===11;
+const xmasOn=()=>{try{return localStorage.getItem('fb_xmas')!=='0'}catch(e){return true}};
+const XM={cv:null,raf:0,f:[],w:0,h:0,t:0};
+function xmasApply(){const on=xmasMonth()&&xmasOn(),R=document.documentElement;if(on)R.dataset.xmas='1';else delete R.dataset.xmas;
+ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(on&&!calm)xmasSnow();else xmasStop()}
+function xmasStop(){cancelAnimationFrame(XM.raf);XM.raf=0;if(XM.cv){XM.cv.remove();XM.cv=null}}
+function xmasSnow(){if(XM.cv)return;const cv=document.createElement('canvas');cv.id='xmas-snow';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);XM.cv=cv;
+ const g=cv.getContext('2d'),dpr=Math.min(2,window.devicePixelRatio||1);
+ const size=()=>{XM.w=innerWidth;XM.h=innerHeight;cv.width=XM.w*dpr;cv.height=XM.h*dpr;g.setTransform(dpr,0,0,dpr,0,0)};size();addEventListener('resize',size);
+ const N=Math.round(Math.min(60,Math.max(28,XM.w*XM.h/14000)));
+ const mk=y=>({x:Math.random()*XM.w,y:y===undefined?Math.random()*XM.h:y,r:.8+Math.random()*2.2,v:.25+Math.random()*.6,a:Math.random()*6.28,s:.004+Math.random()*.01,o:.35+Math.random()*.5});
+ XM.f=Array.from({length:N},()=>mk());
+ const step=t=>{XM.raf=requestAnimationFrame(step);if(document.hidden)return;const dt=Math.min(3,(t-(XM.t||t))/16.7);XM.t=t;
+  const lite=document.documentElement.dataset.theme==='light';g.clearRect(0,0,XM.w,XM.h);g.fillStyle=lite?'#7FA6C9':'#fff';
+  for(const p of XM.f){p.a+=p.s*dt;p.y+=p.v*dt;p.x+=Math.sin(p.a)*.35*dt;if(p.y>XM.h+4){Object.assign(p,mk(-4))}if(p.x<-4)p.x=XM.w+4;else if(p.x>XM.w+4)p.x=-4;
+   g.globalAlpha=p.o;g.beginPath();g.arc(p.x,p.y,p.r,0,6.283);g.fill()}g.globalAlpha=1};
+ XM.raf=requestAnimationFrame(step)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-xmtg]');if(!b)return;e.stopPropagation();
+ const on=!xmasOn();try{localStorage.setItem('fb_xmas',on?'1':'0')}catch(_){}xmasApply();toast(on?'❄️ Neige de Noël activée':'Neige de Noël coupée');render()},true);
+try{const st=document.createElement('style');st.textContent=`
+#xmas-snow{position:fixed;inset:0;width:100vw;height:100vh;z-index:3;pointer-events:none}
+html[data-xmas] header{background:linear-gradient(100deg,#000 0 84%,#D42A30 84% 87%,#000 87% 90%,#22A350 90% 92%,#000 92%)!important}
+html[data-xmas][data-theme="light"] header{background:linear-gradient(100deg,#150A0C 0 84%,#D42A30 84% 87%,#150A0C 87% 90%,#22A350 90% 92%,#150A0C 92%)!important}
+html[data-xmas] header::after{content:'';position:absolute;left:0;right:0;bottom:-6px;height:10px;pointer-events:none;
+ background:radial-gradient(circle,#FF4B4B 0 3px,transparent 3.6px) 6px 0/48px 10px repeat-x,radial-gradient(circle,#FFD25C 0 3px,transparent 3.6px) 22px 0/48px 10px repeat-x,radial-gradient(circle,#3DDC84 0 3px,transparent 3.6px) 38px 0/48px 10px repeat-x;
+ filter:drop-shadow(0 0 3px rgba(255,220,120,.75));animation:xmtw 2.4s ease-in-out infinite}
+@keyframes xmtw{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){html[data-xmas] header::after{animation:none}}`;document.head.appendChild(st)}catch(e){}
+xmasApply();setInterval(()=>{const want=xmasMonth()&&xmasOn();if(want!==!!document.documentElement.dataset.xmas)xmasApply()},60000);
+
 /* ===== ADV : calendrier de l'Avent (1er → 24 décembre, une case par jour, heure de l'appareil) ===== */
 const ADVR={B:['🎲','1 booster en plus','pack'],D:['📦','1 display en plus','box'],C:['🎁','1 case en plus','case']};
 const ADV=['B','P120','B','P180','B','P240','D','B','P120','B','P180','B','P240','D','B','P120','B','P300','B','P240','D','B','P600','C'];
@@ -12872,6 +12904,7 @@ const TG={n:'Nouveau',a:'Amélioré',c:'Corrigé'};
 
 /* ---------- le journal : une entrée par version (la plus récente en haut) ---------- */
 const MJV=[
+{"v": 156, "d": "2026-12-01", "it": [["n", "❄️", "Ambiance de Noël", "Tout le mois de décembre : de la neige tombe doucement, et l’en-tête passe en rouge et vert avec une guirlande. Tu peux couper la neige dans Réglages.", "set"]]},
 {"v": 155, "d": "2026-12-01", "it": [["n", "🎄", "Calendrier de l’Avent", "Sur l’accueil, du 1er au 24 décembre : une case à ouvrir chaque jour, avec des boosters, displays et points en plus pour tes boosters virtuels. Le 24, une case entière !", "home"], ["n", "🤝", "Parrainage", "Sur l’accueil : partage ton lien. Quand un ami crée son compte avec, vous recevez chacun 1 display virtuel offert.", "home"]]},
 {"v": 154, "d": "2026-12-01", "it": [["n", "🎲", "Boosters : choisis ta série comme dans Collection", "En haut de Boosters, il y a maintenant les drapeaux Japonais, Français et Anglais. Touche un drapeau, puis choisis ta série dans la bande « Mes séries », avec le % de ta collection virtuelle.", "luck"], ["n", "📚", "Nouvelle collection virtuelle", "La collection virtuelle a le même écran que ta Collection : le % de la série, les raretés, Full Set, Master Set, les doubles et les filtres Toutes / Obtenues / Manquantes / Doubles.", "luck"]]},
 {"v": 152, "d": "2026-11-28", "it": [["a", "🔍", "Zoom sur les photos du chat", "Touche une photo du chat Général ou d’un message privé : pince avec 2 doigts ou touche 2 fois pour zoomer, puis glisse pour te déplacer. La croix ✕ ou un appui à côté de la photo la ferme.", ""]]},

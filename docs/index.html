@@ -8871,7 +8871,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='1 déc. 2026 · 159';
+const BUILD='2 déc. 2026 · 160';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 
@@ -12314,7 +12314,7 @@ function workerMain(){
  /* cartes apprises : descripteurs quantifiés sur 8 bits, gardés sur l'appareil seulement */
  const q8=a=>{let m=0;for(let i=0;i<a.length;i++){const v=a[i]<0?-a[i]:a[i];if(v>m)m=v}const s=m/127||1,o=new Int8Array(a.length);for(let i=0;i<a.length;i++)o[i]=Math.round(a[i]/s);return[o,s]};
  const dq=(o,s)=>{const a=new Float32Array(o.length);for(let i=0;i<o.length;i++)a[i]=o[i]*s;return a};
- const lids=()=>{const s=new Set();if(index)for(let i=0;i<index.N;i++)if(index.lrn[i])s.add(index.ids[i]);return[...s]};
+ const lids=()=>{const s=new Set();if(index)for(let i=0;i<index.N;i++)if(index.lrn[i]===1)s.add(index.ids[i]);return[...s]};
  const rebuild=()=>{SC.dropRows(index,()=>true);const rs=new Set(index.ids),rows=[];for(const e of store)if(!rs.has(e.id))rows.push({id:e.id,hog:dq(e.h,e.hs),col:dq(e.c,e.cs)});SC.addRows(index,rows)};
  const saveStore=async()=>{try{await idbPut('learn',{v:1,cv,items:store})}catch(_){}};
  const loadStore=async()=>{let c=null;try{c=await idbGet('learn')}catch(_){}
@@ -12326,6 +12326,7 @@ function workerMain(){
     if(c&&c.sig===sig&&c.arr&&c.ids&&c.ids.length){ids=c.ids;descs=SC.unpackDescs(c.arr,ids.length,SC.HD,SC.CD);index=SC.makeIndex(ids,descs);await loadStore();rebuild();self.postMessage({t:'ready',n:index.N,cached:true,learned:lids()})}
     else self.postMessage({t:'need'})}
    else if(m.t==='ref'){ids.push(m.id);descs.push(SC.describeRef({w:m.w,h:m.h,d:new Uint8ClampedArray(m.buf)}))}
+   else if(m.t==='xref'){const rows=[];for(const r of (m.refs||[])){try{const d=SC.describeRef({w:r.w,h:r.h,d:new Uint8ClampedArray(r.buf)});rows.push({id:r.id,hog:d.hog,col:d.col})}catch(_){}}if(index&&rows.length){const n0=index.N;SC.addRows(index,rows);for(let i=n0;i<index.N;i++)index.lrn[i]=2}reply(m.rid,true,rows.length)}
    else if(m.t==='build'){index=SC.makeIndex(ids,descs);await loadStore();rebuild();self.postMessage({t:'ready',n:index.N,cached:false,learned:lids()});
     try{await idbPut('main',{sig,ids,arr:SC.packDescs(descs)})}catch(_){}}
    else if(m.t==='an'){const im={w:m.w,h:m.h,d:new Uint8ClampedArray(m.buf)},o=m.opt||{},r=SC.analyseStaged(index,im,m.guide,o);r.t='res';r.rid=m.rid;
@@ -12371,6 +12372,7 @@ const Eng=(()=>{
  return{
   get state(){return state},get progress(){return prog},get ready(){return state==='ready'},get n(){return nIdx},set onState(f){onSt=f},set urgent(v){urgent=!!v},
   start(){if(started)return;started=true;set('loading');if(!startWorker())startLocal()},
+   addRefs(list){if(!list||!list.length)return Promise.resolve({ok:true,k:0});if(w)return rpc({t:'xref',refs:list}).then(m=>{if(m&&m.ok)nIdx=m.n||nIdx;return m});const L=local;if(!L||!L.index)return Promise.resolve({ok:false});const rows=[];for(const r of list){try{const d=SC.describeRef({w:r.w,h:r.h,d:new Uint8ClampedArray(r.buf)});rows.push({id:r.id,hog:d.hog,col:d.col})}catch(_){}}const n0=L.index.N;SC.addRows(L.index,rows);for(let i=n0;i<L.index.N;i++)L.index.lrn[i]=2;nIdx=L.index.N;return Promise.resolve({ok:true,k:rows.length,n:L.index.N})},
   analyse(img,guide,opt){
    if(w){const rid=++seq;return new Promise((ok,ko)=>{const to=setTimeout(()=>{pend.delete(rid);ko(new Error('timeout'))},15000);
     pend.set(rid,{ok:r=>{clearTimeout(to);ok(r)},ko:e=>{clearTimeout(to);ko(e)}});const buf=img.d.buffer;w.postMessage({t:'an',rid,w:img.w,h:img.h,buf,guide,opt},[buf])})}
@@ -12385,6 +12387,26 @@ const Eng=(()=>{
 const KALL=Promise.all(MS_SETS.filter(s=>/^K/.test(s.id)).map(s=>fetch('ms-ci-'+s.id+'.json').then(r=>r.ok?r.json():{}).then(d=>{if(d._pk){KPK[s.id]=d._pk;delete d._pk}for(const k in d){if(!MS_CI[k])MS_CI[k]=d[k];if(!CARDIMG[k])CARDIMG[k]=d[k]}MS_HI[s.id]=1}).catch(()=>{}))).catch(()=>{});
 Promise.all([IMGP,MSTH,KALL]).then(()=>setTimeout(()=>{try{Eng.start()}catch(_){}},1500));
 
+
+/* ---------- anciennes séries : le scanner apprend les séries ouvertes dans la Collection (photos déjà chargées, rien de plus à télécharger) ---------- */
+const OLDX=new Set();let OLDBUSY=false;
+function oldSets(){const L=[];try{if(X.game==='ms'&&S.mss&&/^[DE]\d+$/.test(S.mss)&&dzSet(S.mss))L.push(S.mss);for(const k in DZ_HI)if(DZ_HI[k]===1&&!L.includes(k))L.push(k)}catch(_){}return L.slice(0,16)}
+/* carte en largeur (beaucoup de Carddass) : on l'apprend tournée d'un quart de tour dans les deux sens, comme elle apparaît dans le cadre */
+function oldDecode(url){return new Promise((ok,ko)=>{const im=new Image();im.onload=()=>{try{const W=im.naturalWidth,H=im.naturalHeight,out=[];
+ for(const deg of (W>H*1.05?[90,270]:[0])){const c=document.createElement('canvas');c.width=deg?H:W;c.height=deg?W:H;const g=c.getContext('2d',{willReadFrequently:true});g.translate(c.width/2,c.height/2);g.rotate(deg*Math.PI/180);g.drawImage(im,-W/2,-H/2);const d=g.getImageData(0,0,c.width,c.height);out.push({w:d.width,h:d.height,buf:d.data.buffer})}
+ ok(out)}catch(e){ko(e)}};im.onerror=()=>ko(new Error('img'));im.src=url})}
+async function oldLoad(){if(OLDBUSY)return;const sets=oldSets();if(!sets.length)return;OLDBUSY=true;
+ try{if(S.mss&&dzSet(S.mss))try{dzHi(S.mss)}catch(_){}
+  for(let t=0;t<120&&!Eng.ready&&Eng.state!=='fail';t++)await new Promise(r=>setTimeout(r,250));if(!Eng.ready)return;
+  let added=0,names=[];
+  for(const sid of sets){const st=dzSet(sid);if(!st)continue;const ids=st.c.map(c=>c[0]);
+   for(let t=0;t<60&&!ids.some(id=>MS_CI[id]);t++)await new Promise(r=>setTimeout(r,250));
+   const todo=ids.filter(id=>!OLDX.has(id)&&MS_CI[id]);if(!todo.length)continue;
+   for(let i=0;i<todo.length;i+=24){const part=[];for(const id of todo.slice(i,i+24)){try{for(const d of await oldDecode(MS_CI[id]))part.push({id,w:d.w,h:d.h,buf:d.buf})}catch(_){}}
+    try{const m=await Eng.addRefs(part);if(m&&m.ok){const u=new Set(part.map(p=>p.id));u.forEach(x=>OLDX.add(x));added+=u.size}}catch(_){}}
+   names.push((st.dz&&st.dz.ser)?(st.dz.col+' '+st.dz.ser):st.n)}
+  if(added&&ov){hint('📚 Je reconnais aussi '+(names.length===1?names[0]:names.length+' anciennes séries')+' ('+added+' cartes)')}
+ }finally{OLDBUSY=false}}
 /* ---------- outils ---------- */
 const clampn=(v,a,b)=>v<a?a:v>b?b:v,NOW=()=>performance.now(),dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 let ov=null,vid=null,stream=null,track=null,caps={},alive=false,photo=null,photoUrl=null,svgQ=null,gEl=null,tmr=0,ocrW=null,ocrFail=false,ocrBusy=false,kbOn=false;
@@ -12533,7 +12555,7 @@ function mediaEl(kind){ // 'cam' -> <video>, 'photo' -> <img>
  el.id='cs-v';if(kind==='photo'){el.className='cs-img';el.alt='Photo à analyser';el.draggable=false}else{el.setAttribute('playsinline','');el.muted=true;el.autoplay=true}
  if(old){old.srcObject=null;old.remove()}ov.insertBefore(el,ov.firstChild);vid=el;return el}
 async function open(opts){
- if(ov)return;opts=opts||{};ensureCss();Eng.urgent=true;Eng.start();
+ if(ov)return;opts=opts||{};ensureCss();Eng.urgent=true;Eng.start();try{oldLoad()}catch(_){}
  Object.assign(st,{video:null,mode:'live',sess:[],ring:[],lock:null,pick:null,thumb:null,lastAn:null,cands:[],manQ:'',manMsg:null,stick:null,free:true,goneSince:0,trackSince:0,chg:0,otherN:0,ocrAcc:{},ocrVar:0,ocrAt:0,qs:null,busy:false,auto:!!pref('auto',false),serie:X.game==='ms'?MS_SETS[0].id:(S.ext||'FB01'),photoMode:!!opts.bitmap,unkR:[],unkT:0,ctx:null,learned:null});
  ov=document.createElement('div');ov.className='cs'+(opts.bitmap?' cs_ph':'');ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Scanner de cartes');
  ov.innerHTML='<svg class="cs-qd" id="cs-q"><polygon id="cs-poly" points="" style="display:none"/></svg>'
@@ -12712,7 +12734,7 @@ function resHTML(){const c=cardOf(st.lock.id);if(!c)return'';
 function addedHTML(){const e=st.sess[st.sess.length-1];if(!e)return'';const c=cardOf(e.id);if(!c)return'';
  return'<div class="cs-ok"><div class="cs-tick">✓</div><div class="grow"><b>'+nmOf(c)+'</b><div class="cs-sub">'+(e.q>1?'+'+e.q+' · ':'')+'possédée ×'+c.own+' · '+esc(c.id)+(st.learned===e.id?' · 🧠 mémorisée':'')+'</div></div><button data-a="undo">Annuler</button><button class="p" data-a="again">＋1</button></div>'}
 function candBtns(l){return l.map(x=>{const c=cardOf(x.id);return c?'<button class="cs-cand" data-a="cand" data-id="'+c.id+'">'+art(c)+'<div>'+esc(c.id)+'</div></button>':''}).join('')}
-function unkHTML(){return'<button class="cs-x" data-a="skip" aria-label="Fermer">✕</button><div class="cs-h">'+(ocrBusy&&!ocrFail?'<span class="cs-spin"></span>':'')+'Carte non reconnue</div><div class="cs-sub">'+(ocrFail?'Cette carte n’est pas encore dans mes images, et la lecture du numéro est indisponible (hors connexion ?). Saisis son numéro : je la mémoriserai pour la reconnaître ensuite.':'Cette carte n’est pas encore dans mes images. Je tente de lire son numéro, ou saisis-le : je la mémoriserai pour la reconnaître ensuite.')+'</div>'
+function unkHTML(){return'<button class="cs-x" data-a="skip" aria-label="Fermer">✕</button><div class="cs-h">'+(ocrBusy&&!ocrFail?'<span class="cs-spin"></span>':'')+'Carte non reconnue</div><div class="cs-sub">'+(ocrFail?'Cette carte n’est pas encore dans mes images, et la lecture du numéro est indisponible (hors connexion ?). Saisis son numéro : je la mémoriserai pour la reconnaître ensuite.':'Cette carte n’est pas encore dans mes images. Je tente de lire son numéro, ou saisis-le : je la mémoriserai pour la reconnaître ensuite.')+'</div>'+(OLDX.size?'':'<div class="cs-sub" style="margin-top:8px">📚 Ancienne série (Carddass, Heroes…) ? Ouvre d’abord sa série dans Collection, puis relance le scanner : je reconnaîtrai ses cartes.</div>')
  +(st.cands.length?'<div class="cs-sub" style="margin-top:10px">Peut-être :</div><div class="cs-cands">'+candBtns(st.cands)+'</div>':'')
  +'<div class="cs-act"><button class="main" data-a="man">⌨️ Saisir le numéro</button></div>'}
 function candsHTML(){const an=st.lastAn&&st.lastAn.res,l=(an&&an.top||[]).slice(0,6);
@@ -12825,7 +12847,7 @@ async function evalPhoto(src,W,H){const out=[];
 function bestOf(list){let b=null;for(const e of list){const t=e.r.top&&e.r.top[0];if(!t)continue;if(!b||(e.r.z||0)>(b.r.z||0))b=e}return b}
 async function photoRun(){let me=photo;
  try{
-  let n=0;while(!Eng.ready&&Eng.state!=='fail'&&n++<600&&alive&&photo===me){hint('Préparation du scanner… '+Math.round(Eng.progress*100)+' %');await sleep(100)}
+  let n=0;while((!Eng.ready||OLDBUSY)&&Eng.state!=='fail'&&n++<600&&alive&&photo===me){hint('Préparation du scanner… '+Math.round(Eng.progress*100)+' %');await sleep(100)}
   if(!alive||photo!==me)return;
   let W=photo.width,H=photo.height,src=photo,list=Eng.ready?await evalPhoto(src,W,H):[];if(!alive||photo!==me)return;
   let b=bestOf(list);const okE=e=>{const t=e&&e.r.top&&e.r.top[0];return!!t&&SC.accepted(t.s,e.r.margin,e.r.z||0,Eng.n)};
@@ -12924,6 +12946,7 @@ const TG={n:'Nouveau',a:'Amélioré',c:'Corrigé'};
 
 /* ---------- le journal : une entrée par version (la plus récente en haut) ---------- */
 const MJV=[
+{"v": 160, "d": "2026-12-02", "it": [["n", "📷", "Le scanner reconnaît les anciennes séries", "Carddass, Heroes, Super Battle… : ouvre la série dans Collection, puis lance le scanner. Il reconnaît ses cartes (et celles des autres anciennes séries ouvertes avant).", "coll"]]},
 {"v": 159, "d": "2026-12-01", "it": [["c", "🎄", "Calendrier de l’Avent", "Les cases ouvertes et les boosters bonus restent bien gardés quand tu fermes et rouvres l’appli.", "home"]]},
 {"v": 158, "d": "2026-12-01", "it": [["n", "✨", "Série Dramatic Art", "Les 73 cartes Dramatic Art des Heroes sont réunies dans une seule série : choisis la série et tape « Dramatic ». Ce sont les mêmes cartes que dans leurs séries d’origine : les cocher ici les coche aussi là-bas.", ""]]},
 {"v": 157, "d": "2026-12-01", "it": [["f", "🔎", "Recherche dans les anciennes séries", "« Rechercher une carte » trouve maintenant aussi les anciennes séries : Heroes, Carddass, cartes américaines… Tape par exemple BM11-ASEC, ou « dramatic » pour toutes les Dramatic Art.", "find"]]},

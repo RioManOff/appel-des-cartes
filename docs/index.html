@@ -3905,7 +3905,7 @@ function finNorm(f,a){if(f&&typeof f==='object'&&f.v>=FIN_VER)return {v:FIN_VER,
 function finAdjAdd(adj,key,n){if(!adj||typeof adj!=='object'||!n)return adj;adj[key]=(parseInt(adj[key])||0)+n;if(!adj[key])delete adj[key];return adj}
 /* lots d'une série/produit, du plus ancien au plus récent (à date égale : l'achat saisi en premier est le plus ancien, X.buys étant en unshift) */
 function finLots(buys,e,t){return buys.map((b,i)=>({i,b})).filter(o=>o.b.ext===e&&o.b.type===t)
- .map(o=>({i:o.i,d:String(o.b.d||'').slice(0,10),q:Math.max(0,parseInt(o.b.q)||0),p:finN(o.b.p),hp:finHas(o.b.p)}))
+ .map(o=>({i:o.i,d:String(o.b.fd||o.b.d||'').slice(0,10),q:Math.max(0,parseInt(o.b.q)||0),p:finN(o.b.p),hp:finHas(o.b.p)}))
  .sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:b.i-a.i)}
 /* stock restant d'un produit : les `own` unités encore là sont les plus récentes (FIFO) ; au-delà des achats notés, le coût est inconnu.
    parts = détail « quantité × coût unitaire » de ce qui reste (val = Σ quantité × coût unitaire) */
@@ -7940,6 +7940,78 @@ function finCheckHTML(F){const nm=t=>(SEALT.find(x=>x[0]===t)||[0,t])[1],lg=F.le
   +F.checks.map(c=>`<div class="tr"><span>${c.ok?'✅':'⚠️'} <b>${esc(c.t)}</b> <small>${esc(c.d)}</small></span></div>`).join('')
   +(F.issues.length?`<div class="sub" style="margin-top:6px">${F.issues.map(i=>'⚠️ '+esc(i)).join('<br>')}</div>`:'')
   +(lg.length?`<div class="sub" style="margin-top:6px">${lg.map(l=>esc(l.e+' · '+nm(l.t))+' : acheté '+l.bought+' · en stock '+l.ownIn+' · vendu '+l.sold+' · sorti sans vente '+Math.max(0,l.out)+(l.opened||l.adj?' (ouvert '+l.opened+', retiré à la main '+l.adj+')':'')+(l.out>0&&l.outCost!==null?' · coût sorti '+finFmt(l.outCost):'')).join('<br>')}</div>`:'')}
+/* ===== VENTE DU STOCK : plusieurs produits scellés dans une même vente, coût payé et bénéfice calculés ===== */
+let VL=null,VLSPC='';   /* VL : formulaire ouvert (quantités, prix) · VLSPC : display à confirmer avant ouverture en boosters */
+const vlNew=()=>({q:{},p:{},a:{},lot:'',w:'',d:'',add:[],ae:'',at:'booster'});
+const vlMax=own=>own>0?own:99;   /* série ajoutée à la main (pas en stock) : quantité libre */
+const vlOrder={booster:0,display:1,case:2,deck:3};
+function vlStock(){const o=[];EXTS.concat(DECKS).forEach(([e])=>sealTs(e).forEach(t=>{const n=tvOwn(e,t[0]);if(n>0)o.push({e,t:t[0],own:n})}));
+ MS_SETS.forEach(m=>MS_SEAL.forEach(t=>{const n=tvOwn(m.id,t[0]);if(n>0)o.push({e:m.id,t:t[0],own:n})}));
+ VL.add.forEach(k=>{const [e,t]=k.split('|');if(!o.some(r=>r.e===e&&r.t===t))o.push({e,t,own:0})});
+ return o.sort((a,b)=>(vlOrder[a.t]-vlOrder[b.t])||(a.e<b.e?-1:1))}
+/* lignes choisies, avec coût payé (FIFO du stock, sinon saisi à la main) et prix de vente à l'unité */
+function vlCalc(){const lines=vlStock().map(r=>{const k=r.e+'|'+r.t,q=Math.max(0,Math.min(vlMax(r.own),VL.q[k]||0)),f=r.own>0?finFifo(X.buys,r.e,r.t,r.own,q||1):{known:false},
+   typed=String(VL.a[k]||'').trim(),cost=f.known?f.unit:nb(typed),hasC=f.known||typed!=='';
+  return Object.assign({k,q,f,cost,hasC,typed},r)}),sel=lines.filter(l=>l.q>0),lot=nb(VL.lot),useLot=lot>0,
+  n=sel.reduce((a,l)=>a+l.q,0),allC=sel.every(l=>l.hasC),tc=sel.reduce((a,l)=>a+(l.hasC?l.cost*l.q:0),0);
+ /* prix du lot : réparti selon le prix payé (à défaut, à parts égales par unité) */
+ sel.forEach(l=>{l.price=useLot?(allC&&tc>0?lot*l.cost/tc:lot/n):nb(VL.p[l.k]);l.hasP=useLot||nb(VL.p[l.k])>0});
+ const tv=useLot&&n?lot:sel.reduce((a,l)=>a+(l.hasP?l.price*l.q:0),0),ok=n>0&&sel.every(l=>l.hasP);
+ return {lines,sel,n,tv,tc,allC,ok,useLot}}
+const vlSg=v=>(v>0?'+':'')+eur(v),vlCol=v=>v>=0?'var(--ok)':'#ff5a5a';
+const vlLineTxt=l=>!l.q||!l.hasP?'':l.hasC?`Bénéfice : <b style="color:${vlCol(l.price-l.cost)}">${vlSg((l.price-l.cost)*l.q)}</b> (${vlSg(l.price-l.cost)} / unité)`:'Indique le prix payé pour voir le bénéfice';
+function vlTotals(c){if(!c.n)return '<div class="sub">Choisis une quantité avec ➕.</div>';
+ const b=c.tv-c.tc;let h=`<div class="l"><span>Vente · ${c.n} unité${c.n>1?'s':''}</span><b>${eur(c.tv)}</b></div><div class="l"><span>Payé</span><b>− ${eur(c.tc)}</b></div>`;
+ if(c.ok&&c.allC)h+=`<div class="l tt"><span><b>Ton bénéfice</b></span><span class="big2" style="color:${vlCol(b)}">${vlSg(b)}</span></div>`;
+ else h+=`<div class="sub">${c.ok?'Il manque un prix payé : le bénéfice ne peut pas être calculé.':'Indique le prix de vente de chaque ligne choisie, ou le prix total du lot.'}</div>`;
+ return h}
+function vlForm(){const c=vlCalc();
+ const opt=(v,l,cur)=>`<option value="${v}"${v===cur?' selected':''}>${esc(l)}</option>`,ae=VL.ae||S.ext,
+  adder=`<div class="vnrow"><label>Série<select class="fi" data-vlf="ae"><optgroup label="Fusion World">${EXTS.map(x=>opt(x[0],x[0]+' · '+x[1],ae)).join('')}</optgroup><optgroup label="Decks FS">${DECKS.map(x=>opt(x[0],x[0]+' · '+x[1],ae)).join('')}</optgroup><optgroup label="Masters">${MS_SETS.map(x=>opt(x.id,x.id+' · '+x.n,ae)).join('')}</optgroup></select></label><label>Produit<select class="fi" data-vlf="at">${SEALT.map(t=>opt(t[0],t[1],VL.at)).join('')}</select></label></div><button type="button" class="btn alt" data-vladd><span>＋ Ajouter cette série à la vente</span></button>`;
+ const rows=c.lines.map(l=>{const nm=esc(tvSealNm(l.t))+' '+esc(l.e),paid=l.f.known?`Payé : <b>${eur(l.f.unit)}</b> / unité`:'Prix payé inconnu';
+  return `<div class="panel" style="margin:8px 0;padding:10px"><div style="display:flex;gap:10px;align-items:center"><span class="vnth">${vnSArt(l.e,l.t,12)}</span><span style="flex:1;min-width:0"><b>${nm}</b><div class="sub">${l.own?'×'+l.own+' en stock · '+paid:'Pas dans ton stock : indique le prix payé, il sera noté comme achat'}</div></span></div>
+<div class="stepper" style="margin-top:6px"><button type="button" data-vlq="-1" data-vlk="${l.k}" aria-label="Moins de ${nm}">➖</button><b>${l.q}</b><button type="button" data-vlq="1" data-vlk="${l.k}" aria-label="Plus de ${nm}">➕</button>${l.own>1?`<button type="button" class="chip" data-vlq="all" data-vlk="${l.k}">Tout (×${l.own})</button>`:''}</div>
+${l.q?`<div class="vnrow">${l.f.known?'':`<label>Prix payé (€ / unité)<input class="fi" data-vlf="a" data-vlk="${l.k}" inputmode="decimal" placeholder="0,00" value="${esc(VL.a[l.k]||'')}"></label>`}<label>Prix de vente (€ / unité)<input class="fi" data-vlf="p" data-vlk="${l.k}" inputmode="decimal" placeholder="${c.useLot?'prix du lot':'0,00'}" value="${esc(VL.p[l.k]||'')}"${c.useLot?' disabled':''}></label></div><div class="sub" data-vlpf="${l.k}">${vlLineTxt(l)}</div>`:''}
+${l.t==='display'?`<button type="button" class="chip" style="margin-top:6px" data-vlsplit="${l.e}">${VLSPC===l.e?'Confirmer : 1 display → 24 boosters':'✂️ Ouvrir 1 display en 24 boosters'+(l.f.known?' ('+eur(finFifo(X.buys,l.e,l.t,l.own,1).total/24)+' le booster)':'')}</button>`:''}</div>`}).join('');
+ return `<div class="panel vnf tv-form" id="vl-form"><div class="tv-fh"><b>Vente du stock</b><button type="button" class="tv-x" data-vlclose aria-label="Fermer">✕</button></div>
+<div class="sub">Mets une quantité sur chaque produit vendu : tu peux mélanger plusieurs séries.</div>${rows}${adder}
+<label>Ou prix total du lot (€, facultatif)<input class="fi" data-vlf="lot" inputmode="decimal" placeholder="ex. 15 € les 3 boosters" value="${esc(VL.lot)}"></label>
+<div class="vnrow"><label>Acheteur<input class="fi" data-vlf="w" placeholder="facultatif" value="${esc(VL.w)}"></label><label>Date<input class="fi" data-vlf="d" type="date" value="${esc(VL.d||today())}"></label></div>
+<div class="vnpv" id="vl-tot">${vlTotals(c)}</div>
+<button type="button" class="vngo" id="vl-go" data-vlsave ${c.ok?'':'disabled'}><span>💶 Enregistrer la vente</span></button></div>`}
+function vlSave(){const c=vlCalc();if(!c.ok)return;
+ let dd=new Date().toISOString();if(VL.d&&VL.d!==today())dd=new Date(VL.d+'T12:00:00').toISOString();
+ const g='g'+Date.now().toString(36),who=VL.w.trim(),add=c.sel.map((l,i)=>({id:'s'+Date.now().toString(36)+i,d:dd,card:tvSealNm(l.t)+' '+l.e+' · '+vnSerName(l.e),cid:'',kind:'seal',se:l.e,st:l.t,who,
+  price:c.useLot?String(l.price):String(VL.p[l.k]).trim(),buy:l.f.known?String(l.f.unit):l.typed,q:l.q,ext:l.e,g:c.sel.length>1?g:undefined}));
+ /* pas en stock mais prix payé saisi : l'achat est noté pour que les comptes concordent */
+ c.sel.forEach(l=>{if(!l.own&&l.typed)X.buys.unshift({id:'b'+g+l.k,ext:l.e,type:l.t,q:l.q,p:l.typed,d:VL.d||today()})});
+ c.sel.forEach(l=>{if(l.own)vnStkDec(l.e,l.t,l.q)});X.sales.unshift(...add);saveX();VL=null;TVT='v';
+ toast('Vente enregistrée : '+eur(c.tv)+(c.allC?' · bénéfice '+vlSg(c.tv-c.tc):''))}
+/* 1 display du stock -> 24 boosters, chacun au 1/24 du prix du display (le total des achats ne change pas) */
+function vlSplit(e){const own=tvOwn(e,'display');if(own<=0)return;const f=finFifo(X.buys,e,'display',own,1);
+ if(!f.known){toast('Note d’abord le prix payé de ce display (Stock › Acheter du stock)');return}
+ const lots=finLots(X.buys,e,'display');let skip=lots.reduce((a,l)=>a+l.q,0)-own,lot=null;
+ for(const l of lots){if(skip<l.q){lot=l;break}skip-=l.q}if(!lot)return;
+ const b=X.buys[lot.i];b.q=(parseInt(b.q)||0)-1;if(b.q<=0)X.buys.splice(lot.i,1);
+ X.buys.unshift({id:'b'+Date.now().toString(36),ext:e,type:'booster',q:24,p:String(f.total/24),d:b.d,fd:today()});
+ tvStkAdd(e,'display',-1);tvStkAdd(e,'booster',24);saveX();toast('24 boosters '+e+' ajoutés au stock · '+eur(f.total/24)+' le booster')}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-vlopen],[data-vladd],[data-vlclose],[data-vlq],[data-vlsave],[data-vlsplit]');if(!t)return;const d=t.dataset;
+ if(d.vlopen!==undefined){VL=vlNew();VLSPC='';TVS=0}
+ else if(!VL)return;
+ else if(d.vlclose!==undefined)VL=null;
+ else if(d.vladd!==undefined){const e=VL.ae||S.ext,ty=VL.at,k=e+'|'+ty;
+  if(ty!=='deck'&&!vnIsMs(e)&&!sealTs(e).some(x=>x[0]===ty)||vnIsMs(e)&&!MS_SEAL.some(x=>x[0]===ty)||ty==='deck'&&(vnIsMs(e)||!sealTs(e).some(x=>x[0]===ty))){toast('Ce produit n’existe pas pour '+e);return}
+  if(!VL.add.includes(k))VL.add.push(k);if(!VL.q[k])VL.q[k]=1}
+ else if(d.vlq!==undefined){const [e,ty]=d.vlk.split('|'),own=tvOwn(e,ty);VL.q[d.vlk]=d.vlq==='all'?own:Math.max(0,Math.min(vlMax(own),(VL.q[d.vlk]||0)+(+d.vlq)))}
+ else if(d.vlsplit!==undefined){if(VLSPC!==d.vlsplit)VLSPC=d.vlsplit;else{VLSPC='';vlSplit(d.vlsplit)}}
+ else vlSave();
+ render()});
+document.addEventListener('input',ev=>{const t=ev.target;if(!VL||!t||!t.dataset||!t.dataset.vlf)return;const f=t.dataset.vlf,k=t.dataset.vlk;
+ if(k)VL[f][k]=t.value;else VL[f]=t.value;
+ const c=vlCalc(),tot=$('#vl-tot'),go=$('#vl-go');if(tot)tot.innerHTML=vlTotals(c);if(go)go.disabled=!c.ok;
+ c.lines.forEach(l=>{const el=document.querySelector('[data-vlpf="'+l.k+'"]');if(el)el.innerHTML=vlLineTxt(l)});
+ if(f==='lot')document.querySelectorAll('[data-vlf="p"]').forEach(i=>{i.disabled=c.useLot;i.placeholder=c.useLot?'prix du lot':'0,00'})});
+/* ===== fin vente du stock ===== */
 /* ===== CARNET-V2:START — écran « Carnet de ventes » : affichage seulement, les calculs restent ceux de FIN-CALC (finView / finCalc) =====
    TVS : formulaire « Nouvelle vente » ouvert · TVT : onglet (v ventes, s stock, d dépenses, b bilan) · TVF : formulaire de l'onglet ('buy' | 'exp') · TVCK : contrôle déplié */
 let TVS=0,TVT='v',TVF='',TVCK=false,TVSK='sell',TVRQ=1,TVRR='op',TVBDC='';   /* TVSK : panneau du produit de stock ouvert (sell | rm) · TVRQ / TVRR : quantité et raison du retrait · TVBDC : achat à confirmer avant suppression */
@@ -7977,7 +8049,7 @@ function trade(){try{msBindInit()}catch(e){}try{bqAuto()}catch(e){}
  /* une vente : touche la ligne pour la modifier ou la supprimer */
  const row=x=>{const q=vnQ(x),c=x.cid&&(cards.find(k=>k.id===x.cid)||MS_ALL.find(k=>k.id===x.cid)),pr=nb(x.price)*q,bu=nb(x.buy)*q,hasB=x.buy!==undefined&&String(x.buy)!=='',pf=pr-bu,
    th=c?art({...c,own:1}):x.kind==='seal'?vnSArt(x.se,x.st,12):'<div class="art r-U">💶</div>';
-  return `<div class="tv-r${x.id===VNNEW?' vnnew':''}" role="button" tabindex="0" data-sedit="${x.id}"><span class="vnth">${th}</span><span class="tv-ri"><b>${esc(x.card)}${q>1?` <em>×${q}</em>`:''}</b><small>${tvDay(x.d)}${x.who?' · '+esc(x.who):''}${hasB?' · achat '+eur(bu):''}</small></span><span class="tv-rr">${x.price&&hasB?`<b style="color:${tvCol(pf)}">${tvSg(pf)}</b>`:x.price?'<b class="tv-unk">coût inconnu</b>':'<b>—</b>'}<small>${x.price?(q>1?q+' × '+eur(nb(x.price)):'vendu '+eur(pr)):'prix non noté'}</small></span></div>`},
+  return `<div class="tv-r${x.id===VNNEW?' vnnew':''}" role="button" tabindex="0" data-sedit="${x.id}"><span class="vnth">${th}</span><span class="tv-ri"><b>${esc(x.card)}${q>1?` <em>×${q}</em>`:''}</b><small>${tvDay(x.d)}${x.who?' · '+esc(x.who):''}${x.g?' · lot':''}${hasB?' · achat '+eur(bu):''}</small></span><span class="tv-rr">${x.price&&hasB?`<b style="color:${tvCol(pf)}">${tvSg(pf)}</b>`:x.price?'<b class="tv-unk">coût inconnu</b>':'<b>—</b>'}<small>${x.price?(q>1?q+' × '+eur(nb(x.price)):'vendu '+eur(pr)):'prix non noté'}</small></span></div>`},
   edit=x=>{const u=x.kind==='seal'?'unité':'carte';return `<div class="panel vnf tv-form tv-edit"><div class="tv-fh"><b>Modifier la vente</b><button type="button" class="tv-x" data-scancel aria-label="Fermer sans enregistrer">✕</button></div><label>${x.kind==='seal'?'Produit':'Carte'}<input class="fi" id="se-c" value="${esc(x.card)}"></label><label>Acheteur<input class="fi" id="se-w" value="${esc(x.who||'')}" placeholder="facultatif"></label><div class="vnrow"><label>Prix d'achat (€ / ${u})<input class="fi" id="se-a" inputmode="decimal" placeholder="0,00" value="${esc(String(x.buy||''))}"></label><label>Prix de vente (€ / ${u})<input class="fi" id="se-p" inputmode="decimal" placeholder="0,00" value="${esc(String(x.price||''))}"></label></div><div class="vnrow"><label>Quantité<input class="fi" id="se-q" inputmode="numeric" value="${vnQ(x)}"></label><label>Date<input class="fi" id="se-d" type="date" value="${esc(String(x.d).slice(0,10))}"></label></div><button type="button" class="btn" data-ssave="${x.id}"><span>✓ Enregistrer</span></button><div class="tv-2"><button type="button" class="btn alt" data-scancel><span>Annuler</span></button><button type="button" class="btn alt tv-del" data-sdel="${x.id}"><span>🗑️ Supprimer</span></button></div></div>`};
  /* ventes du plus récent au plus ancien, rangées par mois */
  const srt=SL.map((x,i)=>({x,i,t:Date.parse(x.d)||0})).sort((a,b)=>b.t-a.t||a.i-b.i).map(o=>o.x),grp=[];
@@ -8027,7 +8099,7 @@ ${VN.k==='s'?vnSealPick():`<div><input class="fi" id="vn-c" autocomplete="off" a
  const tab=['v','s','d','b'].includes(TVT)||(TVT==='q'&&BQ&&BQ.admin)?TVT:'v',
   tb=(k,l,n)=>`<button type="button" role="tab" aria-selected="${tab===k}" data-tvt="${k}"><span>${l}${n!==''?` <i>${n}</i>`:''}</span></button>`;
  return header()+`<h2 style="margin-top:0">💶 Carnet de ventes</h2>
-${TVS?saleForm:`<button type="button" class="btn tv-new" data-tvf="sale"><span>＋ Nouvelle vente</span></button>`}
+${VL?vlForm():(TVS?saleForm:`<button type="button" class="btn tv-new" data-tvf="sale"><span>＋ Nouvelle vente</span></button>`)+`<button type="button" class="btn alt tv-add" data-vlopen><span>📦 Vendre mon stock</span></button>`}
 <div class="tv-sx" id="tv-sx" role="group" aria-label="Série">${[['','Toutes'],...EXTS.map(x=>[x[0],x[0]]),['MS','Masters']].map(([v,l])=>`<button type="button" class="chip" aria-pressed="${S.sx===v}" data-sxf="${v}">${l}</button>`).join('')}</div>${srxSxSel()}
 <section class="panel tv-hero" aria-label="Résultat de gestion"><div class="tv-hs"><span>${esc(scope)}</span>${nW?`<button type="button" class="tv-warn" data-tvt="b" data-tvj="1">⚠️ ${nW} à vérifier ›</button>`:''}</div>
 <div class="tv-tally">${L('Chiffre d’affaires',eur(F.ca))}${L('Coût des produits vendus','− '+eur(F.cogs))}${L('Dépenses de fonctionnement',S.sx?'<small>non réparties par série</small>':'− '+eur(F.opex))}</div>

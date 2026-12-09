@@ -8947,7 +8947,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='9 déc. 2026 · 166';
+const BUILD='9 déc. 2026 · 167';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 
@@ -9888,7 +9888,7 @@ function dzArtLite(c){const q=msOwn(c[0]);let im='';try{im=PH[c[0]]||MS_CI[c[0]]
 let DZI=null;
 function dzFind(W,have){if(!W.length||typeof DZ_SETS==='undefined')return [];
  if(!DZI){DZI=[];try{fdRaw('')}catch(e){}
-  DZ_SETS.forEach(st=>{if(st.id==='D99001')return;const sn=st.n;st.c.forEach(c=>{const nm=c[1],x=/ DA$/.test(nm)?' dramatic art dramatique':/ SP$/.test(nm)?' super parallele parallel':/ P$/.test(nm)?' parallele parallel':'';
+  DZ_SETS.forEach(st=>{if(st.id==='D99001'||st.id==='E9005'||st.id==='E9006')return;const sn=st.n;st.c.forEach(c=>{const nm=c[1],x=/ DA$/.test(nm)?' dramatic art dramatique':/ SP$/.test(nm)?' super parallele parallel':/ P$/.test(nm)?' parallele parallel':'';
    DZI.push({id:c[0],name:nm,h:cxN(nm+' '+sn+x)});try{if(FDRAW&&!FDRAW[c[0]])FDRAW[c[0]]=[c,st]}catch(e){}})})}
  const H=new Set(have.map(c=>c.id)),out=[];for(const x of DZI){if(!H.has(x.id)&&W.every(t=>x.h.includes(t)))out.push({id:x.id,name:x.name})}return out}
 
@@ -12139,8 +12139,17 @@ const PROMO_JP=[["E9002-001","FP-001"],["E9002-002","FP-002"],["E9002-003","FP-0
   M.forEach(x=>{EMOF[x[0]]=id});Object.defineProperty(s,'c',{get(){return this._c||(this._c=M.map(x=>[x[0],x[1].replace(/^Marqueur /,'Energy marker '),'C']))},enumerable:true});
   DZ_SETS.push(s);DZ_BY[id]=s;C.s.push(s)})})();
 /* ===== EM:END ===== */
+/* ===== AN2 : « 2nd ANNIVERSARY SET » (japonais E9005, anglais E9006) — liste officielle Bandai (fiches « 入手情報 / 2nd ANNIVERSARY SET ») :
+   mêmes cartes que PROMO et Energy markers (mêmes numéros : collection commune, rien n'est compté deux fois) ===== */
+(function(){try{const A={E9005:[330,'jp','2nd ANNIVERSARY SET',["E9002-541", "E9002-542", "E9002-543", "E9002-544", "E9002-545", "E9002-546", "E9002-547", "E9002-548", "E9002-549", "E9002-550", "E9002-551"]],E9006:[9330,'us','2nd ANNIVERSARY SET (anglais)',["E9001-660", "E9001-661", "E9001-662", "E9001-663", "E9001-664", "E9001-665", "E9001-666", "E9001-667", "E9001-668", "E9001-669", "E9001-670"]]};window.AN2={};
+ for(const id in A){const [idc,cat,ser,ids]=A[id],C=DZ_COL[idc];if(!C||DZ_BY[id])continue;AN2[id]=ids;
+  const s={id,n:C.n+' · '+ser,dz:{cat,idc,col:C.n,ser,r:'',n:ids.length,w:3}};
+  Object.defineProperty(s,'c',{get(){if(this._c)return this._c;const L=ids.map(k=>{const f=msFind(k);return f?[k,f[1],'C']:null}).filter(Boolean);return L.length===ids.length?(this._c=L):L},enumerable:true});
+  DZ_SETS.push(s);DZ_BY[id]=s;C.s.push(s)}}catch(e){}})();
+{const o0=dzOwnMap;dzOwnMap=function(){const m=o0();try{for(const id in (window.AN2||{}))m[id]=AN2[id].filter(k=>msOwn(k)>0).length}catch(e){}return m}}
+/* ===== AN2:END ===== */
 /* photos et prix des copies anglaises = ceux de la série japonaise */
-{const h1=dzHi;dzHi=function(sid){if(sid==='E9001'||sid==='E9002'||sid==='E9003'||sid==='E9004')return;const s=dzSet(sid);if(!s||!s.dz.src)return h1(sid);if(DZ_HI[sid])return;DZ_HI[sid]=1;const src=s.dz.src;
+{const h1=dzHi;dzHi=function(sid){if(sid==='E9001'||sid==='E9002'||sid==='E9003'||sid==='E9004'||sid==='E9005'||sid==='E9006')return;const s=dzSet(sid);if(!s||!s.dz.src)return h1(sid);if(DZ_HI[sid])return;DZ_HI[sid]=1;const src=s.dz.src;
  fetch(src+'.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{const pk=d._pk||[];delete d._pk;if(pk.length){KPK[sid]=pk;MS_IMG[sid]=Object.assign({},MS_IMG[sid]||{},{pk:pk[0],box:pk[1]||pk[0]})}const o={};for(const k in d)if(k.startsWith(src+'-'))o[sid+k.slice(src.length)]=d[k];Object.assign(MS_CI,o);
   clearTimeout(MS_HI.t);MS_HI.t=setTimeout(()=>{try{render()}catch(e){}},150)}).catch(()=>{DZ_HI[sid]=2})}}
 function dzEnPx(){for(const k in MSP){if(k[0]!=='D')continue;const m=/^D(1480|1510)-/.exec(k);if(!m)continue;const e='E'+k.slice(1);if(!MSP[e]){MSP[e]=MSP[k];if(MSA[k])MSA[e]=MSA[k]}}}
@@ -13114,6 +13123,7 @@ const TG={n:'Nouveau',a:'Amélioré',c:'Corrigé'};
 
 /* ---------- le journal : une entrée par version (la plus récente en haut) ---------- */
 const MJV=[
+{"v": 167, "d": "2026-12-09", "it": [["n", "🎉", "2nd ANNIVERSARY SET", "Le coffret Fusion World « 2nd ANNIVERSARY SET » a sa série, en japonais et en anglais : ses 10 cartes alternatives à dorure et son marqueur d’énergie, d’après la liste officielle Bandai. Ce sont les mêmes cartes que dans les promos : ta collection est commune.", "coll"]]},
 {"v": 166, "d": "2026-12-09", "it": [["c", "🇬🇧", "Fusion World : photos anglaises", "En édition anglaise, les cartes des boosters FB01 à FB12 et des decks FS affichent maintenant leur photo officielle anglaise (et le verso anglais des leaders), au lieu de la photo japonaise. L’édition japonaise ne change pas.", "coll"]]},
 {"v": 165, "d": "2026-12-09", "it": [["n", "🃏", "Decks FS13 et FS14", "Les decks Fusion World « The Saiyan Raised on Earth » (FS13) et « The Prince of Saiyan » (FS14) arrivent avec leurs 36 cartes, les versions alternatives et le verso des leaders, d’après la liste officielle Bandai.", "deck"], ["n", "🎁", "908 promos Fusion World anglaises", "Les cartes des Release Event Packs (FB01 à FB11, SB01/SB02), les nouvelles promos FP et les marqueurs d’énergie manquants sont ajoutés, avec leur photo officielle.", "coll"], ["n", "⭐", "20 promos Masters", "P-624, P-650 et P-763 à P-780 rejoignent les cartes promo Masters, avec leur photo officielle.", "coll"], ["a", "🇫🇷", "Masters : photos françaises", "En édition française, près de 3 000 cartes Masters affichent maintenant leur photo officielle française, et les leaders leur verso français. Les cartes sans photo française officielle n’affichent plus de photo anglaise ; l’édition anglaise garde ses photos.", "coll"], ["c", "🇯🇵", "Fusion World : versos japonais", "Les versos des leaders et 28 réimpressions de l’édition japonaise montrent désormais la version japonaise officielle.", "coll"]]},
 {"v": 164, "d": "2026-12-07", "it": [["a", "🃏", "La même fiche pour toutes les cartes", "Fusion World, Masters, Le Grand Combat, Panini, Carddass, anciennes séries japonaises : la fiche d’une carte a partout les mêmes boutons, dans le même ordre, et le bon nom de collection. Les cartes Masters ont aussi le choix du type (Leader, Battle…).", "coll"], ["a", "👆", "Appui long sur toutes les cartes", "Reste appuyé sur n’importe quelle carte de ta collection pour le petit menu : favori, agrandir, −1, +1.", "coll"]]},

@@ -10121,9 +10121,9 @@ function dzCards(s){if(s._cards)return s._cards;const L=[];
  return s._cards=L}
 function dzCard(id){const m=/^([DE]\d+)-/.exec(id||'');if(!m)return undefined;const s=dzSet(EMOF[id]||m[1]);return s?dzCards(s).find(c=>c.id===id):undefined}
 /* photos en grand : un fichier par série, dans le dépôt de sa langue */
-const DZ_HI={};
+const DZ_HI={},DZ_RAW='https://raw.githubusercontent.com/RioManOff/appel-des-cartes/dz-photos/';/* D<n>.json sortis de docs/ (taille limite de GitHub Pages) */
 function dzHi(sid){const s=dzSet(sid);if(!s||DZ_HI[sid])return;DZ_HI[sid]=1;
- (/^https:/.test(s.dz.r)?fetch(s.dz.r+'/'+sid+'.json').then(r=>r.ok?r.json():Promise.reject()):fetch(sid+'.json').then(r=>r.ok?r.json():Promise.reject()).catch(()=>fetch(DZ_BASE+s.dz.r+'/'+sid+'.json').then(r=>r.ok?r.json():Promise.reject()))).then(d=>{const pk=d._pk||[];delete d._pk;Object.assign(MS_CI,d);
+ (/^https:/.test(s.dz.r)?fetch(s.dz.r+'/'+sid+'.json').then(r=>r.ok?r.json():Promise.reject()):fetch(DZ_RAW+sid+'.json').then(r=>r.ok?r.json():Promise.reject()).catch(()=>fetch(sid+'.json').then(r=>r.ok?r.json():Promise.reject())).catch(()=>fetch(DZ_BASE+s.dz.r+'/'+sid+'.json').then(r=>r.ok?r.json():Promise.reject()))).then(d=>{const pk=d._pk||[];delete d._pk;Object.assign(MS_CI,d);
   if(pk.length){KPK[sid]=pk;MS_IMG[sid]=Object.assign({},MS_IMG[sid]||{},{pk:pk[0],box:pk[1]||pk[0]})}
   clearTimeout(MS_HI.t);MS_HI.t=setTimeout(()=>{try{render()}catch(e){}},150)}).catch(()=>{DZ_HI[sid]=2})}
 {const h0=msHi;msHi=function(k){const m=/^([DE]\d+)-/.exec(k||'');if(m)return dzHi(m[1]);return h0(k)}}

@@ -1728,6 +1728,9 @@ body::before{position:absolute!important}
 .wn-p .wn-st{color:var(--ok,#2e9d5b)}.wn-w .wn-st{color:#d08a00}.wn-x .wn-st{color:var(--bad,#c0392b)}.wn-d .wn-st{opacity:.75}
 .wn-bk{align-self:flex-start;margin-top:2px}.wn-ok{color:var(--ok,#2e9d5b);font-weight:600}.wn-ball{margin:8px 0}
 .wn-auto{position:relative;opacity:.9;outline:2px dashed var(--line,#555)}.wn-auto small{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);color:#fff;font-size:.62rem;text-align:center;padding:1px 0}
+.wn-a{display:flex;align-items:center;gap:10px}.wn-a>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column}.wn-a b{overflow:hidden;text-overflow:ellipsis}
+.wn-ath{width:44px;height:44px;flex:none;object-fit:cover;border-radius:8px;background:rgba(127,127,127,.15)}.wn-ath0{display:grid;place-items:center;font-size:20px}
+.wn-ab{display:flex;gap:6px;flex:none}.wn-more{margin-top:8px}#wna-q{margin:6px 0}
 .wn-badge{font-style:normal;margin-left:6px;padding:2px 8px;border-radius:99px;background:#2e9d5b;color:#fff;font-size:.78rem;font-weight:700}
 
 /* ===== Carnet de ventes v3 (mots simples) ===== */
@@ -8551,7 +8554,7 @@ ${what}
 <div class="vnrow">${f.k==='c'?`<label>État<select class="fi" id="wn-cond">${WN_COND.filter(x=>x[0]!=='New').map(x=>opt(x[0],x[1],f.grade?'Graded':f.cond)).join('')}</select></label>`:''}<label>Colis<select class="fi" id="wn-prof">${WN_PROF.map(x=>opt(x[0],x[1],f.prof)).join('')}</select></label></div>
 <label>Ce que tu l’as payé (€, facultatif · visible par toi seul sur Whatnot)<input class="fi" id="wn-co" inputmode="decimal" placeholder="0,00" value="${esc(f.cost)}"></label>
 <button type="button" class="vngo wn-go" data-wngo ${WN.busy?'disabled':''}><span>${WN.busy?'⏳ Envoi à Whatnot…':'📢 '+(f.fmt==='draft'?'Créer le brouillon sur Whatnot':'Mettre sur Whatnot')}</span><small id="wn-step">${esc(WN.step)}</small></button>
-${wnListHTML()}</div>`}
+${wnListHTML()}${wnAllHTML()}</div>`}
 /* ----- boutons ----- */
 function wnOpen(){WN.open=true;WN.err='';WN.done=null;WN.test='';WN.delc=false;TVS=0;TVF='';VL=null;S.sed=null;if(!WNF)WNF=wnNew();if(!WN.info)wnLoad()}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-wnopen],[data-wnclose],[data-wnretry],[data-wnkey],[data-wnkeyx],[data-wnchg],[data-wntest],[data-wndel],[data-wnk],[data-wnt],[data-wnpick],[data-wnclr],[data-wnfmt],[data-wnphx],[data-wngo],[data-wnseal],[data-wncard]');
@@ -8695,6 +8698,42 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  if(d.wnbookall!==undefined){wnBookAll();return}
  if(d.wnbook){const [a,b]=d.wnbook.split('|');wnBook(a,b)}},true);
 /* ===== WN-SYNC:END ===== */
+/* ===== WN-ALL : toutes les annonces du compte Whatnot, suppression ===== */
+const WNA={list:null,busy:false,msg:'',q:'',n:30,del:'',deling:'',t:0};
+async function wnAllLoad(){if(WNA.busy)return;WNA.busy=true;WNA.msg='Récupération de tes annonces…';render();
+ const L=[];let cur=null,p=0,err='';
+ try{do{p++;const r=await wnApi('GET','/products?limit=50'+(cur?'&cursor='+encodeURIComponent(cur):''));
+   (r&&Array.isArray(r.data)?r.data:[]).forEach(x=>{if(!x||!WN_RE.test(String(x.id||'')))return;
+    const m=Array.isArray(x.media)&&x.media.find(y=>y&&/^https:\/\//.test(y.url||''));
+    L.push({id:String(x.id),t:String(x.title||'Sans titre').slice(0,160),img:m?m.url:'',d:x.created_at||'',url:typeof x.url==='string'&&/^https:\/\/www\.whatnot\.com\//.test(x.url)?x.url:'',cat:x.category&&x.category.name||''})});
+   cur=r&&r.next_cursor;WNA.msg='Récupération… '+L.length+' annonces';const s=document.getElementById('wna-msg');if(s)s.textContent=WNA.msg}while(cur&&p<40)}
+ catch(x){err=String(x&&x.message||x)}
+ WNA.busy=false;if(L.length||!err){WNA.list=L;WNA.t=Date.now();WNA.n=30}
+ WNA.msg=err?'⚠️ '+err:(L.length?'✅ '+L.length+' annonce'+(L.length>1?'s':'')+' trouvée'+(L.length>1?'s':'')+(cur?' (les plus récentes)':'')+'.':'Aucune annonce sur ton compte Whatnot.');render()}
+async function wnAllDel(id){if(WNA.deling)return;WNA.deling=id;render();
+ try{await wnApi('DELETE','/products/'+id);
+  WNA.list=(WNA.list||[]).filter(x=>x.id!==id);(X.wn||[]).forEach(e=>{if(String(e.id)===id)e.gone=1});saveX();WNA.msg='🗑️ Annonce supprimée de Whatnot.';toast('Annonce supprimée de Whatnot ✓')}
+ catch(x){WNA.msg='⚠️ '+String(x&&x.message||x)}
+ WNA.deling='';WNA.del='';render()}
+function wnAllHTML(){const L=WNA.list,q=cxN(WNA.q||'').trim();
+ const F=L?(q?L.filter(x=>cxN(x.t).includes(q)||x.id.includes(q)):L):[];
+ return `<div class="wn-list wn-all"><div class="wn-lh"><b>Toutes mes annonces Whatnot</b><button type="button" class="tv-tag" data-wnall ${WNA.busy?'disabled':''}>${WNA.busy?'⏳…':L?'🔄 Actualiser':'📥 Récupérer'}</button></div>
+<div class="sub">Toutes les annonces de ton compte, même celles créées sur Whatnot ou pendant un live. Tu peux en supprimer une quand tu veux : elle disparaît aussi de Whatnot.</div>
+<div class="wn-msg ${/^⚠️/.test(WNA.msg)?'ko':'ok'}" id="wna-msg"${WNA.msg?'':' hidden'}>${esc(WNA.msg)}</div>
+${L&&L.length>8?`<input class="fi" id="wna-q" placeholder="Chercher une annonce" value="${esc(WNA.q)}" autocomplete="off" aria-label="Chercher une annonce">`:''}
+${F.slice(0,WNA.n).map(x=>{const c=WNA.del===x.id,dl=WNA.deling===x.id;
+ return `<div class="tv-lot wn-it wn-a">${x.img?`<img class="wn-ath" src="${esc(x.img)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:'<span class="wn-ath wn-ath0">📦</span>'}<span><b>${esc(x.t)}</b><small>${x.d?tvDay(x.d):''}${x.cat?' · '+esc(x.cat):''}</small></span><span class="wn-ab">${x.url?`<a class="tv-tag" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Voir</a>`:''}<button type="button" class="tv-tag del${c?' cf':''}" data-wnadel="${esc(x.id)}" ${dl?'disabled':''} aria-label="${c?'Confirmer la suppression de':'Supprimer'} ${esc(x.t)}">${dl?'⏳':c?'Supprimer ?':'🗑️'}</button></span></div>`}).join('')}
+${F.length>WNA.n?`<button type="button" class="tv-tag wn-more" data-wnamore>Voir ${Math.min(30,F.length-WNA.n)} de plus (${F.length-WNA.n} restantes)</button>`:''}
+${L&&q&&!F.length?'<div class="sub">Aucune annonce ne correspond.</div>':''}</div>`}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-wnall],[data-wnadel],[data-wnamore]');
+ if(!t){if(WNA.del&&!(e.target.closest&&e.target.closest('[data-wnadel]'))){WNA.del='';}return}
+ e.stopPropagation();const d=t.dataset;
+ if(d.wnall!==undefined){wnAllLoad();return}
+ if(d.wnamore!==undefined){WNA.n+=30;render();return}
+ if(d.wnadel){if(WNA.del===d.wnadel)wnAllDel(d.wnadel);else{WNA.del=d.wnadel;render()}}},true);
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='wna-q'){WNA.q=e.target.value;WNA.n=30;const pos=e.target.selectionStart;render();const i=document.getElementById('wna-q');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}}}},true);
+/* ===== WN-ALL:END ===== */
+
 {const f0=sheet;sheet=function(){return wnSheetBtn(f0.apply(this,arguments))}}
 {const f1=msSheet;msSheet=function(){return wnSheetBtn(f1.apply(this,arguments))}}
 /* ===== WN:END ===== */
@@ -9515,7 +9554,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='14 déc. 2026 · 172';
+const BUILD='14 déc. 2026 · 173';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 

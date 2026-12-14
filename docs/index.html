@@ -3437,7 +3437,7 @@ html:is([data-ly=tab],[data-ly=pc]) .v-cart,html:is([data-ly=tab],[data-ly=pc]) 
 .mc-im{width:44px;height:61px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.06)}.mc-im img{width:100%;height:100%;object-fit:cover;display:block}
 .mc-t{min-width:0}.mc-t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mc-t small{color:var(--mut,#aaa)}
 .mc-p{text-align:right;white-space:nowrap}.mc-p b{display:block;color:var(--ac,#f5b82e)}.mc-p small{color:var(--mut,#aaa);font-size:12px}
-.wn-fx{margin:-2px 0 10px;padding:10px 12px;border:1px solid rgba(255,255,255,.12);border-radius:12px;display:grid;gap:8px}.wn-fx .wn-shw{margin:0}.wn-sd{display:flex;gap:8px;align-items:center;font-size:.9em}.wn-fab{flex-wrap:wrap;gap:6px}.wn-tabs{gap:6px;margin:6px 0}.wn-ed label{display:grid;gap:4px}.wn-ed textarea{resize:vertical}.wn-tabs .tv-tag.on{border-color:var(--gold);color:var(--gold)}</style>
+.wn-fx{margin:-2px 0 10px;padding:10px 12px;border:1px solid rgba(255,255,255,.12);border-radius:12px;display:grid;gap:8px}.wn-fx .wn-shw{margin:0}.wn-sd{display:flex;gap:8px;align-items:center;font-size:.9em}.wn-fab{flex-wrap:wrap;gap:6px}.wn-tabs{gap:6px;margin:6px 0}.wn-lot{display:grid;gap:6px;margin-top:6px}.wn-lsm .vnth{width:34px}.wn-ed label{display:grid;gap:4px}.wn-ed textarea{resize:vertical}.wn-tabs .tv-tag.on{border-color:var(--gold);color:var(--gold)}</style>
 <style id="oled-css">
 :root[data-oled]{--bg:#000!important;--sf:#050505!important;--ln:#262626!important;--mu:#9A9090!important}
 :root[data-oled] body{background:#000}
@@ -8463,6 +8463,7 @@ function wnFromSeal(e,t){const f=WNF;f.k='s';f.e=e;f.t=t;f.cid='';f.c='';f.grade
 function wnAttrs(f){const A=[],add=(id,v)=>{v=String(v==null?'':v).trim();if(v)A.push({id:String(id),value:v.slice(0,200)})};
  const cond=f.k==='s'?'New':f.grade?'Graded':f.cond;if(f.k!=='o'&&WN_COND.some(x=>x[0]===cond))add(84,cond);
  if(f.k==='s'){add(615,'Sealed Products');if(f.e)add(614,wnSetName(f.e))}
+ else if(f.k==='c'&&wnLot(f)){const L=wnLot(f).map(HC).filter(Boolean),ex=[...new Set(L.map(c=>c.ext))];add(615,'Singles');if(ex.length===1)add(614,wnSetName(ex[0]))}
  else if(f.k==='c'){add(615,'Singles');const c=f.cid&&HC(f.cid);if(c){add(622,c.id);add(617,c.rar);add(614,wnSetName(c.ext))}
   if(f.grade){add(621,WN_GS[f.grade.c]||f.grade.c);if(f.grade.n)add(620,f.grade.n)}}
  return A}
@@ -8517,6 +8518,7 @@ async function wnGo(){const f=WNF;if(WN.busy||!f)return;
  if(!f.title.trim()){toast('Donne un titre à ton annonce');return}
  if(!draft&&!(pr>0)){toast('Indique un prix');return}
  if(WN.up){toast('Attends la fin de l’envoi des photos');return}
+ if(!f.ph.length&&wnLot(f)){WN.up++;render();for(const id of wnLot(f).slice(0,12)){let u='';try{const s0=ppHeroImg(id)||'';const a=s0&&!/^(https?:|data:image\/|blob:)/.test(s0)?new URL(s0,location.href).href:s0;if(a)u=await wnAutoUp(a)}catch(_){}if(u&&WNF===f)f.ph.push(u)}WN.up=Math.max(0,WN.up-1);render()}
  if(!f.ph.length&&wnAutoSrc(f)){WN.up++;render();let u='';try{u=await wnAutoUp(wnAutoSrc(f))}catch(_){}WN.up=Math.max(0,WN.up-1);if(u&&WNF===f&&!f.ph.length)f.ph.push(u);render()}
  if(!draft&&!f.ph.length){toast('Ajoute au moins une photo : Whatnot en demande une pour mettre en vente');return}
  if(!draft&&!f.desc.trim()){toast('Ajoute une description : Whatnot en demande une pour mettre en vente');return}
@@ -8564,7 +8566,7 @@ function wnKeyForm(i){return `<div class="panel vnf tv-form cv-form wn">${wnHead
 <button type="button" class="btn" data-wnkey><span>🔒 Enregistrer ma clé</span></button>${i.cle?`<button type="button" class="btn alt" data-wnkeyx><span>Annuler</span></button>`:''}</div>`}
 function wnSug(l){return l.map(c=>`<button type="button" class="vnsg" data-wnpick="${esc(c.id)}"><span class="vnth">${art({...c,own:1})}</span><span class="vnin"><b>${esc(c.name||c.id)}</b><small>${esc(vnTag(c))}</small></span><span class="vnst ${c.own?'':'no'}">${c.own?'×'+c.own:'0'}</span></button>`).join('')}
 function wnForm(i){const f=WNF||(WNF=wnNew()),opt=(v,l,cur)=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`,c=f.k==='c'&&f.cid?HC(f.cid):null,e=f.e||S.ext;
- const what=f.k==='c'?(c?`<div class="vnsel"><span class="vnth big">${art({...c,own:1})}</span><span class="vnin"><b>${esc(c.name||c.id)}</b><small>${esc(vnTag(c))}</small>${f.grade?`<small>🏅 Gradée ${esc(f.grade.c)}${f.grade.n?' '+esc(f.grade.n):''}</small>`:''}</span><button type="button" class="chip" data-wnclr aria-label="Changer de carte">✕</button></div>`
+ const what=f.k==='c'?(c?`<div class="vnsel"><span class="vnth big">${art({...c,own:1})}</span><span class="vnin"><b>${esc(c.name||c.id)}</b><small>${esc(vnTag(c))}</small>${f.grade?`<small>🏅 Gradée ${esc(f.grade.c)}${f.grade.n?' '+esc(f.grade.n):''}</small>`:''}</span><button type="button" class="chip" data-wnclr aria-label="Changer de carte">✕</button></div>${wnLotHTML(f)}`
    :`<div><input class="fi" id="wn-c" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Cherche la carte : nom ou numéro (Goku, FB01-035)" value="${esc(f.c)}" style="margin-top:0" aria-label="Carte à mettre en vente"><div id="wn-sug" class="wn-sug"></div></div>`)
   :f.k==='s'?`<label>Série<select class="fi" id="wn-e"><optgroup label="Fusion World">${EXTS.map(x=>opt(x[0],x[0]+' · '+x[1],e)).join('')}</optgroup><optgroup label="Decks FS">${DECKS.map(x=>opt(x[0],x[0]+' · '+x[1],e)).join('')}</optgroup><optgroup label="Masters">${MS_SETS.map(x=>opt(x.id,x.id+' · '+x.n,e)).join('')}</optgroup></select></label>
 <div class="vnprod">${(vnIsMs(e)?SEALT.filter(t=>t[0]!=='deck'):sealTs(e)).map(t=>`<button type="button" class="vnpd" aria-pressed="${f.t===t[0]&&f.e===e}" data-wnt="${t[0]}"><span class="vnth">${vnSArt(e,t[0],20)}</span><b>${t[1]}</b><small>${tvOwn(e,t[0])?'×'+tvOwn(e,t[0])+' en stock':'0 en stock'}</small></button>`).join('')}</div>`
@@ -8609,7 +8611,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  if(d.wnk!==undefined){WNF.k=d.wnk;if(d.wnk==='s'){if(!WNF.e)WNF.e=S.ext;wnFromSeal(WNF.e,WNF.t||'booster')}else if(d.wnk==='b'){WNF.cid='';WNF.c='';WNF.grade=null;WNF.src='';WNF.sid=0;WNF.cond='New';WNF.prof='lot';WNF.title='';WNF.desc='';WNF.ph=[];WNF.price='';WNF.q=1;if(!SHP.ok)shLoad()}else if(d.wnk==='o'){WNF.cid='';WNF.c='';WNF.grade=null;WNF.src='';WNF.cond='Near Mint';WNF.prof='lot'}render();return}
  if(d.wnt!==undefined){wnFromSeal(WNF.e||S.ext,d.wnt);render();return}
  if(d.wnpick!==undefined){wnFromCard(HC(d.wnpick));render();return}
- if(d.wnclr!==undefined){WNF.cid='';WNF.c='';WNF.grade=null;render();setTimeout(()=>{const i=$('#wn-c');if(i)i.focus()},60);return}
+ if(d.wnclr!==undefined){WNF.more=[];WNF.c2='';WNF.cid='';WNF.c='';WNF.grade=null;render();setTimeout(()=>{const i=$('#wn-c');if(i)i.focus()},60);return}
  if(d.wnfmt!==undefined){WNF.fmt=d.wnfmt;render();return}
  if(d.wnphx!==undefined){WNF.ph.splice(+d.wnphx,1);render();return}
  if(d.wngo!==undefined){wnGo();return}
@@ -8717,6 +8719,9 @@ function wnBook(eid,oid){const e=(X.wn||[]).find(x=>String(x.id)===eid);if(!e)re
  if(src.startsWith('s:')){const [se,stp]=src.slice(2).split('|'),tt=SEALT.find(x=>x[0]===stp);
   if(se&&tt){const s=vnStk(se,stp),f=finFifo(X.buys,se,stp,s.own,q),buy=f.known?String(f.unit):'';if(s.own>0)vnStkDec(se,stp,q);
    X.sales.unshift({id,d:dd,card:tt[1]+' '+se+' · '+vnSerName(se),cid:'',kind:'seal',se,st:stp,who:'Whatnot',price:pr,buy,q,ext:se});o.sale=id;saveX();toast('Mis dans tes ventes ✓ · stock mis à jour');render();return}}
+ if(src.startsWith('m:')){msBindInit();const L=src.slice(2).split(',').map(id=>cards.find(x=>x.id===id)||MS_ALL.find(x=>x.id===id)).filter(Boolean);
+  if(L.length){L.forEach(c=>{if(c.own>0)c.own-=Math.min(q,c.own)});save();
+   X.sales.unshift({id,d:dd,card:'Lot de '+L.length+' cartes : '+L.map(c=>c.id).join(', ').slice(0,200),cid:'',who:'Whatnot',price:pr,buy:e.c?String(e.c):'',q,ext:''});o.sale=id;saveX();toast('Mis dans tes ventes ✓ · cartes retirées de ta collection');render();return}}
  if(src.startsWith('c:')){const cid=src.slice(2),c=cards.find(x=>x.id===cid)||MS_ALL.find(x=>x.id===cid);
   if(c){if(c.own>0){c.own-=Math.min(q,c.own);save()}
    X.sales.unshift({id,d:dd,card:c.id+' · '+(c.name||''),cid:c.id,who:'Whatnot',price:pr,buy:e.c?String(e.c):'',q,ext:c.ext||''});o.sale=id;saveX();toast('Mis dans tes ventes ✓ · retirée de ta collection');render();return}}
@@ -8821,6 +8826,7 @@ async function wnStkApply(e,d){const src=String(e.src||'');
  if(src.startsWith('s:')){const [se,stp]=src.slice(2).split('|');if(!se||!stp)return false;
   if(d<0){vnStkDec(se,stp,-d);return true}
   if(vnIsMs(se)){const k=se+'-'+stp;msSet(k,msOwn(k)+d)}else{const s=sl(se,stp);s.own=(+s.own||0)+d;saveSeal()}return true}
+ if(src.startsWith('m:')){msBindInit();const L=src.slice(2).split(',').map(id=>cards.find(x=>x.id===id)||MS_ALL.find(x=>x.id===id)).filter(Boolean);if(!L.length)return false;L.forEach(c=>{c.own=Math.max(0,Math.min(99,(+c.own||0)+d))});save();return true}
  if(src.startsWith('c:')){const cid=src.slice(2),c=cards.find(x=>x.id===cid)||(msBindInit(),MS_ALL.find(x=>x.id===cid));if(!c)return false;
   c.own=Math.max(0,Math.min(99,(+c.own||0)+d));save();return true}
  if(src.startsWith('b:')){const id=parseInt(src.slice(2));if(!(id>0))return false;
@@ -8875,6 +8881,27 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  if(d.wnaeno!==undefined){WNA.ee='';WNA.ev=null;render();return}
  if(d.wnaesave)wnaEdSave(d.wnaesave)},true);
 document.addEventListener('input',e=>{const t=e.target;if(!t||!WNA.ev)return;const k={'wnae-t':'t','wnae-d':'d','wnae-p':'p','wnae-q':'q'}[t.id];if(k)WNA.ev[k]=t.value},true);
+
+/* ===== WN-LOT : plusieurs cartes dans la même annonce ===== */
+const wnLot=f=>f&&f.k==='c'&&f.cid&&Array.isArray(f.more)&&f.more.length?[f.cid].concat(f.more):null;
+function wnLotFill(f){const ids=wnLot(f);if(!ids){const c=HC(f.cid);if(c)wnFromCard(c);return}
+ const L=ids.map(HC).filter(Boolean),n=L.length,fw=L.every(c=>cards.some(x=>x.id===c.id)),ms=L.every(c=>!cards.some(x=>x.id===c.id));
+ const game=fw?'Dragon Ball Super Fusion World':ms?'Dragon Ball Super Card Game Masters':'Dragon Ball Super Card Game';
+ const per={};L.forEach(c=>{const k=c.ext||'?';per[k]=(per[k]||0)+1});
+ const ser=Object.entries(per).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([k,v])=>v+' '+k).join(' + ');
+ if(f.cond==='Graded')f.cond='Near Mint';f.grade=null;
+ f.title=('Lot de '+n+' cartes · '+ser+' · '+game).slice(0,850);
+ f.desc=(`Lot de ${n} cartes ${game}${fw?' · édition japonaise':''} :\n`+L.map(c=>`• ${c.name||c.id} (${c.id})${c.rar?' · '+c.rar:''}${c.ver&&c.ver!=='Normal'?' · version alternative':''}`).join('\n')
+  +`\nÉtat : ${(WN_COND.find(x=>x[0]===f.cond)||[0,'Near Mint'])[1]}.\nEnvoi soigné : sleeve, enveloppe protégée.`).slice(0,5000);
+ const p=L.reduce((a,c)=>a+(pxv(c)||0),0);f.price=p?fmtP(Math.round(p*100)/100):'';f.q=1;f.src='m:'+ids.join(',');f.prof=n>5?'lot':'carte'}
+function wnLotHTML(f){const M=f.more||[];
+ return `<div class="wn-lot">${M.length?`<div class="sub"><b>Lot de ${M.length+1} cartes</b></div>`:''}${M.map(id=>{const c=HC(id);return c?`<div class="vnsel wn-lsm"><span class="vnth">${art({...c,own:1})}</span><span class="vnin"><b>${esc(c.name||c.id)}</b><small>${esc(vnTag(c))}</small></span><button type="button" class="chip" data-wnmx="${esc(id)}" aria-label="Retirer ${esc(c.name||id)} du lot">✕</button></div>`:''}).join('')}
+${M.length>=29?'':`<input class="fi" id="wn-c2" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="➕ Ajouter une autre carte dans l’annonce (nom ou numéro)" value="${esc(f.c2||'')}" aria-label="Ajouter une carte dans l’annonce"><div id="wn-sug2" class="wn-sug"></div>`}</div>`}
+document.addEventListener('input',e=>{const t=e.target;if(!WNF||!t||t.id!=='wn-c2')return;WNF.c2=t.value;const l=vnFind(t.value),sg=document.getElementById('wn-sug2');
+ if(sg)sg.innerHTML=l.length?wnSug(l).replace(/data-wnpick=/g,'data-wnpick2='):(t.value.trim().length>=2?'<div class="sub">Aucune carte trouvée.</div>':'')},true);
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-wnpick2],[data-wnmx]');if(!t||!WNF)return;e.stopPropagation();const d=t.dataset,f=WNF;if(!Array.isArray(f.more))f.more=[];
+ if(d.wnpick2){const id=d.wnpick2;if(id===f.cid||f.more.includes(id)){toast('Cette carte est déjà dans l’annonce');return}f.more.push(id);f.c2='';wnLotFill(f);render();setTimeout(()=>{const i=document.getElementById('wn-c2');if(i)i.focus()},60);return}
+ if(d.wnmx){f.more=f.more.filter(x=>x!==d.wnmx);wnLotFill(f);render()}},true);
 function wnaStep(t){WNA.msg=t;const s=document.getElementById('wna-msg');if(s){s.hidden=false;s.textContent=t}}
 async function wnAllDel(id){if(WNA.deling)return;WNA.deling=id;render();
  try{await wnApi('DELETE','/products/'+id);
@@ -9763,7 +9790,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='14 déc. 2026 · 186';
+const BUILD='14 déc. 2026 · 187';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 

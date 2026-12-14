@@ -8475,6 +8475,29 @@ async function wnAutoUp(src){
   const x=await fetch(SBC.url+'/storage/v1/object/shop/'+n,{method:'POST',headers:{apikey:SBC.key,Authorization:'Bearer '+t,'Content-Type':'image/jpeg','x-upsert':'false'},body:b});
   if(!x.ok)throw 0;return SH_PUB()+n}
  catch(e){return /^https:/.test(src)&&!/^https?:\/\/(localhost|127\.)/.test(src)?src:''}}
+
+/* ----- lives prévus : l'enchère va directement dans le live choisi ----- */
+const WN_UUID=/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+const wnShowOk=id=>WN_UUID.test(String(id||''));
+async function wnShowsLoad(force){if(WN.showsBusy)return;if(!force&&WN.shows&&Date.now()-(WN.showsT||0)<5*6e4)return;WN.showsBusy=true;WN.showsErr='';
+ try{const r=await wnApi('GET','/shows?status=scheduled&limit=25');const L=(r&&Array.isArray(r.data)?r.data:[]).filter(x=>x&&wnShowOk(x.id)&&x.status!=='cancelled')
+   .map(x=>({id:String(x.id),t:String(x.title||'Live').slice(0,80),d:x.scheduled_start_at||'',st:x.status||''}))
+   .filter(x=>!x.d||Date.parse(x.d)>Date.now()-6*36e5).sort((a,b)=>(Date.parse(a.d)||9e15)-(Date.parse(b.d)||9e15));
+  WN.shows=L;WN.showsT=Date.now()}
+ catch(e){WN.showsErr=String(e&&e.message||e);if(!WN.shows)WN.shows=[]}
+ WN.showsBusy=false;
+ /* le prochain live est choisi tout seul, sauf si le gérant a déjà choisi */
+ if(WNF&&!WNF.showPick){WNF.show=WN.shows&&WN.shows[0]?WN.shows[0].id:''}
+ render()}
+function wnShowLab(x){let d='';try{if(x.d){const t=new Date(x.d);d=t.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})+' à '+t.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}}catch(_){}return x.t+(d?' · '+d:'')}
+function wnShowField(f){if(!WN.shows&&!WN.showsBusy){setTimeout(()=>wnShowsLoad(),0)}
+ const L=WN.shows||[];
+ if(WN.showsBusy&&!L.length)return '<div class="sub wn-shw">⏳ Recherche de tes lives prévus…</div>';
+ if(!L.length)return `<div class="sub wn-shw">${WN.showsErr?'⚠️ '+esc(WN.showsErr):'Aucun live prévu sur Whatnot : l’enchère sera prête, tu l’ajouteras à ton prochain live dans Whatnot.'} <button type="button" class="tv-tag" data-wnshows>🔄</button></div>`;
+ if(f.show===undefined)f.show=L[0].id;
+ return `<label class="wn-shw">Live où mettre l’enchère<select class="fi" id="wn-show">${L.map(x=>`<option value="${esc(x.id)}"${x.id===f.show?' selected':''}>${esc(wnShowLab(x))}</option>`).join('')}<option value=""${!f.show?' selected':''}>Aucun pour l’instant</option></select></label>
+<div class="sub">${f.show?'L’enchère sera directement dans ce live.':'Elle sera prête : tu l’ajouteras à un live dans Whatnot.'} <button type="button" class="tv-tag" data-wnshows>🔄 Actualiser</button></div>`}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-wnshows]');if(!t)return;e.stopPropagation();wnShowsLoad(true)},true);
 /* ----- envoi vers Whatnot ----- */
 function wnDrawStep(){const s=document.getElementById('wn-step');if(s)s.textContent=WN.step}
 async function wnGo(){const f=WNF;if(WN.busy||!f)return;
@@ -8505,11 +8528,11 @@ async function wnGo(){const f=WNF;if(WN.busy||!f)return;
   if(pr>0)await wnApi('PATCH','/products/'+prod.id+'/variants',{variants:[{id:String(v.id),price:{amount:pr.toFixed(2),currency:'EUR'}}]});
   st('3/5 · Quantité…');
   await wnApi('POST','/inventory/set',{items:[{variant_id:String(v.id),quantity:q,idempotency_key:wnUid()}]});
-  if(!draft){st('4/5 · Mise en vente…');await wnApi('POST','/merchandising/products/'+prod.id,f.fmt==='auc'?{transaction_type:'auction',reserve_for_live:true}:{transaction_type:'buy_it_now',reserve_for_live:false})}
+  if(!draft){st('4/5 · Mise en vente…');const mb=f.fmt==='auc'?{transaction_type:'auction',reserve_for_live:true}:{transaction_type:'buy_it_now',reserve_for_live:false};const sh=f.fmt==='auc'&&f.show&&wnShowOk(f.show)?f.show:'';if(sh)mb.shows={strategy:'ADD',show_ids:[sh]};await wnApi('POST','/merchandising/products/'+prod.id,mb);if(sh){const so=(WN.shows||[]).find(x=>x.id===sh);f.showT=so?so.t:''}}
   st('5/5 · Vérification…');let url=prod.url||'';try{const p2=await wnApi('GET','/products/'+prod.id);if(p2&&p2.url)url=p2.url}catch(_){}
-  const rec={id:String(prod.id),t:f.title.trim().slice(0,120),p:pr,q,c:nb(f.cost)>0?+nb(f.cost).toFixed(2):0,fmt:f.fmt,d:new Date().toISOString(),url:typeof url==='string'&&/^https:\/\//.test(url)?url:'',src:f.src||''};
+  const rec={id:String(prod.id),t:f.title.trim().slice(0,120),p:pr,q,c:nb(f.cost)>0?+nb(f.cost).toFixed(2):0,fmt:f.fmt,sh:f.showT||'',d:new Date().toISOString(),url:typeof url==='string'&&/^https:\/\//.test(url)?url:'',src:f.src||''};
   X.wn=[rec].concat(X.wn||[]).slice(0,100);saveX();WN.done=rec;WNF=wnNew();
-  try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}toast(draft?'Brouillon créé sur Whatnot ✓':f.fmt==='auc'?'Prête pour ton prochain live ✓':'En vente sur Whatnot ✓')}
+  try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}toast(draft?'Brouillon créé sur Whatnot ✓':f.fmt==='auc'?(f.showT?'Ajoutée à ton live ✓':'Prête pour ton prochain live ✓'):'En vente sur Whatnot ✓')}
  catch(e){const msg=String(e&&e.message||e||'Erreur');
   WN.err=prod?'L’annonce a été créée sur Whatnot, mais l’étape « '+WN.step.replace(/^\d\/5 · |…$/g,'')+' » n’a pas marché : '+msg+' Tu peux la terminer dans Whatnot.':msg;
   if(prod&&prod.id){X.wn=[{id:String(prod.id),t:f.title.trim().slice(0,120),p:pr,q,fmt:'err',d:new Date().toISOString(),url:typeof prod.url==='string'&&/^https:\/\//.test(prod.url)?prod.url:'',src:f.src||''}].concat(X.wn||[]).slice(0,100);saveX()}}
@@ -8538,7 +8561,7 @@ function wnForm(i){const f=WNF||(WNF=wnNew()),opt=(v,l,cur)=>`<option value="${e
  return `<div class="panel vnf tv-form cv-form wn">${wnHead()}
 <div class="wn-key"><span>🔒 Clé Whatnot enregistrée <b>…${esc(i.fin||'')}</b></span><span class="wn-kb"><button type="button" class="tv-tag" data-wntest>${WN.test==='…'?'Test…':'Tester'}</button><button type="button" class="tv-tag" data-wnchg>Changer</button><button type="button" class="tv-tag del${WN.delc?' cf':''}" data-wndel>${WN.delc?'Confirmer ?':'Supprimer'}</button></span></div>
 ${WN.test&&WN.test!=='…'?`<div class="wn-msg ${/^✅/.test(WN.test)?'ok':'ko'}">${esc(WN.test)}</div>`:''}
-${WN.done?`<div class="wn-msg ok">✅ « ${esc(WN.done.t)} » ${WN.done.fmt==='draft'?'est en brouillon sur Whatnot':WN.done.fmt==='auc'?'est prête pour ton prochain live':'est en vente sur Whatnot'}.${WN.done.url?` <a href="${esc(WN.done.url)}" target="_blank" rel="noopener noreferrer">La voir sur Whatnot ›</a>`:''}</div>`:''}
+${WN.done?`<div class="wn-msg ok">✅ « ${esc(WN.done.t)} » ${WN.done.fmt==='draft'?'est en brouillon sur Whatnot':WN.done.fmt==='auc'?(WN.done.sh?'est dans ton live « '+esc(WN.done.sh)+' »':'est prête pour ton prochain live'):'est en vente sur Whatnot'}.${WN.done.url?` <a href="${esc(WN.done.url)}" target="_blank" rel="noopener noreferrer">La voir sur Whatnot ›</a>`:''}</div>`:''}
 ${WN.err?`<div class="wn-msg ko">⚠️ ${esc(WN.err)}</div>`:''}
 <div class="cv-step">1 · Qu’est-ce que tu vends ?</div>
 <div class="tv-seg wn-seg3" role="group" aria-label="Type d’annonce"><button type="button" aria-pressed="${f.k==='c'}" data-wnk="c"><span>🃏 Une carte</span></button><button type="button" aria-pressed="${f.k==='s'}" data-wnk="s"><span>📦 Du scellé</span></button><button type="button" aria-pressed="${f.k==='o'}" data-wnk="o"><span>✏️ Autre</span></button></div>
@@ -8552,6 +8575,7 @@ ${what}
 <div class="vnrow"><label>Prix (€)<input class="fi" id="wn-p" inputmode="decimal" placeholder="0,00" value="${esc(f.price)}"></label><label>Quantité<input class="fi" id="wn-q" inputmode="numeric" value="${esc(String(f.q))}"></label></div>
 <div class="wn-fmt" role="group" aria-label="Façon de vendre">${WN_FMT.map(([k,l,s])=>`<button type="button" aria-pressed="${f.fmt===k}" data-wnfmt="${k}"><b>${l}</b><small>${s}</small></button>`).join('')}</div>
 <div class="sub">${f.fmt==='auc'?'Pour une enchère, le prix est la mise de départ.':'Pour l’achat immédiat, c’est le prix de vente.'}</div>
+${f.fmt==='auc'?wnShowField(f):''}
 <div class="vnrow">${f.k==='c'?`<label>État<select class="fi" id="wn-cond">${WN_COND.filter(x=>x[0]!=='New').map(x=>opt(x[0],x[1],f.grade?'Graded':f.cond)).join('')}</select></label>`:''}<label>Colis<select class="fi" id="wn-prof">${WN_PROF.map(x=>opt(x[0],x[1],f.prof)).join('')}</select></label></div>
 <label>Ce que tu l’as payé (€, facultatif · visible par toi seul sur Whatnot)<input class="fi" id="wn-co" inputmode="decimal" placeholder="0,00" value="${esc(f.cost)}"></label>
 <button type="button" class="vngo wn-go" data-wngo ${WN.busy?'disabled':''}><span>${WN.busy?'⏳ Envoi à Whatnot…':'📢 '+(f.fmt==='draft'?'Créer le brouillon sur Whatnot':'Mettre sur Whatnot')}</span><small id="wn-step">${esc(WN.step)}</small></button>
@@ -8586,7 +8610,8 @@ document.addEventListener('change',e=>{const t=e.target;if(!WNF||!t||!t.id)retur
  if(t.id==='wn-ph'){wnUp(t.files);t.value='';return}
  if(t.id==='wn-e'){wnFromSeal(t.value,WNF.t||'booster');render();return}
  if(t.id==='wn-cond'){WNF.cond=t.value;if(t.value!=='Graded')WNF.grade=null;return}
- if(t.id==='wn-prof'){WNF.prof=t.value;return}});
+ if(t.id==='wn-prof'){WNF.prof=t.value;return}
+ if(t.id==='wn-show'){WNF.show=t.value;WNF.showPick=1;return}});
 /* fiche d'une carte (gérant) : « Mettre sur Whatnot » à côté de « Vendre cette carte » */
 function wnSheetBtn(h){if(!h||!(BQ&&BQ.admin))return h;return h.replace(/(<button class="vnsellbtn" data-vnsell="([^"]+)">[\s\S]*?<\/button>)/,(m,b,id)=>b+`<button type="button" class="btn alt wn-sb" data-wncard="${id}">📢 Mettre sur Whatnot</button>`)}
 /* ===== WN-SYNC : annonces en ligne / vendues / payées ===== */
@@ -9578,7 +9603,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='14 déc. 2026 · 174';
+const BUILD='14 déc. 2026 · 175';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 

@@ -8723,7 +8723,7 @@ function wnBook(eid,oid){const e=(X.wn||[]).find(x=>String(x.id)===eid);if(!e)re
  X.sales.unshift({id,d:dd,card:String(e.t||'Vente Whatnot').slice(0,120),cid:'',who:'Whatnot',price:pr,buy:e.c?String(e.c):'',q,ext:''});o.sale=id;saveX();toast('Mis dans tes ventes ✓');render()}
 function wnBookAll(){const L=wnToBook();L.forEach(([e,o])=>wnBook(String(e.id),o.id));if(!L.length)toast('Tout est déjà dans tes ventes')}
 /* liste des annonces avec leur état */
-function wnListHTML(){const L=(X.wn||[]).slice(0,12);if(!L.length)return '';const tb=wnToBook(),st=wnSt();
+function wnListHTML(){const L=(X.wn||[]).filter(e=>e&&!e.gone).slice(0,12);if(!L.length)return '';const tb=wnToBook(),st=wnSt();
  const ago=st.t?Math.max(0,Math.round((Date.now()-st.t)/6e4)):-1;
  return `<div class="wn-list"><div class="wn-lh"><b>Tes annonces Whatnot</b><button type="button" class="tv-tag" data-wnsync ${WNS.busy?'disabled':''}>${WNS.busy?'⏳ Vérification…':'🔄 Vérifier'}</button></div>
 <div class="sub">L’appli regarde sur Whatnot si tes annonces sont en ligne, vendues et payées${ago<0?'':' · vérifié '+(ago<1?'à l’instant':'il y a '+(ago<60?ago+' min':Math.round(ago/60)+' h'))}. Elle le fait toute seule quand tu ouvres le carnet.</div>
@@ -8802,18 +8802,18 @@ document.addEventListener('change',e=>{const t=e.target;if(!t)return;if(t.id==='
 
 /* ===== WN-STK : le stock changé sur Whatnot est reporté dans l'appli (scellés, cartes, Boutique) ===== */
 async function wnStkSync(silent){if(!(BQ&&BQ.admin)||!SBS||!WN.info||!WN.info.cle)return;
- const lim=Date.now()-183*864e5,L=(X.wn||[]).filter(e=>e&&WN_RE.test(String(e.id||''))&&!e.gone&&/^[csb]:/.test(String(e.src||''))&&Date.parse(e.d||0)>lim)
+ const lim=Date.now()-183*864e5,L=(X.wn||[]).filter(e=>e&&WN_RE.test(String(e.id||''))&&!e.gone&&e.fmt!=='err'&&Date.parse(e.d||0)>lim)
   .sort((a,b)=>(a.sq||0)-(b.sq||0)).slice(0,15);
- if(!L.length)return;const ch=[];let err='';
+ if(!L.length)return;const ch=[];let err='',gn=0;
  for(const e of L){let nq;
   try{const v=await wnApi('GET','/products/'+e.id+'/variants');const V=v&&Array.isArray(v.data)?v.data:[];if(!V.length)continue;
    nq=V.reduce((a,y)=>a+(parseInt(y&&y.inventory&&y.inventory.available_quantity)||0),0)}
-  catch(x){if(x&&x.wn&&x.wn.status===404){e.gone=1;continue}err=String(x&&x.message||x);break}
+  catch(x){if(x&&x.wn&&x.wn.status===404){e.gone=1;gn++;continue}err=String(x&&x.message||x);break}
   e.sq=Date.now();const sold=wnOrds(e).filter(o=>o.s!=='x').reduce((a,o)=>a+(+o.q||1),0);
   if(e.wq===undefined||e.ws===undefined){e.wq=nq;e.ws=sold;continue}
   const d=(nq-e.wq)+(sold-e.ws);e.wq=nq;e.ws=sold;if(!d)continue;
   try{if(await wnStkApply(e,d))ch.push([e,d])}catch(x){err=String(x&&x.message||x)}}
- saveX();
+ saveX();if(gn&&!ch.length)render();
  if(ch.length){const t=ch.map(([e,d])=>(d>0?'+':'')+d+' '+String(e.t||'').slice(0,40)).join(' · ');
   WNS.msg='📦 Stock repris de Whatnot : '+t;toast(ch.length>1?ch.length+' stocks mis à jour depuis Whatnot':'Stock mis à jour depuis Whatnot : '+(ch[0][1]>0?'+':'')+ch[0][1]);render()}
  else if(err&&!silent){WNS.msg='⚠️ Stock Whatnot : '+err;render()}}
@@ -9736,7 +9736,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='14 déc. 2026 · 184';
+const BUILD='14 déc. 2026 · 185';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 

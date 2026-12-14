@@ -1734,6 +1734,18 @@ body::before{position:absolute!important}
 .wn-allbtn{margin:6px 0 4px}.wn-delall{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:12px;border:1px solid var(--line,#444);margin:6px 0}.wn-delall.cf{border-color:var(--tv-neg,#c0392b)}.wn-delall .wn-ab{justify-content:flex-end}
 .tv-seg.wn-seg3.wn-seg4{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}.tv-seg.wn-seg4>button{width:100%;margin:0}
 .wn-shop{display:grid;gap:6px;max-height:340px;overflow-y:auto;margin:6px 0}.wn-sp{display:flex;align-items:center;gap:10px;text-align:left;padding:8px;border-radius:12px;border:1px solid var(--line,#444);background:transparent;color:inherit}.wn-sp[aria-pressed=true]{border-color:var(--gold,#f5b82e);background:rgba(245,184,46,.1)}.wn-sp img,.wn-sp .wn-ath0{width:48px;height:48px;object-fit:cover;border-radius:8px;flex:none}.wn-sp>span:last-child{display:flex;flex-direction:column;min-width:0}
+.cg-cmp:has(#gc-in:placeholder-shown) .cg-send{display:none}.cg-cmp:not(:has(#gc-in:placeholder-shown)) .vx-gc{display:none}
+.chc:has(#ch-t:placeholder-shown) #ch-s{display:none}.chc:not(:has(#ch-t:placeholder-shown)) .vx-dm{display:none}
+.vx-mic.vx-gc{background:var(--gold,#f5b82e);color:#111;border-radius:50%;width:46px;height:46px}
+.vx-p{display:inline-flex;align-items:center;gap:8px;min-width:190px;max-width:260px;padding:6px 10px 6px 6px;border-radius:999px;background:rgba(127,127,127,.16);margin:2px 0;vertical-align:middle}
+.vx-pl{width:34px;height:34px;flex:none;border-radius:50%;border:0;background:var(--gold,#f5b82e);color:#111;font-weight:900;font-size:14px;cursor:pointer}
+.vx-tr{flex:1;height:4px;border-radius:4px;background:rgba(127,127,127,.35);overflow:hidden;min-width:60px}.vx-tr i{display:block;height:100%;width:0;background:var(--gold,#f5b82e)}
+.vx-t{font-size:.78rem;opacity:.85;white-space:nowrap}
+.vx-bar{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);z-index:99999;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;background:#1d1d22;color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.12)}
+.vx-bar small{flex:1;opacity:.75;font-size:.8rem}.vx-bar b{font-variant-numeric:tabular-nums}
+.vx-dot{width:12px;height:12px;border-radius:50%;background:#e53935;animation:vxp 1s ease-in-out infinite;flex:none}.vx-dot.sending{background:var(--gold,#f5b82e)}
+@keyframes vxp{50%{opacity:.25}}@media (prefers-reduced-motion:reduce){.vx-dot{animation:none}}
+.vx-x,.vx-go{border:0;border-radius:50%;width:44px;height:44px;flex:none;font-size:18px;cursor:pointer}.vx-x{background:rgba(255,255,255,.1);color:#fff}.vx-go{background:#2e9d5b;color:#fff;font-size:20px}
 .wn-badge{font-style:normal;margin-left:6px;padding:2px 8px;border-radius:99px;background:#2e9d5b;color:#fff;font-size:.78rem;font-weight:700}
 
 /* ===== Carnet de ventes v3 (mots simples) ===== */
@@ -4792,7 +4804,7 @@ function chatV(){
   const dr=CHD[CH.uid]||'',nm=esc(f.name);CH.sig=chSig();
   return h+`<div class="panel chh">${cmAv(f.name).replace('class="stb"','class="stb chav"')}<div class="ppt"><h2 class="ppn">${nm}</h2><div class="sub" id="ch-st">${chStat()}</div></div><button type="button" class="chip" data-ppo="${nm}">Profil</button></div>`
    +`<div class="chl" id="ch-l" role="log" aria-label="Discussion avec ${nm}">${chListHTML()}</div>`
-   +`<div class="chc"><button type="button" class="chpb" data-chphoto aria-label="Envoyer une photo">📷</button><textarea id="ch-t" class="cmq" rows="${Math.min(5,dr.split('\n').length)}" maxlength="${MSN}" enterkeyhint="send" autocomplete="off" autocapitalize="sentences" placeholder="Écris un message…" aria-label="Ton message pour ${nm}">${esc(dr)}</textarea><button type="button" class="btn chs" id="ch-s" data-chsend aria-label="Envoyer"${msTrim(msTxt(dr))?'':' disabled'}>➤</button></div><div class="chn" id="ch-n"></div>`}
+   +`<div class="chc"><button type="button" class="chpb" data-chphoto aria-label="Envoyer une photo">📷</button><textarea id="ch-t" class="cmq" rows="${Math.min(5,dr.split('\n').length)}" maxlength="${MSN}" enterkeyhint="send" autocomplete="off" autocapitalize="sentences" placeholder="Écris un message…" aria-label="Ton message pour ${nm}">${esc(dr)}</textarea><button type="button" class="chpb vx-mic vx-dm" data-vxmic="dm" aria-label="Enregistrer un message vocal">🎤</button><button type="button" class="btn chs" id="ch-s" data-chsend aria-label="Envoyer"${msTrim(msTxt(dr))?'':' disabled'}>➤</button></div><div class="chn" id="ch-n"></div>`}
 function chSig(){return CH.msgs.map(m=>m.id+(m.read?'r':'')).join(',')+'|'+CH.sel+'|'+CH.del+'|'+(CH.more?1:0)+'|'+CH.err+'|'+(CH.loaded?1:0)}
 const chBottom=()=>requestAnimationFrame(()=>window.scrollTo(0,document.documentElement.scrollHeight));
 /* met la liste à jour sur place (la saisie en cours n'est jamais touchée) ; mode : 'bottom' = aller en bas, 'keep' = ne pas bouger */
@@ -6906,7 +6918,7 @@ function gcBuild(){
    +`<div class="cg-tr"><div class="cg-typ" id="cg-typ" aria-live="off"></div><div class="cg-cnt" id="cg-cnt" aria-live="polite"></div></div><div class="cg-bar" id="cg-bar" hidden></div><div class="cg-mp" id="cg-mp" role="listbox" aria-label="Pseudos" hidden></div>`
    +`<form class="cg-cmp" id="cg-cmp" autocomplete="off"><button type="button" class="cg-ib cg-ia" data-gcemo aria-label="Émojis">😀</button><button type="button" class="cg-ib cg-ia" data-gccards aria-label="Insérer une carte">🃏</button><button type="button" class="cg-ib cg-ia" data-gcphoto aria-label="Envoyer une photo">📷</button>`
    +`<textarea id="gc-in" rows="1" placeholder="Écris un message…" aria-label="Message" enterkeyhint="${gcDesk()?'send':'enter'}" autocapitalize="sentences" autocomplete="off" spellcheck="true"></textarea>`
-   +`<button type="submit" class="cg-send" data-gcsend aria-label="Envoyer"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6l-.02 6.5L15 12l-11.6 1.9z" fill="currentColor"/></svg></button></form></div><div class="cg-pop" id="cg-pop" hidden></div>`;
+   +`<button type="button" class="cg-ib vx-mic vx-gc" data-vxmic="gc" aria-label="Enregistrer un message vocal">🎤</button><button type="submit" class="cg-send" data-gcsend aria-label="Envoyer"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6l-.02 6.5L15 12l-11.6 1.9z" fill="currentColor"/></svg></button></form></div><div class="cg-pop" id="cg-pop" hidden></div>`;
   document.body.appendChild(o);
   GCUI.ov=o;const q=s=>o.querySelector(s);
   GCUI.hd=q('#cg-hd');GCUI.pin=q('#cg-pin');GCUI.list=q('#cg-list');GCUI.typ=q('#cg-typ');GCUI.jump=q('#cg-jump');
@@ -9640,7 +9652,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='14 déc. 2026 · 176';
+const BUILD='14 déc. 2026 · 177';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 
@@ -12400,7 +12412,7 @@ function gzTo(ns,cx,cy,anim){ns=Math.min(6,Math.max(1,ns));const ox=cx-innerWidt
 /* ===== GPHZ:END ===== */
 /* ===== GPH:END ===== */
 /* ===== GPH2 : photos dans les messages privés + aperçus lisibles (notifications, réponses, listes) ===== */
-const tkPlain=b=>String(b||'').replace(/⟦img:[^⟧]*⟧?/g,'📷 Photo').replace(/⟦bk1\|([^|⟧]*)[^⟧]*⟧?/g,'📒 Classeur « $1 »');
+const tkPlain=b=>String(b||'').replace(/⟦aud:[^|⟧]*\|(\d{1,3})⟧?/g,(x,d)=>'🎤 Message vocal ('+Math.floor(d/60)+':'+String(d%60).padStart(2,'0')+')').replace(/⟦aud:[^⟧]*⟧?/g,'🎤 Message vocal').replace(/⟦img:[^⟧]*⟧?/g,'📷 Photo').replace(/⟦bk1\|([^|⟧]*)[^⟧]*⟧?/g,'📒 Classeur « $1 »');
 function dmBody(b){const m=GPHRX.exec(b||'');if(!m)return esc(b);const rest=(b.slice(0,m.index)+b.slice(m.index+m[0].length)).trim();
  return `<span class="cg-ph ch-ph" data-gcph="${esc(m[1])}" role="img" aria-label="Photo"><img src="${esc(gphUrl(m[1]))}" alt="Photo envoyée" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('err')"></span>${rest?esc(rest):''}`}
 let CHPB=false;
@@ -12416,6 +12428,73 @@ async function chPhoto(f){if(!f||!SBS||!CH.uid||S.tab!=='chat')return;if(!/^imag
 function chPick(){let i=document.getElementById('chph-f');if(!i){i=document.createElement('input');i.type='file';i.accept='image/*';i.id='chph-f';i.hidden=true;i.addEventListener('change',()=>{const f=i.files&&i.files[0];i.value='';chPhoto(f)});document.body.appendChild(i)}i.click()}
 document.addEventListener('click',e=>{const t=e.target;if(t&&t.closest&&t.closest('[data-chphoto]')){e.stopPropagation();e.preventDefault();chPick()}},true);
 /* ===== GPH2:END ===== */
+/* ===== VX : messages vocaux dans le chat Général et les messages privés (seau chat-audio : voir vocal.sql) ===== */
+const VXRX=/⟦aud:([0-9a-f-]{36}\/\d{10,14}-[a-z0-9]{6}\.(?:webm|ogg|m4a))\|(\d{1,3})⟧/;
+const VXMAX=60;
+const vxUrl=p=>SBC.url+'/storage/v1/object/public/chat-audio/'+p.split('/').map(encodeURIComponent).join('/');
+const vxDur=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function vxHTML(p,d){return `<span class="vx-p" data-vxp="${esc(p)}"><button type="button" class="vx-pl" data-vxplay="${esc(p)}" aria-label="Écouter le message vocal">▶</button><span class="vx-tr" aria-hidden="true"><i></i></span><small class="vx-t">🎤 ${vxDur(+d||0)}</small></span>`}
+/* affichage : Général, messages privés, aperçus */
+{const r0=gcRich;gcRich=function(body){const m=VXRX.exec(body||'');if(!m)return r0(body);
+ const rest=(body.slice(0,m.index)+body.slice(m.index+m[0].length)).trim(),r=rest?r0(rest):{h:'',cards:[]};return {cards:r.cards,h:vxHTML(m[1],m[2])+r.h}}}
+{const d0=dmBody;dmBody=function(b){const m=VXRX.exec(b||'');if(!m)return d0(b);const rest=(b.slice(0,m.index)+b.slice(m.index+m[0].length)).trim();return vxHTML(m[1],m[2])+(rest?d0(rest):'')}}
+{const s0=gcReplyTo;gcReplyTo=function(id){s0(id);try{if(GCUI.reply&&/⟦aud:/.test(GCUI.reply.snip||'')){GCUI.reply.snip=('🎤 Message vocal '+GCUI.reply.snip.replace(/\s*⟦aud:[^⟧]*⟧?/,'')).trim();gcBar()}}catch(e){}}}
+/* lecture : un seul vocal à la fois */
+const VXA={a:null,p:''};
+function vxSync(){document.querySelectorAll('.vx-p').forEach(el=>{const on=el.dataset.vxp===VXA.p&&VXA.a&&!VXA.a.paused;el.classList.toggle('on',!!on);const b=el.querySelector('.vx-pl');if(b){b.textContent=on?'❚❚':'▶';b.setAttribute('aria-label',on?'Mettre en pause':'Écouter le message vocal')}
+ const i=el.querySelector('.vx-tr i');if(i)i.style.width=(el.dataset.vxp===VXA.p&&VXA.a&&VXA.a.duration>0&&isFinite(VXA.a.duration)?Math.min(100,VXA.a.currentTime/VXA.a.duration*100):0)+'%'})}
+function vxPlay(p){if(VXA.p===p&&VXA.a){if(VXA.a.paused)VXA.a.play().catch(()=>{});else VXA.a.pause();vxSync();return}
+ if(VXA.a){try{VXA.a.pause()}catch(_){}}const a=new Audio(vxUrl(p));a.preload='auto';VXA.a=a;VXA.p=p;
+ a.addEventListener('timeupdate',vxSync);a.addEventListener('pause',vxSync);a.addEventListener('play',vxSync);
+ a.addEventListener('ended',()=>{VXA.p='';vxSync()});a.addEventListener('error',()=>{toast('Ce vocal ne se lit pas sur cet appareil');VXA.p='';vxSync()});
+ a.play().catch(()=>{toast('Lecture impossible');VXA.p='';vxSync()});vxSync()}
+/* enregistrement */
+const VX={st:'',rec:null,stream:null,chunks:[],t0:0,tm:null,where:'',mime:''};
+function vxMime(){const L=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus','audio/ogg'];try{for(const m of L)if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m}catch(_){}return ''}
+const vxExt=m=>/mp4|aac|m4a/.test(m)?'m4a':/ogg/.test(m)?'ogg':'webm';
+const vxCT=m=>/mp4|aac|m4a/.test(m)?'audio/mp4':/ogg/.test(m)?'audio/ogg':'audio/webm';
+function vxBar(){let b=document.getElementById('vx-bar');if(!VX.st){if(b)b.remove();return}
+ if(!b){b=document.createElement('div');b.id='vx-bar';b.className='vx-bar';b.setAttribute('role','dialog');b.setAttribute('aria-label','Message vocal');document.body.appendChild(b)}
+ const s=VX.t0?Math.min(VXMAX,Math.floor((Date.now()-VX.t0)/1000)):0;
+ b.innerHTML=VX.st==='send'?`<span class="vx-dot sending"></span><b>Envoi du vocal…</b>`
+  :`<button type="button" class="vx-x" data-vxcancel aria-label="Annuler le vocal">🗑️</button><span class="vx-dot"></span><b class="vx-time">${vxDur(s)}</b><small>${s>=VXMAX-10?'Fin dans '+(VXMAX-s)+' s':'Enregistrement… (1 min max)'}</small><button type="button" class="vx-go" data-vxsend aria-label="Envoyer le vocal">➤</button>`}
+async function vxStart(where){if(VX.st)return;if(!SBS||(where==='gc'&&!SBS.pseudo)){toast('Connecte-toi pour envoyer un vocal');return}
+ if(where==='gc'&&GC.muted>Date.now()){toast('Tu es réduit au silence jusqu’à '+gcUntil(GC.muted));return}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){toast('Les vocaux ne marchent pas sur cet appareil');return}
+ let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
+ catch(e){toast(e&&e.name==='NotAllowedError'?'Autorise le micro pour envoyer un vocal (réglages du téléphone)':'Micro introuvable');return}
+ const mime=vxMime();let rec;try{rec=mime?new MediaRecorder(st,{mimeType:mime,audioBitsPerSecond:32000}):new MediaRecorder(st)}catch(e){st.getTracks().forEach(t=>t.stop());toast('Enregistrement impossible');return}
+ VX.st='rec';VX.rec=rec;VX.stream=st;VX.chunks=[];VX.where=where;VX.mime=rec.mimeType||mime||'audio/webm';VX.t0=Date.now();
+ rec.ondataavailable=e=>{if(e.data&&e.data.size)VX.chunks.push(e.data)};rec.start(250);
+ try{navigator.vibrate&&navigator.vibrate(20)}catch(_){}
+ VX.tm=setInterval(()=>{if(Date.now()-VX.t0>=VXMAX*1000)vxStop(true);else vxBar()},250);vxBar()}
+function vxEnd(){clearInterval(VX.tm);VX.tm=null;try{VX.stream&&VX.stream.getTracks().forEach(t=>t.stop())}catch(_){}}
+function vxCancel(){if(!VX.st)return;try{VX.rec&&VX.rec.state!=='inactive'&&(VX.rec.onstop=null,VX.rec.stop())}catch(_){}vxEnd();VX.st='';VX.chunks=[];vxBar()}
+function vxStop(send){if(VX.st!=='rec')return;const dur=Math.max(1,Math.min(VXMAX,Math.round((Date.now()-VX.t0)/1000)));
+ if(dur<1){vxCancel();return}VX.st='send';vxBar();
+ VX.rec.onstop=()=>{vxEnd();const b=new Blob(VX.chunks,{type:vxCT(VX.mime)});VX.chunks=[];if(send&&b.size>800)vxUpload(b,dur);else{VX.st='';vxBar();if(send)toast('Vocal trop court')}};
+ try{VX.rec.stop()}catch(_){vxEnd();VX.st='';vxBar()}}
+async function vxUpload(b,dur){const where=VX.where,to=CH.uid,n=CH.n;
+ try{if(b.size>2*1024*1024){toast('Vocal trop lourd');return}
+  const t=await sbTok(),rnd=Math.random().toString(36).slice(2,8).padEnd(6,'0'),ext=vxExt(VX.mime),path=SBS.uid.toLowerCase()+'/'+Date.now()+'-'+rnd+'.'+ext;
+  const r=await fetch(SBC.url+'/storage/v1/object/chat-audio/'+path,{method:'POST',headers:{apikey:SBC.key,Authorization:'Bearer '+t,'Content-Type':vxCT(VX.mime)},body:b});
+  if(!r.ok){toast(r.status===404||r.status===400?'Les vocaux ne sont pas encore activés sur le serveur':'Envoi du vocal impossible');return}
+  const tok=`⟦aud:${path}|${dur}⟧`;
+  if(where==='gc'){if(!gcSend(tok))toast('Envoi du vocal impossible')}
+  else if(to){const rr=await frApi('/rest/v1/messages',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({recipient:to,body:tok})});
+   if(n===CH.n&&S.tab==='chat'){const m=dmNorm(Array.isArray(rr)?rr[0]:rr,msMe());if(m)chAdd([m]);CH.off=false;CH.sel=0;CH.del=0;chDraw('bottom');chHead()}}
+  try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}}
+ catch(e){try{toast(msErr(e).m)}catch(x){toast('Envoi du vocal impossible')}}
+ finally{VX.st='';vxBar()}}
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-vxmic],[data-vxsend],[data-vxcancel],[data-vxplay]');if(!t)return;e.stopPropagation();e.preventDefault();const d=t.dataset;
+ if(d.vxplay){vxPlay(d.vxplay);return}
+ if(d.vxmic!==undefined){vxStart(d.vxmic||'dm');return}
+ if(d.vxsend!==undefined){vxStop(true);return}
+ if(d.vxcancel!==undefined){vxCancel()}},true);
+/* quitter l'écran pendant l'enregistrement : le vocal est annulé */
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&VX.st==='rec')vxCancel()});
+/* ===== VX:END ===== */
+
 /* ===== MYPH : « photo de ma carte » partout (Fusion World aussi) + visible sur le profil public ===== */
 /* la photo reste dans le téléphone (PH) et la sauvegarde ; une copie va dans le seau chat-photos pour que le profil public puisse la montrer */
 const MYPHRX=/^[0-9a-f-]{36}\/c-\d{10,14}-[a-z0-9]{6}\.jpg$/;
@@ -13823,6 +13902,7 @@ const TG={n:'Nouveau',a:'Amélioré',c:'Corrigé'};
 
 /* ---------- le journal : une entrée par version (la plus récente en haut) ---------- */
 const MJV=[
+{"v": 177, "d": "2026-12-14", "it": [["n", "🎤", "Messages vocaux", "Dans le chat Général et tes messages privés, touche 🎤 pour enregistrer un vocal (1 minute maximum), puis ➤ pour l’envoyer ou 🗑️ pour l’annuler. Touche ▶ pour écouter un vocal.", "chat"]]},
 {"v": 176, "d": "2026-12-14", "it": [["a", "📸", "Protection display Fusion World japonais", "Nouvelles photos de la protection (avec un display FB02, vide et ouverte) dans la Boutique. Elles se mettent à jour quand le gérant ouvre la Boutique.", "shop"]]},
 {"v": 172, "d": "2026-12-14", "it": [["a", "📦", "Photos des produits scellés", "Les displays Masters de BT07 à BT32 et les decks FS01 à FS08 ont maintenant la vraie photo de leur boîte. Les autres scellés sans photo prennent celle du booster de la série, la carte leader du deck ou une carte de la série.", "coll"], ["f", "🃏", "Raretés Super Divers AP3", "La série AP3 Battle of Saiyan affiche ses vraies raretés : R, SR, PUR et les 5 GDR.", "coll"]]},
 {"v": 169, "d": "2026-12-14", "it": [["n", "🃏", "Super Divers : Advance Pack Battle of Saiyan", "Nouvelle série dans Dragon Ball Super Divers : les 31 cartes de l’Advance Pack « Battle of Saiyan » (AP3), PUR comprises. Les photos arrivent plus tard : en attendant, tu peux mettre la photo de ta carte depuis sa fiche.", "coll"]]},

@@ -3437,7 +3437,7 @@ html:is([data-ly=tab],[data-ly=pc]) .v-cart,html:is([data-ly=tab],[data-ly=pc]) 
 .mc-im{width:44px;height:61px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.06)}.mc-im img{width:100%;height:100%;object-fit:cover;display:block}
 .mc-t{min-width:0}.mc-t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mc-t small{color:var(--mut,#aaa)}
 .mc-p{text-align:right;white-space:nowrap}.mc-p b{display:block;color:var(--ac,#f5b82e)}.mc-p small{color:var(--mut,#aaa);font-size:12px}
-.wn-fx{margin:-2px 0 10px;padding:10px 12px;border:1px solid rgba(255,255,255,.12);border-radius:12px;display:grid;gap:8px}.wn-fx .wn-shw{margin:0}.wn-sd{display:flex;gap:8px;align-items:center;font-size:.9em}.wn-fab{flex-wrap:wrap;gap:6px}</style>
+.wn-fx{margin:-2px 0 10px;padding:10px 12px;border:1px solid rgba(255,255,255,.12);border-radius:12px;display:grid;gap:8px}.wn-fx .wn-shw{margin:0}.wn-sd{display:flex;gap:8px;align-items:center;font-size:.9em}.wn-fab{flex-wrap:wrap;gap:6px}.wn-tabs{gap:6px;margin:6px 0}.wn-tabs .tv-tag.on{border-color:var(--gold);color:var(--gold)}</style>
 <style id="oled-css">
 :root[data-oled]{--bg:#000!important;--sf:#050505!important;--ln:#262626!important;--mu:#9A9090!important}
 :root[data-oled] body{background:#000}
@@ -8738,7 +8738,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 /* ===== WN-SYNC:END ===== */
 /* ===== WN-ALL : toutes les annonces du compte Whatnot, suppression ===== */
 const WNA={list:null,busy:false,msg:'',q:'',n:30,del:'',deling:'',t:0,all:0,stop:0,prog:''};
-const wnaShown=()=>{const L=WNA.list||[],q=cxN(WNA.q||'').trim();return q?L.filter(x=>cxN(x.t).includes(q)||x.id.includes(q)):L};
+const wnaShown=()=>{let L=WNA.list||[];const q=cxN(WNA.q||'').trim();if(WNA.f==='in')L=L.filter(x=>x.tt==='');return q?L.filter(x=>cxN(x.t).includes(q)||x.id.includes(q)):L};
 async function wnAllDelAll(){if(WNA.deling)return;const T=wnaShown().slice();if(!T.length)return;WNA.all=0;WNA.stop=0;WNA.deling='*';let ok=0,ko=0,last='';
  for(const x of T){if(WNA.stop)break;WNA.prog='Suppression… '+(ok+ko+1)+' / '+T.length;render();
   try{await wnApi('DELETE','/products/'+x.id);ok++;WNA.list=(WNA.list||[]).filter(y=>y.id!==x.id);(X.wn||[]).forEach(e=>{if(String(e.id)===x.id)e.gone=1})}
@@ -8761,13 +8761,16 @@ async function wnAllLoad(){if(WNA.busy)return;WNA.busy=true;WNA.msg='Lecture de 
    const pr=V.map(y=>nb(y&&y.price&&y.price.amount)).filter(n=>n>0);x.p=pr.length?Math.min(...pr):0}}
   catch(x){err=String(x&&x.message||x)}
  const K=I.filter(x=>x.q===undefined||x.q>0);ep=I.length-K.length;
+ if(!err){let mv=0;try{for(const x of K.slice(0,80)){mv++;wnaStep('En vente ou inactive ? '+mv+' / '+Math.min(80,K.length));
+   try{const m=await wnApi('GET','/merchandising/products/'+x.id);x.tt=m&&m.transaction_type||''}catch(y){if(!(y&&y.wn&&y.wn.status===404))throw y}}}
+  catch(x){err=String(x&&x.message||x)}}
  WNA.busy=false;if(K.length||!err){WNA.list=K;WNA.t=Date.now();WNA.n=30}
  WNA.msg=err?'⚠️ '+err:(K.length?'✅ '+K.length+' annonce'+(K.length>1?'s':'')+' en stock'+(ep?' · '+ep+' épuisée'+(ep>1?'s':'')+' masquée'+(ep>1?'s':''):'')+'.':'Ton inventaire Whatnot est vide.');render()}
 
 /* ===== WN-FMT : passer une annonce de l'inventaire en enchère (dans un live) ou en achat immédiat, ou la retirer des lives ===== */
 WNA.ed='';WNA.m={};WNA.fb=0;WNA.sd=0;WNA.show=undefined;
 async function wnaFmtGet(id){WNA.m[id]={load:1};render();
- try{const m=await wnApi('GET','/merchandising/products/'+id);WNA.m[id]={tt:m&&m.transaction_type||'',rfl:!!(m&&m.reserved_for_live),sd:!!(m&&m.sudden_death),ais:!!(m&&m.active_in_shows)};WNA.sd=WNA.m[id].sd?1:0}
+ try{const m=await wnApi('GET','/merchandising/products/'+id);WNA.m[id]={tt:m&&m.transaction_type||'',rfl:!!(m&&m.reserved_for_live),sd:!!(m&&m.sudden_death),ais:!!(m&&m.active_in_shows)};WNA.sd=WNA.m[id].sd?1:0;const li=(WNA.list||[]).find(y=>y.id===id);if(li)li.tt=WNA.m[id].tt}
  catch(e){WNA.m[id]={err:String(e&&e.message||e)}}render()}
 function wnaFmtNow(m){if(!m||m.load)return '⏳ Lecture du format actuel…';if(m.err)return '⚠️ '+esc(m.err);
  if(m.tt==='auction')return '🔨 Enchère'+(m.ais?' · prévue dans un live':' · dans aucun live pour l’instant')+(m.sd?' · mort subite':'');
@@ -8789,7 +8792,7 @@ async function wnaFmtSet(id,k){if(WNA.fb)return;const x=(WNA.list||[]).find(y=>y
  try{await wnApi('POST','/merchandising/products/'+id,body);ok=1;
   const so=k==='auc'&&WNA.show?(WN.shows||[]).find(s=>s.id===WNA.show):null;
   WNA.msg=k==='auc'?'🔨 « '+(x?x.t:id)+' » est en enchère'+(so?' dans le live « '+so.t+' »':'')+'.':k==='bin'?'🛒 « '+(x?x.t:id)+' » est en achat immédiat dans ta boutique Whatnot.':'➖ « '+(x?x.t:id)+' » est retirée de tes lives.';
-  (X.wn||[]).forEach(e=>{if(String(e.id)===id&&k!=='off'){e.on=k;e.fmt=k}});saveX();toast(k==='off'?'Retirée des lives ✓':'C’est fait ✓')}
+  (X.wn||[]).forEach(e=>{if(String(e.id)===id&&k!=='off'){e.on=k;e.fmt=k}});if(x&&k!=='off')x.tt=k==='auc'?'auction':'buy_it_now';saveX();toast(k==='off'?'Retirée des lives ✓':'C’est fait ✓')}
  catch(e){WNA.msg='⚠️ '+String(e&&e.message||e)}
  WNA.fb=0;if(ok)wnaFmtGet(id);else render()}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-wnafmt],[data-wnaauc],[data-wnabin],[data-wnaoff]');if(!t)return;e.stopPropagation();const d=t.dataset;
@@ -8826,6 +8829,25 @@ async function wnStkApply(e,d){const src=String(e.src||'');
   const lp=(SHP.prods||[]).find(x=>+x.id===id);if(lp)lp.stock=ns;BQ.t=0;return true}
  return false}
 {const w0=wnSync;wnSync=async function(silent){const r=await w0.apply(this,arguments);if(!WNS.busy){try{await wnStkSync(silent)}catch(_){}}return r}}
+
+/* ===== WN-ACT : voir les annonces inactives et les mettre en vente d'un coup ===== */
+WNA.f='';WNA.act=0;WNA.astop=0;WNA.aprog='';
+function wnaTabs(L){const ni=L.filter(x=>x.tt==='').length,b=(k,l)=>`<button type="button" class="tv-tag${WNA.f===k?' on':''}" data-wnaf="${k}" aria-pressed="${WNA.f===k}">${l}</button>`;
+ return `<div class="wn-ab wn-tabs">${b('','Toutes ('+L.length+')')}${b('in','💤 Inactives ('+ni+')')}</div>
+${WNA.f==='in'&&ni?(WNA.act?`<div class="wn-delall"><b>${esc(WNA.aprog)}</b><button type="button" class="tv-tag" data-wnaastop>Arrêter</button></div>`
+ :`<button type="button" class="btn wn-ball" data-wnaact><span>✅ Tout mettre en vente (${ni})</span></button><div class="sub">En achat immédiat, visibles dans ta boutique Whatnot. Pour une enchère, utilise 🔨 sur l’annonce.</div>`)
+ :WNA.f==='in'?'<div class="sub">Aucune annonce inactive avec du stock.</div>':''}`}
+async function wnaActAll(){if(WNA.act)return;const T=(WNA.list||[]).filter(x=>x.tt==='');if(!T.length)return;WNA.act=1;WNA.astop=0;let ok=0,ko=0,last='';
+ for(const x of T){if(WNA.astop)break;WNA.aprog='Mise en vente… '+(ok+ko+1)+' / '+T.length;render();
+  try{await wnApi('POST','/merchandising/products/'+x.id,{transaction_type:'buy_it_now',reserve_for_live:false});x.tt='buy_it_now';ok++;
+   (X.wn||[]).forEach(e=>{if(String(e.id)===x.id){e.on='bin'}})}
+  catch(e){ko++;last=String(e&&e.message||e)}}
+ saveX();WNA.act=0;WNA.aprog='';WNA.msg=(ok?'✅ '+ok+' annonce'+(ok>1?'s':'')+' mise'+(ok>1?'s':'')+' en vente.':'')+(ko?' ⚠️ '+ko+' refusée'+(ko>1?'s':'')+' par Whatnot : '+last:'')+(WNA.astop?' Arrêté.':'');
+ if(!ok&&ko)WNA.msg='⚠️ '+WNA.msg.trim().replace(/^⚠️ /,'');toast(ok?ok+' en vente ✓':'Rien mis en vente');render()}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-wnaf],[data-wnaact],[data-wnaastop]');if(!t)return;e.stopPropagation();const d=t.dataset;
+ if(d.wnaf!==undefined){WNA.f=d.wnaf;WNA.n=30;WNA.all=0;render();return}
+ if(d.wnaact!==undefined){wnaActAll();return}
+ if(d.wnaastop!==undefined){WNA.astop=1;t.disabled=true;t.textContent='Arrêt…'}},true);
 function wnaStep(t){WNA.msg=t;const s=document.getElementById('wna-msg');if(s){s.hidden=false;s.textContent=t}}
 async function wnAllDel(id){if(WNA.deling)return;WNA.deling=id;render();
  try{await wnApi('DELETE','/products/'+id);
@@ -8833,16 +8855,17 @@ async function wnAllDel(id){if(WNA.deling)return;WNA.deling=id;render();
  catch(x){WNA.msg='⚠️ '+String(x&&x.message||x)}
  WNA.deling='';WNA.del='';render()}
 function wnAllHTML(){const L=WNA.list,q=cxN(WNA.q||'').trim();
- const F=L?(q?L.filter(x=>cxN(x.t).includes(q)||x.id.includes(q)):L):[];
+ const F=L?wnaShown():[];
  return `<div class="wn-list wn-all"><div class="wn-lh"><b>Mon inventaire Whatnot</b><button type="button" class="tv-tag" data-wnall ${WNA.busy?'disabled':''}>${WNA.busy?'⏳…':L?'🔄 Actualiser':'📥 Récupérer'}</button></div>
 <div class="sub">Les annonces de ta page Inventaire sur Whatnot qui ont encore du stock (pas les objets créés pendant tes lives). Tu peux en supprimer une quand tu veux : elle disparaît aussi de Whatnot.</div>
 <div class="wn-msg ${/^⚠️/.test(WNA.msg)?'ko':'ok'}" id="wna-msg"${WNA.msg?'':' hidden'}>${esc(WNA.msg)}</div>
+${L&&L.length?wnaTabs(L):''}
 ${L&&L.length>8?`<input class="fi" id="wna-q" placeholder="Chercher une annonce" value="${esc(WNA.q)}" autocomplete="off" aria-label="Chercher une annonce">`:''}
 ${F.length&&!WNA.busy?(WNA.deling==='*'?`<div class="wn-delall"><b>${esc(WNA.prog)}</b><button type="button" class="tv-tag" data-wnastop>Arrêter</button></div>`
  :WNA.all?`<div class="wn-delall cf"><b>Supprimer ${F.length===L.length?'tout ton inventaire':(F.length>1?'les '+F.length+' annonces affichées':'l’annonce affichée')} sur Whatnot (${F.length}) ?</b><small>C’est définitif : elles disparaissent de Whatnot et ne reviennent pas.</small><span class="wn-ab"><button type="button" class="tv-tag" data-wnaallno>Annuler</button><button type="button" class="tv-tag del cf" data-wnaallyes>Oui, tout supprimer</button></span></div>`
  :`<button type="button" class="tv-tag del wn-allbtn" data-wnaall ${WNA.deling?'disabled':''}>🗑️ Tout supprimer${F.length!==L.length?(F.length>1?' (les '+F.length+' affichées)':' (celle affichée)'):''}</button>`):''}
 ${F.slice(0,WNA.n).map(x=>{const c=WNA.del===x.id,dl=WNA.deling===x.id;
- return `<div class="tv-lot wn-it wn-a">${x.img?`<img class="wn-ath" src="${esc(x.img)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:'<span class="wn-ath wn-ath0">📦</span>'}<span><b>${esc(x.t)}</b><small>${x.p?eur(x.p)+' · ':''}${x.q>0?'stock '+x.q+' · ':''}${x.d?tvDay(x.d):''}</small></span><span class="wn-ab">${x.url?`<a class="tv-tag" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Voir</a>`:''}<button type="button" class="tv-tag${WNA.ed===x.id?' on':''}" data-wnafmt="${esc(x.id)}" aria-expanded="${WNA.ed===x.id}" aria-label="Enchère ou achat immédiat pour ${esc(x.t)}">🔨</button><button type="button" class="tv-tag del${c?' cf':''}" data-wnadel="${esc(x.id)}" ${dl?'disabled':''} aria-label="${c?'Confirmer la suppression de':'Supprimer'} ${esc(x.t)}">${dl?'⏳':c?'Supprimer ?':'🗑️'}</button></span></div>${WNA.ed===x.id?wnaFmtHTML(x):''}`}).join('')}
+ return `<div class="tv-lot wn-it wn-a">${x.img?`<img class="wn-ath" src="${esc(x.img)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:'<span class="wn-ath wn-ath0">📦</span>'}<span><b>${esc(x.t)}</b><small>${x.tt===''?'💤 Inactive · ':x.tt==='auction'?'🔨 Enchère · ':x.tt==='buy_it_now'?'🛒 En vente · ':''}${x.p?eur(x.p)+' · ':''}${x.q>0?'stock '+x.q+' · ':''}${x.d?tvDay(x.d):''}</small></span><span class="wn-ab">${x.url?`<a class="tv-tag" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Voir</a>`:''}<button type="button" class="tv-tag${WNA.ed===x.id?' on':''}" data-wnafmt="${esc(x.id)}" aria-expanded="${WNA.ed===x.id}" aria-label="Enchère ou achat immédiat pour ${esc(x.t)}">🔨</button><button type="button" class="tv-tag del${c?' cf':''}" data-wnadel="${esc(x.id)}" ${dl?'disabled':''} aria-label="${c?'Confirmer la suppression de':'Supprimer'} ${esc(x.t)}">${dl?'⏳':c?'Supprimer ?':'🗑️'}</button></span></div>${WNA.ed===x.id?wnaFmtHTML(x):''}`}).join('')}
 ${F.length>WNA.n?`<button type="button" class="tv-tag wn-more" data-wnamore>Voir ${Math.min(30,F.length-WNA.n)} de plus (${F.length-WNA.n} restantes)</button>`:''}
 ${L&&q&&!F.length?'<div class="sub">Aucune annonce ne correspond.</div>':''}</div>`}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-wnall],[data-wnadel],[data-wnamore],[data-wnaall],[data-wnaallyes],[data-wnaallno],[data-wnastop]');
@@ -9713,7 +9736,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='14 déc. 2026 · 183';
+const BUILD='14 déc. 2026 · 184';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 

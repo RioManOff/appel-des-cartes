@@ -9652,7 +9652,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='14 déc. 2026 · 179';
+const BUILD='14 déc. 2026 · 180';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 
@@ -12977,9 +12977,9 @@ const B32EN={"BT32-001":"Inoshikacho & Tien Shinhan & Chiaotzu // Inoshikacho & 
  let B32D=0;const b32fix=()=>{if(B32D||!MS_ALL.length)return;B32D=1;MS_ALL.forEach(o=>{if(!o||o.ext!=='BT32')return;const c=msFind(o.id);if(!c)return;try{Object.defineProperties(o,{name:{get(){return msShort(c)},enumerable:true,configurable:true},full:{get(){return c[1].replace(' // ',' ⇄ ')},enumerable:true,configurable:true}})}catch(_){}})};const b0=msBindInit;msBindInit=function(){const r=b0.apply(this,arguments);b32fix();return r};b32fix();
  const D='https://www.dbs-cardgame.com/',FB=new Map(),f1=msEnImg;
  const offId=k=>/^BT32-\d{3}$/.test(k)?k:(B32OFF[k]||'');
- msEnImg=function(t,k){const o=typeof k==='string'&&offId(k);if(!o)return f1(t,k);const en=typeof X!=='undefined'&&X&&X.msed==='en',u=D+(en?'images/cardlist/cardimg/':'europe-fr/images/cartes/cardimg/')+o+'.png';if(!FB.has(u))FB.set(u,[t,k]);return u};
+ msEnImg=function(t,k){const o=typeof k==='string'&&offId(k);if(!o)return f1(t,k);if(/_PR$/.test(o)){/* SLR : la photo officielle _PR montre la carte UC, on garde la vraie photo SLR */let r='';try{r=f1(t,k)}catch(_){}if(!r&&typeof X!=='undefined'&&X&&X.msed!=='en'){const m=X.msed;X.msed='en';try{r=f1(t,k)}catch(_){}finally{X.msed=m}}return r||undefined}const en=typeof X!=='undefined'&&X&&X.msed==='en',u=D+(en?'images/cardlist/cardimg/':'europe-fr/images/cartes/cardimg/')+o+'.png';if(!FB.has(u))FB.set(u,[t,k]);return u};
  /* si le site officiel refuse la photo : on remet l'ancienne photo de l'appli */
- document.addEventListener('error',e=>{const im=e.target;if(!im||im.tagName!=='IMG')return;const u=im.getAttribute('src')||'';if(u.indexOf(D)!==0)return;const q=FB.get(u);if(!q)return;let f='';try{f=f1(q[0],q[1])||''}catch(_){}if(f&&f!==u)im.setAttribute('src',f);else{im.removeAttribute('src');im.alt=''}},true)}
+ document.addEventListener('error',e=>{const im=e.target;if(!im||im.tagName!=='IMG')return;const u=im.getAttribute('src')||'';if(u.indexOf(D)!==0)return;const q=FB.get(u);if(!q)return;let f='';try{f=f1(q[0],q[1])||'';if(f&&B32OFF[q[1]]&&f===(f1(q[0],q[1].split('_')[0])||''))f=''}catch(_){f=''}if(f&&f!==u)im.setAttribute('src',f);else{im.removeAttribute('src');im.alt=''}},true)}
 
 function msImgSw(){return '';const b=(v,l)=>`<button type="button" data-msimg="${v}" aria-pressed="${MSIMG===v}">${l}</button>`;
  return `<div class="cx-mi" role="group" aria-label="Langue des photos"><span>Photos</span>${b('fr','🇫🇷 Français')}${b('en','🇬🇧 Anglais')}</div>`}

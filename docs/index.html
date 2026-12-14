@@ -1722,6 +1722,110 @@ body::before{position:absolute!important}
 .tv-tag.del.cf{background:var(--tv-neg);border-color:var(--tv-neg);color:#fff}
 .tv-sb:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 /* ===== fin carnet v2 ===== */
+.wn-lh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wn-it>span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.wn-st{font-style:normal;font-weight:700;font-size:.82rem}
+.wn-p .wn-st{color:var(--ok,#2e9d5b)}.wn-w .wn-st{color:#d08a00}.wn-x .wn-st{color:var(--bad,#c0392b)}.wn-d .wn-st{opacity:.75}
+.wn-bk{align-self:flex-start;margin-top:2px}.wn-ok{color:var(--ok,#2e9d5b);font-weight:600}.wn-ball{margin:8px 0}
+.wn-badge{font-style:normal;margin-left:6px;padding:2px 8px;border-radius:99px;background:#2e9d5b;color:#fff;font-size:.78rem;font-weight:700}
+
+/* ===== Carnet de ventes v3 (mots simples) ===== */
+.cv-intro{margin:-6px 0 14px;max-width:60ch;color:var(--mu);font-size:14px;line-height:1.45}
+.cv-filt{display:grid;gap:8px;margin:0 0 12px}
+.cv-per{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.25fr);gap:6px}
+.cv-per button{min-width:0;min-height:42px;padding:0 4px;border:1px solid var(--ln);border-radius:2px;background:var(--sf);color:var(--tx);font:700 15px/1.1 'Barlow Condensed',Barlow,sans-serif;letter-spacing:.02em}
+.cv-per button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#1A0E10}
+.cv-sx .fi{margin:0;min-height:44px}
+.cv-hero{padding:14px 16px 4px;border-top:3px solid var(--gold)}
+.cv-hk{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 12px}
+.cv-hk span{font:700 18px/1.2 'Barlow Condensed',Barlow,sans-serif;letter-spacing:.03em}
+.cv-hk small{color:var(--mu);font-size:12.5px}
+.cv-big{margin:6px 0 10px;font:italic 900 56px/1 'Big Shoulders Display',Impact,sans-serif;letter-spacing:.01em;font-variant-numeric:tabular-nums;color:var(--ok);overflow-wrap:anywhere}
+.cv-big.n{color:var(--tv-neg)}
+.cv-eq{padding-top:4px;border-top:1px solid var(--ln)}
+.cv-eq .tv-l{font-size:14.5px}
+.cv-note{display:block;width:100%;margin-top:10px;padding:9px 11px;border:1px solid color-mix(in srgb,var(--tv-warn) 55%,var(--ln));border-radius:2px;background:color-mix(in srgb,var(--tv-warn) 12%,transparent);color:var(--tx);font:500 13px/1.4 Barlow,sans-serif;text-align:left}
+.cv-sp{margin-top:10px}
+.cv-tiles{display:grid;grid-template-columns:1fr 1fr;margin-top:10px;border-top:1px solid var(--ln)}
+.cv-tiles button{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 0 10px;border:0;background:none;color:var(--tx);text-align:left}
+.cv-tiles button+button{padding-left:14px;border-left:1px solid var(--ln)}
+.cv-tiles small{font-size:12.5px;color:var(--mu)}
+.cv-tiles b{font:italic 900 22px/1.05 'Big Shoulders Display',Impact,sans-serif;letter-spacing:.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cv-tiles em{font-style:normal;font-size:12.5px;color:var(--mu)}
+.cv-tiles em::after{content:' ›'}
+.cv-tiles .cv-wt b{color:var(--tv-warn)}
+.cv-act{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px}
+.cv-a{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:96px;padding:10px 4px;border:1px solid var(--ln);border-radius:2px;background:var(--sf);color:var(--tx);text-align:center;transition:transform .08s}
+.cv-a:active{transform:scale(.98)}
+.cv-ai{font-size:27px;line-height:1}
+.cv-a b{font:700 17px/1.1 'Barlow Condensed',Barlow,sans-serif;letter-spacing:.02em}
+.cv-a small{font-size:11.5px;line-height:1.2;color:var(--mu)}
+.cv-a.sell{border-color:transparent;background:var(--ok);background:linear-gradient(180deg,color-mix(in srgb,var(--ok) 78%,#fff),var(--ok));color:var(--okt);box-shadow:0 10px 22px -12px var(--ok)}
+.cv-a.sell small{color:var(--okt);opacity:.85}
+.cv-a[aria-pressed="true"]{outline:2px solid var(--gold);outline-offset:2px}
+.cv-form{margin:-4px 0 16px}
+.cv-step{margin-top:4px;font:700 16px/1.2 'Barlow Condensed',Barlow,sans-serif;letter-spacing:.03em;color:var(--gold)}
+.cv-link{display:block;width:100%;padding:10px 4px 2px;border:0;background:none;color:var(--tx);font:600 14px/1.35 Barlow,sans-serif;text-align:center;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--gold)}
+.cv-sub{margin:8px 0 10px}
+.cv-tabs{margin-top:22px}
+.cv-sum{margin:14px 0 4px;font-size:13.5px;line-height:1.45;color:var(--mu)}
+.cv-sum b{color:var(--tx);font-variant-numeric:tabular-nums}
+.cv-w{color:var(--tv-warn)!important}
+.tv-rr b.cv-mu{color:var(--mu);font-size:13px;font-weight:600}
+.cv-more{margin-top:12px}
+.cv-more summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px;cursor:pointer;list-style:none}
+.cv-more summary::-webkit-details-marker{display:none}
+.cv-more summary b{font:italic 900 20px/1.1 'Big Shoulders Display',Impact,sans-serif;letter-spacing:.03em}
+.cv-more summary::after{content:'▾';flex:none;color:var(--mu)}
+.cv-more[open] summary::after{content:'▴'}
+.cv-more summary span{margin-left:auto;font-size:13px;font-weight:600;white-space:nowrap}
+.cv-more.tv-ck summary span::after{content:none}
+.cv-chk summary span{color:var(--tv-warn)}
+.cv-more p{margin:9px 0 0;max-width:62ch;font-size:13.5px;line-height:1.5}
+.cv-more .sub{margin-top:8px}
+.cv-more .btn{margin-top:10px}
+.cv-per button:focus-visible,.cv-a:focus-visible,.cv-tiles button:focus-visible,.cv-more summary:focus-visible,.cv-link:focus-visible,.cv-note:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.cv-a{transition:none}.cv-a:active{transform:none}}
+.cv-tabs+.tv-pane{min-height:40vh}
+/* ===== Whatnot (gérant) ===== */
+.cv-wnb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:-6px 0 16px;padding:8px 12px;border:1px solid color-mix(in srgb,var(--gold) 55%,var(--ln));border-radius:2px;background:color-mix(in srgb,var(--gold) 10%,var(--sf));color:var(--tx);font:700 16px/1.2 'Barlow Condensed',Barlow,sans-serif;letter-spacing:.02em}
+.cv-wnb small{font:600 11px Barlow,sans-serif;letter-spacing:0;padding:2px 6px;border:1px solid var(--ln);border-radius:2px;color:var(--mu)}
+.cv-wnb[aria-pressed="true"]{outline:2px solid var(--gold);outline-offset:2px}
+.wn .wn-steps{margin:0;padding-left:20px;font-size:13.5px;line-height:1.5}
+.wn .wn-steps li+li{margin-top:4px}
+.wn .wn-steps a,.wn-msg a{color:var(--gold);font-weight:600}
+.wn code{font-size:12.5px;padding:1px 4px;border-radius:2px;background:var(--bg)}
+.wn-key{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px;padding:8px 10px;border:1px solid var(--ln);border-radius:2px;background:var(--bg);font-size:13px}
+.wn-kb{display:flex;gap:6px;flex-wrap:wrap}
+.wn-msg{padding:9px 11px;border-radius:2px;font-size:13.5px;line-height:1.45;border:1px solid var(--ln)}
+.wn-msg.ok{border-color:color-mix(in srgb,var(--ok) 55%,var(--ln));background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.wn-msg.ko{border-color:color-mix(in srgb,var(--tv-warn) 55%,var(--ln));background:color-mix(in srgb,var(--tv-warn) 12%,transparent)}
+.wn-seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.wn-seg3 button{font-size:14px}
+.wn-sug{display:grid;gap:6px;margin-top:6px;max-height:330px;overflow-y:auto}
+.wn-sug:empty{display:none}
+.wn-de{min-height:110px;resize:vertical;font:inherit;line-height:1.45}
+.wn-phs{display:flex;flex-wrap:wrap;gap:8px}
+.wn-ph{position:relative;width:74px;height:74px;border:1px solid var(--ln);border-radius:2px;overflow:hidden;background:var(--bg)}
+.wn-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.wn-ph button{position:absolute;top:2px;right:2px;width:26px;height:26px;padding:0;border:0;border-radius:2px;background:rgba(0,0,0,.7);color:#fff;font-size:13px}
+.wn-add{display:flex!important;align-items:center;justify-content:center;width:74px;height:74px;padding:4px;border:1px dashed var(--gold);border-radius:2px;color:var(--tx)!important;font-size:12px!important;font-weight:600;text-align:center;line-height:1.2;cursor:pointer}
+.wn-add.off{opacity:.4;pointer-events:none}
+.wn-fmt{display:grid;gap:6px}
+.wn-fmt button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 11px;border:1px solid var(--ln);border-radius:2px;background:var(--bg);color:var(--tx);text-align:left}
+.wn-fmt button b{font:700 15px/1.2 'Barlow Condensed',Barlow,sans-serif;letter-spacing:.02em}
+.wn-fmt button small{font-size:12px;color:var(--mu);line-height:1.3}
+.wn-fmt button[aria-pressed="true"]{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--bg))}
+.wn-go small{min-height:1em}
+.wn-list{margin-top:6px;padding-top:10px;border-top:1px solid var(--ln)}
+.wn-list>b{font-size:14px}
+.wn-list .tv-lot span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.wn-list em{font-style:normal;color:var(--mu)}
+.wn-list a.tv-tag{text-decoration:none;color:var(--tx);display:inline-flex;align-items:center}
+.wn-sk{color:var(--gold)!important}
+.wn-sb{margin:-6px 0 14px}
+.cv-wnb:focus-visible,.wn-fmt button:focus-visible,.wn-add:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+
 .sr-kind{display:flex;width:100%;margin:0 0 10px}
 .sr-kind button{flex:1;padding:9px 6px}
 
@@ -3989,7 +4093,7 @@ function finCalc(inp){const sales=inp.sales||[],buys=inp.buys||[],exp=inp.exp||[
   ledger,issues,checks,
   nSales:sales.length,nUnknown:nUnk,unknownCA:finR2(unkCA),dup,dupBuy,dupSale,warn}}
 /* ===== FIN-CALC:END ===== */
-const mkX=v=>({fav:v.fav||{},sell:v.sell||{},sales:v.sales||[],upg:v.upg||{},act:v.act||{},buys:v.buys||[],exp:finMigExp(v.exp),fin:finNorm(v.fin,v.exp),bud:v.bud||0,duel:v.duel||{w:0,l:0,d:0},trash:v.trash||[],opened:v.opened||{},adj:v.adj&&typeof v.adj==='object'&&!Array.isArray(v.adj)?v.adj:{},soon:v.soon||[],added:v.added||{},cd:v.cd&&typeof v.cd==='object'?v.cd:{},db:dbNorm(v.db),al:alNorm(v.al),pp:ppNorm(v.pp),tour:tourNorm(v.tour),ms:msNorm(v.ms),msd:msdNorm(v.msd),game:v.game==='ms'?'ms':'fw',en:v.en&&typeof v.en==='object'&&!Array.isArray(v.en)?v.en:{},ens:v.ens&&typeof v.ens==='object'&&!Array.isArray(v.ens)?v.ens:{},fwed:v.fwed==='en'?'en':'jp',msen:v.msen&&typeof v.msen==='object'&&!Array.isArray(v.msen)?v.msen:{},msed:v.msed==='en'?'en':'fr',shc:v.shc&&typeof v.shc==='object'&&!Array.isArray(v.shc)?v.shc:{},gr:v.gr&&typeof v.gr==='object'&&!Array.isArray(v.gr)?v.gr:{},adv:v.adv&&typeof v.adv==='object'&&!Array.isArray(v.adv)&&v.adv.o&&typeof v.adv.o==='object'?{y:+v.adv.y||0,o:v.adv.o}:undefined,cdb:v.cdb&&typeof v.cdb==='object'&&!Array.isArray(v.cdb)?v.cdb:{},refok:v.refok?1:0,refs:Array.isArray(v.refs)?v.refs:[],refby:typeof v.refby==='string'?v.refby:'',shcd:v.shcd?1:0});
+const mkX=v=>({fav:v.fav||{},sell:v.sell||{},sales:v.sales||[],upg:v.upg||{},act:v.act||{},buys:v.buys||[],exp:finMigExp(v.exp),fin:finNorm(v.fin,v.exp),bud:v.bud||0,duel:v.duel||{w:0,l:0,d:0},trash:v.trash||[],opened:v.opened||{},adj:v.adj&&typeof v.adj==='object'&&!Array.isArray(v.adj)?v.adj:{},soon:v.soon||[],added:v.added||{},cd:v.cd&&typeof v.cd==='object'?v.cd:{},db:dbNorm(v.db),al:alNorm(v.al),pp:ppNorm(v.pp),tour:tourNorm(v.tour),ms:msNorm(v.ms),msd:msdNorm(v.msd),game:v.game==='ms'?'ms':'fw',en:v.en&&typeof v.en==='object'&&!Array.isArray(v.en)?v.en:{},ens:v.ens&&typeof v.ens==='object'&&!Array.isArray(v.ens)?v.ens:{},fwed:v.fwed==='en'?'en':'jp',msen:v.msen&&typeof v.msen==='object'&&!Array.isArray(v.msen)?v.msen:{},msed:v.msed==='en'?'en':'fr',shc:v.shc&&typeof v.shc==='object'&&!Array.isArray(v.shc)?v.shc:{},gr:v.gr&&typeof v.gr==='object'&&!Array.isArray(v.gr)?v.gr:{},adv:v.adv&&typeof v.adv==='object'&&!Array.isArray(v.adv)&&v.adv.o&&typeof v.adv.o==='object'?{y:+v.adv.y||0,o:v.adv.o}:undefined,cdb:v.cdb&&typeof v.cdb==='object'&&!Array.isArray(v.cdb)?v.cdb:{},refok:v.refok?1:0,refs:Array.isArray(v.refs)?v.refs:[],refby:typeof v.refby==='string'?v.refby:'',shcd:v.shcd?1:0,wn:Array.isArray(v.wn)?v.wn.filter(x=>x&&typeof x==='object').slice(0,100):[],wnp:v.wnp&&typeof v.wnp==='object'&&!Array.isArray(v.wnp)?v.wnp:{},wns:v.wns&&typeof v.wns==='object'&&!Array.isArray(v.wns)?{t:+v.wns.t||0,o:Array.isArray(v.wns.o)?v.wns.o.map(String).slice(-500):[]}:{t:0,o:[]}});
 let X=mkX({});try{const v=JSON.parse(localStorage.getItem('fb_x')||'null');if(v){if(!(v.fin&&v.fin.v>=FIN_VER)){try{if(!localStorage.getItem('fb_x_bak_v1'))localStorage.setItem('fb_x_bak_v1',localStorage.getItem('fb_x'));if(!localStorage.getItem('fb_x_bak_v2')&&v.fin&&v.fin.v===2)localStorage.setItem('fb_x_bak_v2',localStorage.getItem('fb_x'))}catch(e){}}X=mkX(v)}}catch(e){}
 const toTrash=(t,label,data)=>{X.trash.unshift({id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t,d:new Date().toISOString(),label,data});X.trash=X.trash.slice(0,60);saveX()};
 const nb=v=>parseFloat(String(v||'').replace(',','.'))||0,eur=v=>(v<0?'−':'')+Math.abs(v).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €',today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
@@ -8132,6 +8236,443 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tvt],[data
 document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='tv-ck')TVCK=e.target.open},true);
 document.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.key===' ')&&t&&t.classList&&t.classList.contains('tv-r')&&t.getAttribute('role')==='button'){e.preventDefault();t.click()}});
 /* ===== CARNET-V2:END ===== */
+/* ===== CARNET-V3:START — « Carnet de ventes » refait avec des mots simples.
+   Mêmes données qu'avant, rien n'est converti ni effacé : X.sales (ventes), X.buys (achats de stock), X.exp (frais),
+   X.opened / X.adj (sorties du stock), stock scellé (SEAL et X.ms). Les calculs « depuis le début » restent ceux de FIN-CALC (finView).
+   CVP : période affichée (m = ce mois-ci, y = cette année, a = depuis le début) ===== */
+let CVP='a',CVHOW=false,CVCHK=false,CVRZ=false;
+const cvYM=d=>{const s=String(d||'');if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s.slice(0,7);const t=new Date(s);return isNaN(t)?'':t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')},
+ cvNowYM=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')},
+ cvInP=d=>{if(CVP==='a')return true;const ym=cvYM(d),cur=cvNowYM();return CVP==='m'?ym===cur:ym.slice(0,4)===cur.slice(0,4)},
+ cvPLab=()=>({m:'Ce mois-ci',y:'Cette année',a:'Depuis le début'})[CVP]||'Depuis le début',
+ cvPlain=s=>String(s).replace(/résultat de gestion/gi,'bénéfice').replace(/du résultat/g,'du bénéfice').replace(/le résultat/g,'le bénéfice').replace(/coût d’achat FIFO/g,'prix payé').replace(/coût des ventes/g,'prix payé des ventes').replace(/coût inconnu/g,'prix payé inconnu').replace(/coût d’achat/g,'prix payé');
+/* petite courbe : le bénéfice qui monte ou descend, vente après vente */
+function cvSpark(SL,EX,res){const ev=SL.map(x=>[Date.parse(x.d)||0,(nb(x.price)-nb(x.buy))*vnQ(x)]).concat(EX.map(x=>[Date.parse(x.d)||0,-finN(x.a)]));
+ if(ev.length<2)return '';ev.sort((a,b)=>a[0]-b[0]);let c=0;
+ const p=ev.map(e=>c+=e[1]),mn=Math.min(0,...p),mx=Math.max(0,...p),rg=(mx-mn)||1,W=320,H=44,X0=i=>(3+i*(W-6)/(p.length-1)).toFixed(1),Y=v=>(H-4-(v-mn)/rg*(H-8)).toFixed(1),
+  pts=p.map((v,i)=>X0(i)+','+Y(v)).join(' '),z=Y(0),col=tvCol(res);
+ return `<div class="tv-sp cv-sp"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="cv-gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${col};stop-opacity:.3"/><stop offset="1" style="stop-color:${col};stop-opacity:0"/></linearGradient></defs><line x1="0" x2="${W}" y1="${z}" y2="${z}" class="tv-z"/><polygon points="${X0(0)},${z} ${pts} ${X0(p.length-1)},${z}" fill="url(#cv-gr)"/><polyline points="${pts}" fill="none" style="stroke:${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X0(p.length-1)}" cy="${Y(p[p.length-1])}" r="3.5" style="fill:${col}"/></svg><div class="tv-spd"><span>${tvDay(ev[0][0])}</span><span>ton bénéfice, vente après vente</span><span>${tvDay(ev[ev.length-1][0])}</span></div></div>`}
+trade=function(){try{msBindInit()}catch(e){}try{bqAuto()}catch(e){}
+ const inS=e=>!S.sx||(S.sx==='MS'?srxIsMs(e):e===S.sx),F=finView(S.sx),
+  SL=X.sales.filter(x=>inS(x.ext)&&cvInP(x.d)),
+  EX=S.sx?[]:X.exp.filter(x=>cvInP(x.d)),EXop=EX.filter(x=>finExpT(x)==='op'),
+  scope=!S.sx?'Toutes les séries':S.sx==='MS'?'Masters':S.sx+' · '+srxName(S.sx),
+  L=(a,b,st)=>`<div class="tv-l"><span>${a}</span><i></i><b${st?` style="${st}"`:''}>${b}</b></div>`,
+  u=k=>k==='seal'?'pièce':'carte',pv=vnPv(),adm=!!(BQ&&BQ.admin);
+ let ca=0,cost=0,unk=0,unkCA=0;
+ SL.forEach(x=>{const q=vnQ(x),v=nb(x.price)*q;ca+=v;if(finHas(x.buy))cost+=nb(x.buy)*q;else if(finHas(x.price)){unk++;unkCA+=v}});
+ const frais=EXop.reduce((a,x)=>a+finN(x.a),0),res=finR2(ca-cost-frais),
+  todo=F.warn.concat(F.issues).map(cvPlain),okCk=F.checks.every(c=>c.ok)&&!F.issues.length,nW=todo.length||(okCk?0:1);
+ /* ----- le résultat, en haut ----- */
+ const hero=`<section class="panel cv-hero" aria-label="Ce que tu as gagné">
+<div class="cv-hk"><span>Ce que tu as gagné</span><small>${esc(cvPLab())} · ${esc(scope)}</small></div>
+<div class="cv-big${res<0?' n':''}">${tvSg(res)}</div>
+<div class="cv-eq">${L('Argent de tes ventes',eur(ca))}${L('Ce que tu avais payé ces produits','− '+eur(cost))}${S.sx?L('Tes frais','<small>comptés dans « Toutes les séries »</small>'):L('Tes frais','− '+eur(frais))}</div>
+${unk?`<button type="button" class="cv-note" data-cvgo="sales">⚠️ ${unk} vente${unk>1?'s':''} sans prix payé (${eur(unkCA)}) : ${unk>1?'elles comptent':'elle compte'} en entier comme bénéfice. Ajoute ce que tu avais payé ›</button>`:''}
+${cvSpark(SL,EXop,res)}
+<div class="cv-tiles"><button type="button" data-cvgo="stock"><small>📦 Stock à revendre</small><b>${F.stockUnits?F.stockUnits+' produit'+(F.stockUnits>1?'s':''):'vide'}</b>${F.stockUnits?`<em>payé ${eur(F.stockValue)}</em>`:''}</button>${nW?`<button type="button" class="cv-wt" data-cvgo="chk"><small>⚠️ À vérifier</small><b>${nW} point${nW>1?'s':''}</b><em>voir le détail</em></button>`:`<button type="button" data-cvgo="how"><small>💡 Comment c’est calculé</small><b>Explications</b><em>en 30 secondes</em></button>`}</div>
+</section>`;
+ /* ----- les 3 boutons ----- */
+ const acts=`<div class="cv-act" role="group" aria-label="Noter quelque chose">
+<button type="button" class="cv-a sell" data-tvf="sale" aria-pressed="${!!(TVS||VL)}"><span class="cv-ai" aria-hidden="true">💶</span><b>J’ai vendu</b><small>une carte ou du scellé</small></button>
+<button type="button" class="cv-a" data-tvf="buy" aria-pressed="${TVF==='buy'}"><span class="cv-ai" aria-hidden="true">🛒</span><b>J’ai acheté</b><small>du stock à revendre</small></button>
+<button type="button" class="cv-a" data-tvf="exp" aria-pressed="${TVF==='exp'}"><span class="cv-ai" aria-hidden="true">🧾</span><b>J’ai payé</b><small>des frais</small></button></div>${adm?`<button type="button" class="cv-wnb" data-wnopen aria-pressed="${!!WN.open}"><span aria-hidden="true">📢</span> Mettre une annonce sur Whatnot <small>gérant</small>${wnToBook().length?`<em class="wn-badge">💰 ${wnToBook().length} payée${wnToBook().length>1?'s':''}</em>`:''}</button>`:''}`;
+ /* ----- formulaires (mêmes champs et mêmes enregistrements qu'avant) ----- */
+ const uS=VN.k==='s'?'pièce':'carte';
+ const saleForm=`<div class="panel vnf tv-form tv-sale cv-form" id="tv-sale"><div class="tv-fh"><b>💶 J’ai vendu</b><button type="button" class="tv-x" data-tvf="-" aria-label="Fermer sans enregistrer">✕</button></div>
+<div class="cv-step">1 · Qu’as-tu vendu ?</div>
+<div class="tv-seg" role="group" aria-label="Type de vente"><button type="button" aria-pressed="${VN.k!=='s'}" data-vnk="c"><span>🃏 Une carte</span></button><button type="button" aria-pressed="${VN.k==='s'}" data-vnk="s"><span>📦 Du scellé</span></button></div>
+${VN.k==='s'?vnSealPick():`<div><input class="fi" id="vn-c" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="Nom ou numéro de la carte (Goku, FB01-035)" value="${esc(VN.c)}" style="margin-top:0" aria-label="Carte vendue"><div id="vn-sug"></div></div>
+<div class="vnsel" id="vn-sel">${vnSelHTML()}</div>`}
+<div class="cv-step">2 · Les prix</div>
+<div class="vnrow"><label>Vendu combien ? (€ / ${uS})<input class="fi" id="vn-p" inputmode="decimal" placeholder="0,00" value="${esc(VN.p)}"></label><label>Payé combien ? (€ / ${uS})<input class="fi" id="vn-a" inputmode="decimal" placeholder="${VN.k==='s'?'repris de ton stock':'si tu le sais'}" value="${esc(VN.a)}"></label></div>
+<div class="vnrow"><div class="vnqt"><span>Quantité</span><div class="stepper"><button type="button" data-vnq="-1" aria-label="Moins">➖</button><b id="vn-qn">${VN.q}</b><button type="button" data-vnq="1" aria-label="Plus">➕</button></div></div><label>Date<input class="fi" id="vn-d" type="date" value="${esc(VN.d||today())}"></label></div>
+<input class="fi" id="vn-w" placeholder="Acheteur (facultatif)" value="${esc(VN.w)}" style="margin-top:0" aria-label="Acheteur">
+<label class="vnck"><input type="checkbox" id="vn-r" ${VN.r?'checked':''}> ${VN.k==='s'?'L’enlever de mon stock':'L’enlever de ma collection'}</label>
+<div class="vnpv" id="vn-pv">${pv.h}</div>
+<button class="vngo" id="vn-go" data-sadd ${pv.ok?'':'disabled'}>${pv.lab}</button>
+<button type="button" class="cv-link" data-vlopen>📦 Tu as vendu plusieurs produits de ton stock ensemble ? Par ici ›</button></div>`;
+ const fbSel=S.sx&&S.sx!=='MS'?S.sx:'';
+ const buyForm=`<div class="panel vnf tv-form cv-form"><div class="tv-fh"><b>🛒 J’ai acheté du stock</b><button type="button" class="tv-x" data-tvf="" aria-label="Fermer">✕</button></div>
+<div class="sub">Displays, boosters, cases que tu comptes revendre. Ils vont dans « Stock ». Ce que tu les as payés sera retiré de ton bénéfice seulement quand tu les vendras.</div>
+<div class="vnrow"><label>Série<select class="fi" id="fb-e"><optgroup label="Fusion World">${EXTS.map(x=>`<option value="${x[0]}"${x[0]===fbSel?' selected':''}>${x[0]} · ${esc(x[1])}</option>`).join('')}</optgroup><optgroup label="Decks FS">${DECKS.map(x=>`<option value="${x[0]}"${x[0]===fbSel?' selected':''}>${x[0]} · ${esc(x[1])}</option>`).join('')}</optgroup><optgroup label="Masters">${MS_SETS.map(x=>`<option value="${x.id}"${x.id===fbSel?' selected':''}>${x.id} · ${esc(x.n)}</option>`).join('')}</optgroup></select></label><label>Produit<select class="fi" id="fb-t">${SEALT.map(t=>`<option value="${t[0]}"${t[0]==='display'?' selected':''}>${t[1]}</option>`).join('')}</select></label></div>
+<div class="vnrow"><label>Combien ?<input class="fi" id="fb-q" inputmode="numeric" value="1"></label><label>Payé combien ? (€ / pièce)<input class="fi" id="fb-p" inputmode="decimal" placeholder="0,00"></label></div>
+<label>Date d’achat<input class="fi" id="fb-d" type="date" value="${today()}"></label>
+<button type="button" class="btn" data-fbuy><span>✓ Ajouter à mon stock</span></button></div>`;
+ const expForm=`<div class="panel vnf tv-form cv-form"><div class="tv-fh"><b>🧾 J’ai payé des frais</b><button type="button" class="tv-x" data-tvf="" aria-label="Fermer">✕</button></div>
+<div class="sub">Matériel, abonnement, fournitures… Ces frais sont retirés de ton bénéfice. Ne note pas ici les frais d’envoi ou les commissions déjà enlevés du prix de vente.</div>
+<label>Pour quoi ?<input class="fi" id="ex-l" placeholder="ex. trépied Whatnot, sleeves"></label>
+<div class="vnrow"><label>Montant (€)<input class="fi" id="ex-a" inputmode="decimal" placeholder="0,00"></label><label>Date<input class="fi" id="ex-d" type="date" value="${today()}"></label></div>
+<button type="button" class="btn" data-exadd><span>✓ Enregistrer les frais</span></button></div>`;
+ const form=adm&&WN.open?wnPanel():VL?vlForm():TVS?saleForm:TVF==='buy'?buyForm:TVF==='exp'?expForm:'';
+ /* ----- onglet Ventes : du plus récent au plus ancien, rangées par mois ----- */
+ const row=x=>{const q=vnQ(x),c=x.cid&&(cards.find(k=>k.id===x.cid)||MS_ALL.find(k=>k.id===x.cid)),pr=nb(x.price)*q,bu=nb(x.buy)*q,hasB=finHas(x.buy),hasP=finHas(x.price),pf=pr-bu,
+   th=c?art({...c,own:1}):x.kind==='seal'?vnSArt(x.se,x.st,12):'<div class="art r-U">💶</div>',
+   rr=!hasP?'<b class="cv-mu">prix non noté</b><small>touche pour l’ajouter</small>':hasB?`<b style="color:${tvCol(pf)}">${tvSg(pf)}</b><small>${eur(pr)} − ${eur(bu)}</small>`:`<b>${eur(pr)}</b><small class="cv-w">payé ? à compléter</small>`;
+  return `<div class="tv-r${x.id===VNNEW?' vnnew':''}" role="button" tabindex="0" data-sedit="${x.id}" aria-label="Modifier la vente ${esc(x.card)}"><span class="vnth">${th}</span><span class="tv-ri"><b>${esc(x.card)}${q>1?` <em>×${q}</em>`:''}</b><small>${tvDay(x.d)}${x.who?' · à '+esc(x.who):''}${x.g?' · vendu en lot':''}</small></span><span class="tv-rr">${rr}</span></div>`},
+  edit=x=>{const k=u(x.kind);return `<div class="panel vnf tv-form tv-edit cv-form"><div class="tv-fh"><b>Modifier cette vente</b><button type="button" class="tv-x" data-scancel aria-label="Fermer sans enregistrer">✕</button></div>
+<label>Ce que tu as vendu<input class="fi" id="se-c" value="${esc(x.card)}"></label>
+<div class="vnrow"><label>Vendu combien ? (€ / ${k})<input class="fi" id="se-p" inputmode="decimal" placeholder="0,00" value="${esc(String(x.price||''))}"></label><label>Payé combien ? (€ / ${k})<input class="fi" id="se-a" inputmode="decimal" placeholder="si tu le sais" value="${esc(String(x.buy||''))}"></label></div>
+<div class="vnrow"><label>Quantité<input class="fi" id="se-q" inputmode="numeric" value="${vnQ(x)}"></label><label>Date<input class="fi" id="se-d" type="date" value="${esc(String(x.d).slice(0,10))}"></label></div>
+<label>Acheteur<input class="fi" id="se-w" value="${esc(x.who||'')}" placeholder="facultatif"></label>
+<button type="button" class="btn" data-ssave="${x.id}"><span>✓ Enregistrer</span></button>
+<div class="tv-2"><button type="button" class="btn alt" data-scancel><span>Annuler</span></button><button type="button" class="btn alt tv-del" data-sdel="${x.id}"><span>🗑️ Supprimer</span></button></div>
+<div class="sub">Une vente supprimée va dans la corbeille (Réglages) : tu peux la récupérer.</div></div>`};
+ const srt=SL.map((x,i)=>({x,i,t:Date.parse(x.d)||0})).sort((a,b)=>b.t-a.t||a.i-b.i).map(o=>o.x),grp=[];
+ srt.forEach(x=>{const [k,l]=tvMon(x.d);let g=grp[grp.length-1];if(!g||g.k!==k){g={k,l,n:0,m:0,rows:[]};grp.push(g)}g.n++;g.m+=(nb(x.price)-nb(x.buy))*vnQ(x);g.rows.push(x)});
+ const salesTab=srt.length?grp.map(g=>`<div class="tv-mh"><b>${esc(g.l)}</b><span>${g.n} vente${g.n>1?'s':''} · <em style="color:${tvCol(g.m)}">${tvSg(g.m)}</em></span></div>${g.rows.map(x=>S.sed===x.id?edit(x):row(x)).join('')}`).join('')+'<div class="tv-hint">À droite : ton bénéfice (vendu − payé). Touche une vente pour la modifier.</div>'
+  :`<div class="tv-empty">${X.sales.length?'Aucune vente '+(CVP==='m'?'ce mois-ci':CVP==='y'?'cette année':'')+(S.sx?' pour '+esc(scope):'')+'.':'Pas encore de vente. Touche « J’ai vendu » pour noter la première : ton bénéfice se calcule tout seul.'}</div>`;
+ /* ----- onglet Stock ----- */
+ const rmSheet=r=>{const k=r.e+'|'+r.t,q=Math.min(TVRQ,r.own),lots=X.buys.filter(x=>x.ext===r.e&&x.type===r.t).sort((a,b)=>a.d<b.d?1:-1);
+  return `<div class="panel vnf tv-form tv-rm cv-sub"><div class="tv-fh"><b>📤 Sortir du stock</b><button type="button" class="tv-x" data-tvsk="rm" data-tvk="${k}" aria-label="Fermer">✕</button></div><div class="sub">${esc(tvSealNm(r.t))} ${esc(r.e)} · tu en as ×${r.own}. Pour un produit ouvert, donné ou perdu : il sort du stock et son prix payé n’est retiré de rien.</div>
+<div class="tv-seg" role="group" aria-label="Pourquoi ?"><button type="button" aria-pressed="${TVRR==='op'}" data-tvrr="op"><span>📂 Ouvert</span></button><button type="button" aria-pressed="${TVRR!=='op'}" data-tvrr="adj"><span>🗑️ Donné, perdu…</span></button></div>
+<div class="vnqt"><span>Combien ?</span><div class="stepper"><button type="button" data-tvrq="-1" aria-label="Moins">➖</button><b id="tv-rq">${q}</b><button type="button" data-tvrq="1" aria-label="Plus">➕</button>${r.own>1?`<button type="button" class="chip" data-tvrq="all">Tout (×${r.own})</button>`:''}</div></div>
+<button type="button" class="btn" data-tvrm="${k}"><span id="tv-rml">Retirer ×${q} du stock</span></button>
+${lots.length?`<div class="tv-lots"><b>Tes achats notés</b><div class="sub">Un achat noté par erreur ? Supprime-le : il sort aussi du stock (récupérable dans la corbeille).</div>${lots.map(x=>`<div class="tv-lot"><span>${fmtD(x.d)} · ×${x.q}${String(x.p||'')!==''?' à '+eur(nb(x.p)):''}</span><button type="button" class="tv-tag del${TVBDC===x.id?' cf':''}" data-tvbd="${x.id}">${TVBDC===x.id?'Confirmer ?':'Supprimer'}</button></div>`).join('')}</div>`:''}</div>`},
+  sellSheet=r=>{const k=r.e+'|'+r.t,f=finFifo(X.buys,r.e,r.t,r.own,1);
+  return `<div class="panel vnf tv-form cv-sub"><div class="tv-fh"><b>💶 Vendre</b><button type="button" class="tv-x" data-stkcancel aria-label="Fermer">✕</button></div><div class="sub">${esc(tvSealNm(r.t))} ${esc(r.e)} · tu en as ×${r.own}${f.known?' · payé '+eur(f.unit)+' pièce':''}</div>
+<div class="vnrow"><label>Combien ?<input class="fi" id="sv-q" inputmode="numeric" value="1"></label><label>Vendu combien ? (€ / pièce)<input class="fi" id="sv-p" inputmode="decimal" placeholder="0,00"></label></div>
+<input class="fi" id="sv-w" placeholder="Acheteur (facultatif)" aria-label="Acheteur">
+<button type="button" class="btn" data-stksell="${k}"><span>✓ Enregistrer la vente</span></button></div>`};
+ const stockTab=(F.rows.length?`<div class="cv-sum">Tu as <b>${F.stockUnits} produit${F.stockUnits>1?'s':''}</b> à revendre, payé${F.stockUnits>1?'s':''} <b>${eur(F.stockValue)}</b>${F.stockUnknown?` <span class="cv-w">(${F.stockUnknown} sans prix payé)</span>`:''}. Ce n’est pas encore du bénéfice : il le deviendra quand tu vendras.</div>`
+   +F.rows.map(r=>{const k=r.e+'|'+r.t,unkn=r.unknown||r.noPrice,op=STK===k,b=(m,l)=>`<button type="button" class="tv-sb${m==='rm'?' rm':''}" data-tvsk="${m}" data-tvk="${k}" aria-expanded="${op&&TVSK===m}">${l}</button>`;
+    return `<div class="tv-r tv-sk${op?' on':''}"><span class="vnth">${vnSArt(r.e,r.t,12)}</span><span class="tv-ri"><b>${esc(tvSealNm(r.t))} ${esc(r.e)} <em>×${r.own}</em></b><small>${esc(vnSerName(r.e))}${unkn?'':' · '+esc(finUnitTxt(r))}</small><span class="tv-ska">${b('sell','💶 Vendre')}${b('rm','📤 Sortir')}${adm?`<button type="button" class="tv-sb wn-sk" data-wnseal="${k}">📢 Whatnot</button>`:''}</span></span><span class="tv-rr">${unkn?'<b class="tv-unk">prix payé ?</b>':`<b>${eur(r.val)}</b><small>payé</small>`}</span></div>`+(op?(TVSK==='rm'?rmSheet(r):sellSheet(r)):'')}).join('')
+   +`<button type="button" class="btn alt tv-add" data-vlopen><span>📦 Vendre plusieurs produits ensemble</span></button>`
+  :`<div class="tv-empty">Rien en stock${S.sx?' pour '+esc(scope):''}. Quand tu achètes des displays ou des boosters pour les revendre, touche « J’ai acheté » : ils arrivent ici.</div>`);
+ /* ----- onglet Frais ----- */
+ const dep=EX.map(x=>({id:x.id,d:x.d,l:x.l,a:finN(x.a),t:finExpT(x)})).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
+ const fraisTab=S.sx?`<div class="tv-empty">Les frais ne sont pas rangés par série : choisis « Toutes les séries » pour les voir.</div>`
+  :(dep.length?`<div class="cv-sum">Total des frais : <b>${eur(frais)}</b>${CVP!=='a'?' · '+esc(cvPLab().toLowerCase()):''}</div>`
+   +dep.map(x=>`<div class="tv-r tv-ex"><span class="tv-ri"><b>${esc(x.l)}</b><small>${tvDay(x.d)}${x.t==='stock'?' · pas comptés dans le bénéfice':''}</small></span><span class="tv-rr"><b>${eur(x.a)}</b>${x.t==='stock'?`<button type="button" class="tv-tag st" data-extog="${x.id}">Les compter</button>`:''}</span><button type="button" class="tv-x" data-exdel="${x.id}" aria-label="Supprimer ${esc(x.l)}">✕</button></div>`).join('')
+   :`<div class="tv-empty">${X.exp.length?'Aucun frais '+(CVP==='m'?'ce mois-ci':'cette année')+'.':'Aucun frais noté. Matériel, abonnement, fournitures : touche « J’ai payé ».'}</div>`);
+ /* ----- onglets ----- */
+ const tab=['v','s','d'].includes(TVT)||(TVT==='q'&&adm)?TVT:'v',
+  tb=(k,l,n)=>`<button type="button" role="tab" aria-selected="${tab===k}" data-tvt="${k}"><span>${l}${n!==''?` <i>${n}</i>`:''}</span></button>`;
+ /* ----- en bas : explications, points à vérifier, détail, remise à zéro ----- */
+ const byP=CVP==='a'?0:X.buys.filter(b=>inS(b.ext)&&cvInP(b.fd||b.d)).reduce((a,b)=>a+(parseInt(b.q)||0)*finN(b.p),0);
+ const how=`<details class="panel cv-more" id="cv-how"${CVHOW?' open':''}><summary><b>💡 Comment c’est calculé ?</b></summary>
+<p><b>Ton bénéfice</b> = l’argent de tes ventes − ce que tu avais payé ces produits − tes frais.</p>
+<p><b>Quand tu achètes du stock</b> (displays, boosters…), ton bénéfice ne baisse pas tout de suite : ce que tu as payé est retiré au moment où tu vends. En attendant, c’est rangé dans « Stock ».</p>
+<p><b>Un produit ouvert ou donné</b> sort simplement du stock : son prix payé n’est retiré de rien.</p>
+${CVP==='a'?`<p><b>Ton argent</b> : tu as encaissé ${eur(F.cashIn)} et dépensé ${eur(F.cashOut)} (achats de stock${S.sx?'':' et frais'}). ${F.cash>=0?`Tu as donc récupéré <b style="color:var(--ok)">${eur(F.cash)}</b> de plus que ce que tu as dépensé.`:`Tu as donc dépensé <b>${eur(-F.cash)}</b> de plus que ce que tu as encaissé${F.stockValue>0?` : c’est normal, il te reste ${eur(F.stockValue)} de stock à vendre`:''}.`}</p>`
+ :`<p><b>${esc(cvPLab())}</b>, tu as aussi acheté pour <b>${eur(byP)}</b> de stock : ce sera retiré de ton bénéfice quand tu le vendras.</p>`}</details>`;
+ const chk=nW?`<details class="panel cv-more cv-chk" id="cv-chk"${CVCHK?' open':''}><summary><b>⚠️ À vérifier</b><span>${nW} point${nW>1?'s':''}</span></summary>${todo.length?todo.map(w=>`<p>⚠️ ${esc(w)}</p>`).join(''):'<p>⚠️ Un petit écart dans les comptes : regarde le détail juste en dessous.</p>'}</details>`:'';
+ const det=`<details class="panel cv-more tv-ck" id="tv-ck"${TVCK?' open':''}><summary><b>🔍 Le détail de tes comptes</b><span class="${okCk?'ok':'ko'}">${okCk?'✅ tout concorde':'⚠️ à vérifier'}</span></summary><div class="sub">Pour les curieux : l’appli recompte tout de deux façons différentes et vérifie que ça tombe juste (depuis le début).</div><div class="tv-ckb">${finCheckHTML(F)}</div></details>`;
+ const rz=`<details class="panel cv-more" id="cv-rz"${CVRZ?' open':''}><summary><b>🗑️ Tout effacer</b></summary><div class="sub">Efface tes ventes, tes achats de stock, tes frais et ton stock de scellé, pour repartir de zéro. Ta collection de cartes et tes classeurs ne sont pas touchés. Une copie est gardée pour annuler.</div><button type="button" class="btn alt" data-finreset><span>🗑️ Tout remettre à zéro</span></button>${finHasBak()?'<button type="button" class="btn alt" data-finundo><span>↩️ Annuler la dernière remise à zéro</span></button>':''}</details>`;
+ return header()+`<h2 style="margin-top:0">💶 Carnet de ventes</h2>
+<p class="cv-intro">Note ce que tu vends, ce que tu achètes pour revendre et tes frais : l’appli calcule ce que tu gagnes.</p>
+${acts}${form}
+<div class="cv-filt"><div class="cv-per" role="group" aria-label="Période">${[['m','Ce mois-ci'],['y','Cette année'],['a','Depuis le début']].map(([k,l])=>`<button type="button" aria-pressed="${CVP===k}" data-cvp="${k}">${l}</button>`).join('')}</div>
+<div class="cv-sx"><select class="fi" data-sxsel aria-label="Choisir une série">${srxOpts(S.sx||'',true)}</select></div></div>
+${hero}
+<div class="tv-tabs cv-tabs" id="tv-tabs" role="tablist" style="grid-template-columns:repeat(3,minmax(0,1fr))">${tb('v','Ventes',SL.length)}${tb('s','Stock',F.rows.length)}${tb('d','Frais',S.sx?'':EX.length)}${adm?tb('q','🛒 Boutique',bqSold().length):''}</div>
+<div class="tv-pane" role="tabpanel">${tab==='q'?bqTab():tab==='v'?salesTab:tab==='s'?stockTab:fraisTab}</div>
+${how}${chk}${det}${rz}`};
+/* période, raccourcis du haut, et un seul formulaire ouvert à la fois */
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-cvp],[data-cvgo],[data-tvf],[data-vlopen]');if(!t)return;const d=t.dataset;
+ if(d.cvp!==undefined){CVP=d.cvp;S.sed=null;render();return}
+ if(d.cvgo!==undefined){let id='tv-tabs';
+  if(d.cvgo==='stock'){TVT='s';STK=''}else if(d.cvgo==='sales'){TVT='v'}else if(d.cvgo==='chk'){CVCHK=true;id='cv-chk'}else if(d.cvgo==='how'){CVHOW=true;id='cv-how'}
+  render();const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(d.vlopen!==undefined){TVF='';WN.open=false;return}
+ if(d.tvf!==undefined)WN.open=false;
+ if(d.tvf==='buy'||d.tvf==='exp'){TVS=0;VL=null}else if(d.tvf==='sale'){TVF='';VL=null}},true);
+document.addEventListener('toggle',e=>{const t=e.target;if(!t||!t.id)return;if(t.id==='cv-how')CVHOW=t.open;else if(t.id==='cv-chk')CVCHK=t.open;else if(t.id==='cv-rz')CVRZ=t.open},true);
+/* ===== CARNET-V3:END ===== */
+
+/* ===== WN:START — « Mettre sur Whatnot » : créer une annonce Whatnot depuis l'appli (gérant seul).
+   La clé API n'est jamais gardée dans l'appli : elle part une fois vers Supabase (coffre chiffré Vault, fichier whatnot.sql)
+   et seules les fonctions wn_info / wn_cle / wn_appel (réservées au gérant, liste blanche d'appels) s'en servent.
+   Étapes d'une annonce (Seller API v2) : POST /products → GET variantes → PATCH prix → POST /inventory/set → POST /merchandising (sauf brouillon).
+   Catégorie 12 = Trading Card Games › Dragon Ball Cards (taxonomie publique Whatnot). Devise du compte : EUR. ===== */
+let WN={open:false,info:null,loading:false,key:false,busy:false,step:'',err:'',done:null,delc:false,up:0,test:''},WNF=null;
+const WN_CAT='12',
+ WN_PROF=[['carte','Carte seule · moins de 20 g',{id:'520446'}],
+  ['booster','Booster · environ 30 g',{name:'Booster',weight:{value:30,unit:'gram'},dimensions:{length:16,width:10,height:2,unit:'centimeter'}}],
+  ['lot','Lot de cartes · environ 100 g',{name:'Lot de cartes',weight:{value:100,unit:'gram'},dimensions:{length:18,width:12,height:3,unit:'centimeter'}}],
+  ['display','Display · environ 700 g',{name:'Display',weight:{value:700,unit:'gram'},dimensions:{length:25,width:20,height:9,unit:'centimeter'}}],
+  ['case','Case · environ 9 kg',{name:'Case',weight:{value:9000,unit:'gram'},dimensions:{length:50,width:40,height:30,unit:'centimeter'}}]],
+ WN_COND=[['New','Neuf, scellé'],['Mint','Mint'],['Near Mint','Near Mint'],['Light Played','Peu joué'],['Moderately Played','Joué'],['Heavily Played','Très joué'],['Damaged','Abîmé'],['Graded','Gradée']],
+ WN_APPCOND={'Mint':'Mint','Near Mint':'Near Mint','Excellent':'Light Played','Bon':'Moderately Played','Joué':'Heavily Played','Abîmé':'Damaged'},
+ WN_GS={PSA:'Professional Sports Authenticator (PSA)',BGS:'Beckett Grading Services (BGS)',CGC:'Certified Guaranty Company (CGC)'},
+ WN_FMT=[['bin','💶 Achat immédiat','visible tout de suite dans ta boutique Whatnot'],['auc','🔨 Enchère en live','prête pour ton prochain live (une enchère se vend seulement en live)'],['draft','📝 Brouillon','créée sur Whatnot sans être en vente : tu la finis dans Whatnot']];
+const wnNew=()=>({k:'c',cid:'',c:'',e:'',t:'booster',title:'',desc:'',price:'',q:1,fmt:'bin',cond:'Near Mint',prof:'carte',ph:[],cost:'',src:'',grade:null});
+const wnWait=ms=>new Promise(r=>setTimeout(r,ms));
+const wnUid=()=>{try{return crypto.randomUUID()}catch(e){return 'adc-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12)}};
+async function wnRpc(name,body){return shApi('/rest/v1/rpc/'+name,{method:'POST',body:JSON.stringify(body||{})})}
+const wnSqlErr=e=>{const m=String(e&&e.message||'');return /wn_info|wn_appel|wn_cle|schema cache|Could not find the function/i.test(m)||e&&e.status===404?'Le serveur n’est pas encore prêt : lance une fois le fichier whatnot.sql dans Supabase (SQL Editor).':shErr(e)};
+async function wnLoad(force){if(WN.loading||(!force&&WN.info))return;WN.loading=true;
+ try{if(!SBS)throw Object.assign(new Error('Connecte-toi avec ton compte gérant (Réglages › Compte)'),{nologin:1});WN.info=await wnRpc('wn_info',{})}
+ catch(e){WN.info={err:e&&e.nologin?e.message:wnSqlErr(e)}}
+ WN.loading=false;if(S.tab==='trade')render()}
+/* un appel Whatnot passe par le serveur ; 2 appels par seconde au plus (limite Whatnot) */
+function wnMsg(r){const s=r&&r.status,b=(r&&r.body)||{};
+ if(s===401)return 'Whatnot refuse la clé : elle est fausse ou a expiré. Crée-en une nouvelle sur Whatnot et remplace-la ici.';
+ if(s===403)return 'Whatnot refuse : ta clé n’a pas les bonnes permissions. Elle doit avoir Inventory et Merchandising en lecture et écriture, et Orders en lecture.';
+ let d=b&&b.detail;if(Array.isArray(d))d=d.map(x=>(x&&x.loc?[].concat(x.loc).filter(y=>y!=='body').join('.')+' : ':'')+(x&&x.msg||'')).join(' · ');
+ return 'Whatnot répond '+(s||'?')+(b&&b.title?' · '+b.title:'')+(d?' · '+String(d).slice(0,300):typeof b==='string'&&b?' · '+b.slice(0,200):'')}
+async function wnApi(m,path,body){
+ for(let a=0;a<3;a++){const r=await wnRpc('wn_appel',{p_methode:m,p_chemin:path,p_corps:body===undefined?null:body});
+  if(r&&r.status===429){await wnWait(1600*(a+1));continue}
+  await wnWait(650);
+  if(!r||!(r.status>=200&&r.status<300)){const e=new Error(wnMsg(r));e.wn=r;throw e}
+  return r.body}
+ throw new Error('Whatnot reçoit trop de demandes : réessaie dans une minute.')}
+/* ----- pré-remplissage ----- */
+const wnSetName=e=>(e+' '+(srxName(e)||'')).trim();
+function wnFromCard(c){if(!c)return;const f=WNF;f.k='c';f.cid=c.id;f.c=c.name||c.id;f.src='c:'+c.id;f.e='';
+ let g=null;try{g=grList(c.id)[0]||null}catch(e){}f.grade=g&&g.c?{c:g.c,n:g.n||''}:null;
+ const fw=cards.some(x=>x.id===c.id),game=fw?'Dragon Ball Super Fusion World':'Dragon Ball Super Card Game',gr=f.grade?f.grade.c+(f.grade.n?' '+f.grade.n:''):'';
+ f.cond=f.grade?'Graded':WN_APPCOND[c.cond]||'Near Mint';
+ f.title=[c.name||'',c.id,c.rar||'',c.ver&&c.ver!=='Normal'?'Alt Art':'',gr].filter(Boolean).join(' ')+' · '+game;
+ f.desc=`${c.name||c.id} (${c.id})${c.rar?' · rareté '+c.rar:''}${c.ver&&c.ver!=='Normal'?' · version alternative':''}.\n${game}${fw?' · édition japonaise':''}.\n${gr?'Carte gradée '+gr+'.':'État : '+((WN_COND.find(x=>x[0]===f.cond)||[0,''])[1])+'.'}\nEnvoi soigné : sleeve + toploader, enveloppe protégée.`;
+ const p=pxv(c);f.price=p?fmtP(Math.round(p*100)/100):'';f.q=1;f.prof='carte';f.cost=''}
+function wnFromSeal(e,t){const f=WNF;f.k='s';f.e=e;f.t=t;f.cid='';f.c='';f.grade=null;f.src='s:'+e+'|'+t;f.cond='New';
+ const nm=tvSealNm(t),sn=vnSerName(e)||'',ms=vnIsMs(e),game=ms?'Dragon Ball Super Card Game Masters':'Dragon Ball Super Fusion World';
+ f.title=`${nm} ${e}${sn?' '+sn:''} · ${game} · neuf scellé`;
+ f.desc=`${nm} ${e}${sn?' « '+sn+' »':''} · ${game}.\nProduit neuf et scellé, jamais ouvert.\nEnvoi protégé et suivi.`;
+ const own=tvOwn(e,t);f.q=Math.max(1,own||1);
+ const fi=own>0?finFifo(X.buys,e,t,own,1):{known:false};f.cost=fi.known?fmtP(Math.round(fi.unit*100)/100):'';
+ let p=0;try{p=ms?0:sealPx(e,t)}catch(_){}f.price=p?fmtP(Math.round(p*100)/100):'';
+ f.prof={booster:'booster',display:'display',case:'case',deck:'lot'}[t]||'lot'}
+function wnAttrs(f){const A=[],add=(id,v)=>{v=String(v==null?'':v).trim();if(v)A.push({id:String(id),value:v.slice(0,200)})};
+ const cond=f.k==='s'?'New':f.grade?'Graded':f.cond;if(f.k!=='o'&&WN_COND.some(x=>x[0]===cond))add(84,cond);
+ if(f.k==='s'){add(615,'Sealed Products');if(f.e)add(614,wnSetName(f.e))}
+ else if(f.k==='c'){add(615,'Singles');const c=f.cid&&HC(f.cid);if(c){add(622,c.id);add(617,c.rar);add(614,wnSetName(c.ext))}
+  if(f.grade){add(621,WN_GS[f.grade.c]||f.grade.c);if(f.grade.n)add(620,f.grade.n)}}
+ return A}
+/* ----- photos : envoyées dans le dossier public « shop » de l'appli (gérant seul), Whatnot les récupère par leur lien ----- */
+async function wnUp(files){if(!WNF||!files||!files.length)return;if(!SBS){toast('Connecte-toi avec ton compte gérant');return}WN.up++;render();
+ for(const f of [...files].slice(0,12-WNF.ph.length)){try{const b=await shJpeg(f),n='wn/'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+'.jpg',t=await sbTok();
+   const r=await fetch(SBC.url+'/storage/v1/object/shop/'+n,{method:'POST',headers:{apikey:SBC.key,Authorization:'Bearer '+t,'Content-Type':'image/jpeg','x-upsert':'false'},body:b});
+   if(!r.ok)throw new Error(r.status===403||r.status===400?'Envoi refusé : es-tu bien connecté avec le compte gérant ?':'Envoi de la photo impossible');WNF.ph.push(SH_PUB()+n)}catch(e){toast(shErr(e));break}}
+ WN.up=Math.max(0,WN.up-1);render()}
+/* ----- envoi vers Whatnot ----- */
+function wnDrawStep(){const s=document.getElementById('wn-step');if(s)s.textContent=WN.step}
+async function wnGo(){const f=WNF;if(WN.busy||!f)return;
+ const pr=nb(f.price),q=Math.max(1,Math.min(9999,parseInt(f.q)||1)),draft=f.fmt==='draft';
+ if(!f.title.trim()){toast('Donne un titre à ton annonce');return}
+ if(!draft&&!(pr>0)){toast('Indique un prix');return}
+ if(!draft&&!f.ph.length){toast('Ajoute au moins une photo : Whatnot en demande une pour mettre en vente');return}
+ if(!draft&&!f.desc.trim()){toast('Ajoute une description : Whatnot en demande une pour mettre en vente');return}
+ if(WN.up){toast('Attends la fin de l’envoi des photos');return}
+ WN.busy=true;WN.err='';WN.done=null;render();const st=s=>{WN.step=s;wnDrawStep()};
+ let prod=null;
+ try{
+  st('1/5 · Création de l’annonce…');
+  const pk=f.prof,pd=WN_PROF.find(x=>x[0]===pk)||WN_PROF[0],saved=X.wnp&&X.wnp[pk],
+   body={title:f.title.trim().slice(0,850),category:{id:WN_CAT},dimension_profile:saved?{id:String(saved)}:pd[2],external_id:('adc-'+Date.now().toString(36)).slice(0,150),attributes:wnAttrs(f)};
+  if(f.desc.trim())body.description=f.desc.trim().slice(0,5000);
+  if(f.ph.length)body.media=f.ph.slice(0,12).map((u,i)=>({url:u,alt:i?'photo '+(i+1):'face'}));
+  if(nb(f.cost)>0)body.cost_per_item={amount:nb(f.cost).toFixed(2),currency:'EUR'};
+  try{prod=await wnApi('POST','/products',body)}
+  catch(e){if(e.wn&&e.wn.status===422&&body.attributes.length){body.attributes=[];prod=await wnApi('POST','/products',body)}else throw e}
+  if(!prod||!prod.id)throw new Error('Whatnot n’a pas renvoyé l’annonce créée');
+  if(!pd[2].id&&prod.dimension_profile&&prod.dimension_profile.id){X.wnp=Object.assign({},X.wnp||{},{[pk]:String(prod.dimension_profile.id)})}
+  st('2/5 · Prix…');
+  const vs=await wnApi('GET','/products/'+prod.id+'/variants'),v=vs&&vs.data&&vs.data[0];
+  if(!v||!v.id)throw new Error('Whatnot n’a pas créé de variante pour cette annonce');
+  if(pr>0)await wnApi('PATCH','/products/'+prod.id+'/variants',{variants:[{id:String(v.id),price:{amount:pr.toFixed(2),currency:'EUR'}}]});
+  st('3/5 · Quantité…');
+  await wnApi('POST','/inventory/set',{items:[{variant_id:String(v.id),quantity:q,idempotency_key:wnUid()}]});
+  if(!draft){st('4/5 · Mise en vente…');await wnApi('POST','/merchandising/products/'+prod.id,f.fmt==='auc'?{transaction_type:'auction',reserve_for_live:true}:{transaction_type:'buy_it_now',reserve_for_live:false})}
+  st('5/5 · Vérification…');let url=prod.url||'';try{const p2=await wnApi('GET','/products/'+prod.id);if(p2&&p2.url)url=p2.url}catch(_){}
+  const rec={id:String(prod.id),t:f.title.trim().slice(0,120),p:pr,q,c:nb(f.cost)>0?+nb(f.cost).toFixed(2):0,fmt:f.fmt,d:new Date().toISOString(),url:typeof url==='string'&&/^https:\/\//.test(url)?url:'',src:f.src||''};
+  X.wn=[rec].concat(X.wn||[]).slice(0,100);saveX();WN.done=rec;WNF=wnNew();
+  try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}toast(draft?'Brouillon créé sur Whatnot ✓':f.fmt==='auc'?'Prête pour ton prochain live ✓':'En vente sur Whatnot ✓')}
+ catch(e){const msg=String(e&&e.message||e||'Erreur');
+  WN.err=prod?'L’annonce a été créée sur Whatnot, mais l’étape « '+WN.step.replace(/^\d\/5 · |…$/g,'')+' » n’a pas marché : '+msg+' Tu peux la terminer dans Whatnot.':msg;
+  if(prod&&prod.id){X.wn=[{id:String(prod.id),t:f.title.trim().slice(0,120),p:pr,q,fmt:'err',d:new Date().toISOString(),url:typeof prod.url==='string'&&/^https:\/\//.test(prod.url)?prod.url:'',src:f.src||''}].concat(X.wn||[]).slice(0,100);saveX()}}
+ WN.busy=false;WN.step='';render()}
+/* ----- écran ----- */
+function wnHead(){return `<div class="tv-fh"><b>📢 Mettre sur Whatnot</b><button type="button" class="tv-x" data-wnclose aria-label="Fermer">✕</button></div>`}
+function wnPanel(){const i=WN.info;
+ if(!i){wnLoad();return `<div class="panel vnf tv-form cv-form wn">${wnHead()}<div class="sub">Connexion au serveur de l’appli…</div></div>`}
+ if(i.err)return `<div class="panel vnf tv-form cv-form wn">${wnHead()}<div class="wn-msg ko">${esc(i.err)}</div><button type="button" class="btn alt" data-wnretry><span>Réessayer</span></button></div>`;
+ if(!i.admin)return `<div class="panel vnf tv-form cv-form wn">${wnHead()}<div class="sub">Réservé au gérant de la boutique : connecte-toi avec ton compte gérant (Réglages › Compte).</div></div>`;
+ if(!i.cle||WN.key)return wnKeyForm(i);
+ return wnForm(i)}
+function wnKeyForm(i){return `<div class="panel vnf tv-form cv-form wn">${wnHead()}
+<div class="sub">Colle ici ta clé API Whatnot pour créer tes annonces depuis l’appli. Elle part une seule fois vers le serveur de l’appli, où elle est gardée chiffrée. Elle ne s’affichera plus jamais, et toi seul (compte gérant) peux t’en servir.</div>
+<ol class="wn-steps"><li>Ouvre <a href="https://www.whatnot.com/dashboard/developer?tab=tokens" target="_blank" rel="noopener noreferrer">ton espace développeur Whatnot</a>, onglet « Personal access tokens ».</li><li>Touche « Generate new token », donne-lui un nom (par exemple L’Appel des Cartes) et coche <b>Inventory</b> et <b>Merchandising</b> en lecture et écriture, et <b>Orders</b> en lecture (pour savoir quand c’est vendu et payé).</li><li>Copie la clé (elle commence par <code>wn_pat_</code>) et colle-la ici.</li></ol>
+<label>Ta clé API Whatnot<input class="fi" id="wn-k" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="wn_pat_…"></label>
+<button type="button" class="btn" data-wnkey><span>🔒 Enregistrer ma clé</span></button>${i.cle?`<button type="button" class="btn alt" data-wnkeyx><span>Annuler</span></button>`:''}</div>`}
+function wnSug(l){return l.map(c=>`<button type="button" class="vnsg" data-wnpick="${esc(c.id)}"><span class="vnth">${art({...c,own:1})}</span><span class="vnin"><b>${esc(c.name||c.id)}</b><small>${esc(vnTag(c))}</small></span><span class="vnst ${c.own?'':'no'}">${c.own?'×'+c.own:'0'}</span></button>`).join('')}
+function wnForm(i){const f=WNF||(WNF=wnNew()),opt=(v,l,cur)=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`,c=f.k==='c'&&f.cid?HC(f.cid):null,e=f.e||S.ext;
+ const what=f.k==='c'?(c?`<div class="vnsel"><span class="vnth big">${art({...c,own:1})}</span><span class="vnin"><b>${esc(c.name||c.id)}</b><small>${esc(vnTag(c))}</small>${f.grade?`<small>🏅 Gradée ${esc(f.grade.c)}${f.grade.n?' '+esc(f.grade.n):''}</small>`:''}</span><button type="button" class="chip" data-wnclr aria-label="Changer de carte">✕</button></div>`
+   :`<div><input class="fi" id="wn-c" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Cherche la carte : nom ou numéro (Goku, FB01-035)" value="${esc(f.c)}" style="margin-top:0" aria-label="Carte à mettre en vente"><div id="wn-sug" class="wn-sug"></div></div>`)
+  :f.k==='s'?`<label>Série<select class="fi" id="wn-e"><optgroup label="Fusion World">${EXTS.map(x=>opt(x[0],x[0]+' · '+x[1],e)).join('')}</optgroup><optgroup label="Decks FS">${DECKS.map(x=>opt(x[0],x[0]+' · '+x[1],e)).join('')}</optgroup><optgroup label="Masters">${MS_SETS.map(x=>opt(x.id,x.id+' · '+x.n,e)).join('')}</optgroup></select></label>
+<div class="vnprod">${(vnIsMs(e)?SEALT.filter(t=>t[0]!=='deck'):sealTs(e)).map(t=>`<button type="button" class="vnpd" aria-pressed="${f.t===t[0]&&f.e===e}" data-wnt="${t[0]}"><span class="vnth">${vnSArt(e,t[0],20)}</span><b>${t[1]}</b><small>${tvOwn(e,t[0])?'×'+tvOwn(e,t[0])+' en stock':'0 en stock'}</small></button>`).join('')}</div>`
+  :'<div class="sub">Une annonce libre : un lot, un accessoire… Remplis le titre et la description.</div>';
+ const ph=f.ph.map((u,k)=>`<span class="wn-ph"><img src="${esc(u)}" alt="Photo ${k+1}"><button type="button" data-wnphx="${k}" aria-label="Retirer la photo ${k+1}">✕</button></span>`).join('');
+ return `<div class="panel vnf tv-form cv-form wn">${wnHead()}
+<div class="wn-key"><span>🔒 Clé Whatnot enregistrée <b>…${esc(i.fin||'')}</b></span><span class="wn-kb"><button type="button" class="tv-tag" data-wntest>${WN.test==='…'?'Test…':'Tester'}</button><button type="button" class="tv-tag" data-wnchg>Changer</button><button type="button" class="tv-tag del${WN.delc?' cf':''}" data-wndel>${WN.delc?'Confirmer ?':'Supprimer'}</button></span></div>
+${WN.test&&WN.test!=='…'?`<div class="wn-msg ${/^✅/.test(WN.test)?'ok':'ko'}">${esc(WN.test)}</div>`:''}
+${WN.done?`<div class="wn-msg ok">✅ « ${esc(WN.done.t)} » ${WN.done.fmt==='draft'?'est en brouillon sur Whatnot':WN.done.fmt==='auc'?'est prête pour ton prochain live':'est en vente sur Whatnot'}.${WN.done.url?` <a href="${esc(WN.done.url)}" target="_blank" rel="noopener noreferrer">La voir sur Whatnot ›</a>`:''}</div>`:''}
+${WN.err?`<div class="wn-msg ko">⚠️ ${esc(WN.err)}</div>`:''}
+<div class="cv-step">1 · Qu’est-ce que tu vends ?</div>
+<div class="tv-seg wn-seg3" role="group" aria-label="Type d’annonce"><button type="button" aria-pressed="${f.k==='c'}" data-wnk="c"><span>🃏 Une carte</span></button><button type="button" aria-pressed="${f.k==='s'}" data-wnk="s"><span>📦 Du scellé</span></button><button type="button" aria-pressed="${f.k==='o'}" data-wnk="o"><span>✏️ Autre</span></button></div>
+${what}
+<div class="cv-step">2 · L’annonce</div>
+<label>Titre<input class="fi" id="wn-ti" maxlength="850" value="${esc(f.title)}" placeholder="ex. Son Goku FB01-001 SR · Dragon Ball Fusion World"></label>
+<label>Description<textarea class="fi wn-de" id="wn-de" rows="5" maxlength="5000" placeholder="État, édition, envoi…">${esc(f.desc)}</textarea></label>
+<div class="wn-phs">${ph}<label class="wn-add${f.ph.length>=12?' off':''}">${WN.up?'⏳ Envoi…':'📷 Ajouter des photos'}<input type="file" accept="image/*" multiple hidden id="wn-ph"${f.ph.length>=12?' disabled':''}></label></div>
+<div class="sub">Photos de ta vraie carte ou de ton produit : 12 au plus. Il en faut au moins une pour mettre en vente.</div>
+<div class="cv-step">3 · Prix et vente</div>
+<div class="vnrow"><label>Prix (€)<input class="fi" id="wn-p" inputmode="decimal" placeholder="0,00" value="${esc(f.price)}"></label><label>Quantité<input class="fi" id="wn-q" inputmode="numeric" value="${esc(String(f.q))}"></label></div>
+<div class="wn-fmt" role="group" aria-label="Façon de vendre">${WN_FMT.map(([k,l,s])=>`<button type="button" aria-pressed="${f.fmt===k}" data-wnfmt="${k}"><b>${l}</b><small>${s}</small></button>`).join('')}</div>
+<div class="sub">${f.fmt==='auc'?'Pour une enchère, le prix est la mise de départ.':'Pour l’achat immédiat, c’est le prix de vente.'}</div>
+<div class="vnrow">${f.k==='c'?`<label>État<select class="fi" id="wn-cond">${WN_COND.filter(x=>x[0]!=='New').map(x=>opt(x[0],x[1],f.grade?'Graded':f.cond)).join('')}</select></label>`:''}<label>Colis<select class="fi" id="wn-prof">${WN_PROF.map(x=>opt(x[0],x[1],f.prof)).join('')}</select></label></div>
+<label>Ce que tu l’as payé (€, facultatif · visible par toi seul sur Whatnot)<input class="fi" id="wn-co" inputmode="decimal" placeholder="0,00" value="${esc(f.cost)}"></label>
+<button type="button" class="vngo wn-go" data-wngo ${WN.busy?'disabled':''}><span>${WN.busy?'⏳ Envoi à Whatnot…':'📢 '+(f.fmt==='draft'?'Créer le brouillon sur Whatnot':'Mettre sur Whatnot')}</span><small id="wn-step">${esc(WN.step)}</small></button>
+${wnListHTML()}</div>`}
+/* ----- boutons ----- */
+function wnOpen(){WN.open=true;WN.err='';WN.done=null;WN.test='';WN.delc=false;TVS=0;TVF='';VL=null;S.sed=null;if(!WNF)WNF=wnNew();if(!WN.info)wnLoad()}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-wnopen],[data-wnclose],[data-wnretry],[data-wnkey],[data-wnkeyx],[data-wnchg],[data-wntest],[data-wndel],[data-wnk],[data-wnt],[data-wnpick],[data-wnclr],[data-wnfmt],[data-wnphx],[data-wngo],[data-wnseal],[data-wncard]');
+ if(!t){if(WN.delc&&!(e.target.closest&&e.target.closest('[data-wndel]'))){WN.delc=false}return}
+ const d=t.dataset;e.stopPropagation();
+ if(d.wnopen!==undefined){wnOpen();render();const p=document.querySelector('.wn');if(p)p.scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(d.wnclose!==undefined){WN.open=false;render();return}
+ if(d.wnretry!==undefined){WN.info=null;wnLoad(true);render();return}
+ if(d.wnchg!==undefined){WN.key=true;render();setTimeout(()=>{const i=$('#wn-k');if(i)i.focus()},60);return}
+ if(d.wnkeyx!==undefined){WN.key=false;render();return}
+ if(d.wnkey!==undefined){const i=$('#wn-k'),v=i?i.value.trim():'';if(v.length<20){toast('Colle ta clé API Whatnot en entier');return}
+  t.disabled=true;(async()=>{try{await wnRpc('wn_cle',{p_cle:v});if(i)i.value='';WN.key=false;WN.info=await wnRpc('wn_info',{});WN.test='';toast('Clé enregistrée ✓')}catch(er){toast(wnSqlErr(er))}t.disabled=false;render()})();return}
+ if(d.wntest!==undefined){WN.test='…';render();(async()=>{try{await wnApi('GET','/products?limit=1');let ok=1;try{await wnApi('GET','/orders?limit=1')}catch(o){if(o&&o.wn&&(o.wn.status===403||o.wn.status===401))ok=0;else throw o}WN.test=ok?'✅ Ta clé marche : Whatnot répond.':'⚠️ Ta clé marche pour créer des annonces, mais elle ne peut pas lire tes commandes : recrée-la en cochant aussi Orders (lecture), sinon l’appli ne saura pas quand c’est vendu et payé.'}catch(er){WN.test='⚠️ '+(er&&er.wn?er.message:wnSqlErr(er))}render()})();return}
+ if(d.wndel!==undefined){if(!WN.delc){WN.delc=true;render();return}WN.delc=false;(async()=>{try{await wnRpc('wn_cle',{p_cle:''});WN.info=await wnRpc('wn_info',{});toast('Clé supprimée du serveur')}catch(er){toast(wnSqlErr(er))}render()})();return}
+ if(d.wnk!==undefined){WNF.k=d.wnk;if(d.wnk==='s'){if(!WNF.e)WNF.e=S.ext;wnFromSeal(WNF.e,WNF.t||'booster')}else if(d.wnk==='o'){WNF.cid='';WNF.c='';WNF.grade=null;WNF.src='';WNF.cond='Near Mint';WNF.prof='lot'}render();return}
+ if(d.wnt!==undefined){wnFromSeal(WNF.e||S.ext,d.wnt);render();return}
+ if(d.wnpick!==undefined){wnFromCard(HC(d.wnpick));render();return}
+ if(d.wnclr!==undefined){WNF.cid='';WNF.c='';WNF.grade=null;render();setTimeout(()=>{const i=$('#wn-c');if(i)i.focus()},60);return}
+ if(d.wnfmt!==undefined){WNF.fmt=d.wnfmt;render();return}
+ if(d.wnphx!==undefined){WNF.ph.splice(+d.wnphx,1);render();return}
+ if(d.wngo!==undefined){wnGo();return}
+ if(d.wnseal!==undefined){const [se,st]=d.wnseal.split('|');wnOpen();WNF=wnNew();wnFromSeal(se,st);STK='';render();const p=document.querySelector('.wn');if(p)p.scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(d.wncard!==undefined){const c=HC(d.wncard);S.sel=null;S.msel=null;S.zoom=false;S.menu=false;S.tab='trade';wnOpen();WNF=wnNew();if(c)wnFromCard(c);render();window.scrollTo(0,0);setTimeout(()=>{const p=document.querySelector('.wn');if(p)p.scrollIntoView({block:'start'})},80);return}},true);
+document.addEventListener('input',e=>{const t=e.target;if(!WNF||!t||!t.id||t.id.slice(0,3)!=='wn-')return;
+ const k={'wn-ti':'title','wn-de':'desc','wn-p':'price','wn-q':'q','wn-co':'cost','wn-c':'c'}[t.id];if(k)WNF[k]=t.value;
+ if(t.id==='wn-c'){const l=vnFind(t.value),sg=$('#wn-sug');if(sg)sg.innerHTML=l.length?wnSug(l):(t.value.trim().length>=2?'<div class="sub">Aucune carte trouvée : choisis « Autre » pour une annonce libre.</div>':'')}});
+document.addEventListener('change',e=>{const t=e.target;if(!WNF||!t||!t.id)return;
+ if(t.id==='wn-ph'){wnUp(t.files);t.value='';return}
+ if(t.id==='wn-e'){wnFromSeal(t.value,WNF.t||'booster');render();return}
+ if(t.id==='wn-cond'){WNF.cond=t.value;if(t.value!=='Graded')WNF.grade=null;return}
+ if(t.id==='wn-prof'){WNF.prof=t.value;return}});
+/* fiche d'une carte (gérant) : « Mettre sur Whatnot » à côté de « Vendre cette carte » */
+function wnSheetBtn(h){if(!h||!(BQ&&BQ.admin))return h;return h.replace(/(<button class="vnsellbtn" data-vnsell="([^"]+)">[\s\S]*?<\/button>)/,(m,b,id)=>b+`<button type="button" class="btn alt wn-sb" data-wncard="${id}">📢 Mettre sur Whatnot</button>`)}
+/* ===== WN-SYNC : annonces en ligne / vendues / payées ===== */
+const WN_RE=/^[1-9][0-9]{0,18}$/;
+let WNS={busy:false,msg:'',last:0};
+function wnSt(){if(!X.wns||typeof X.wns!=='object')X.wns={t:0,o:[]};if(!Array.isArray(X.wns.o))X.wns.o=[];return X.wns}
+/* état d'une commande : p = payée, w = paiement en attente, x = annulée */
+function wnOrdSt(o){const s=String(o&&o.status||'').toLowerCase();
+ if(o&&o.cancelled_at||/cancel|refund|void/.test(s))return 'x';
+ if(/fail/.test(s))return 'x';
+ if(/fulfil|ship|deliver|complet|paid|label|transit/.test(s))return 'p';
+ if(/pay|pending|process|creat|await|hold/.test(s))return 'w';
+ return 'p'}
+/* annonces suivies : créées depuis l'appli, de moins de 6 mois, pas toutes payées */
+function wnTracked(){const lim=Date.now()-183*864e5;
+ return (X.wn||[]).filter(e=>e&&WN_RE.test(String(e.id||''))&&!e.gone&&Date.parse(e.d||0)>lim&&wnPaidQ(e)<Math.max(1,+e.q||1))}
+const wnOrds=e=>Array.isArray(e.o)?e.o:[];
+const wnPaidQ=e=>wnOrds(e).filter(o=>o.s==='p').reduce((a,o)=>a+(+o.q||1),0);
+const wnWaitQ=e=>wnOrds(e).filter(o=>o.s==='w').reduce((a,o)=>a+(+o.q||1),0);
+/* ventes payées pas encore mises dans le carnet */
+function wnToBook(){const r=[];(X.wn||[]).forEach(e=>wnOrds(e).forEach(o=>{if(o.s==='p'&&!o.sale)r.push([e,o])}));return r}
+async function wnSync(silent){
+ if(WNS.busy)return;if(!(BQ&&BQ.admin)||!SBS)return;
+ if(!WN.info){await wnLoad(true)}
+ if(!WN.info||!WN.info.admin||!WN.info.cle){if(!silent){WNS.msg='Enregistre d’abord ta clé Whatnot.';render()}return}
+ const T=wnTracked();const st=wnSt();
+ if(!T.length){st.t=Date.now();saveX();if(!silent){WNS.msg='✅ Rien à vérifier : toutes tes annonces sont déjà payées.';render()}return}
+ WNS.busy=true;WNS.msg=silent?'':'Vérification…';if(!silent)render();
+ const byId={};T.forEach(e=>{byId[String(e.id)]=e});
+ const news=[];let calls=0,err='';
+ try{
+  /* 1. brouillons et annonces à terminer : sont-elles en ligne ? */
+  for(const e of T){if(calls>=12)break;if(e.on||!(e.fmt==='draft'||e.fmt==='err'))continue;calls++;
+   try{const m=await wnApi('GET','/merchandising/products/'+e.id);
+    if(m&&m.transaction_type){e.on=m.transaction_type==='auction'?'auc':'bin';news.push(['on',e])}}
+   catch(x){if(x.wn&&x.wn.status===404)e.gone=1;else throw x}}
+  /* 2. commandes depuis la plus ancienne annonce suivie */
+  const oldest=Math.min(...T.map(e=>Date.parse(e.d)||Date.now()))-36e5;
+  const done=new Set(st.o.map(String));let cur=null,pages=0,items=0,stop=false;
+  while(!stop&&pages<6){pages++;
+   const q='/orders?limit=50'+(cur?'&cursor='+encodeURIComponent(cur):'');
+   const r=await wnApi('GET',q);const L=(r&&Array.isArray(r.data))?r.data:[];
+   for(const o of L){const oid=String(o&&o.id||'');if(!WN_RE.test(oid))continue;
+    if(Date.parse(o.created_at||0)<oldest){stop=true;break}
+    const s=wnOrdSt(o);
+    /* commande déjà connue : on met juste son état à jour */
+    let known=false;(X.wn||[]).forEach(e=>wnOrds(e).forEach(x=>{if(x.id===oid){known=true;if(x.s!==s){if(s==='p'&&x.s!=='p')news.push(['paid',e,x]);x.s=s}}}));
+    if(known||done.has(oid))continue;
+    if(items>=40){stop=true;break}items++;
+    const it=await wnApi('GET','/orders/'+oid+'/items?limit=50');const IL=(it&&Array.isArray(it.data))?it.data:[];
+    IL.forEach(i=>{const e=byId[String(i&&i.product_id||'')];if(!e)return;
+     const q=Math.max(1,parseInt(i.quantity)||1),p=nb(i.unit_price&&i.unit_price.amount);
+     if(!Array.isArray(e.o))e.o=[];if(e.o.find(x=>x.id===oid))return;
+     const rec={id:oid,s,d:o.created_at||new Date().toISOString(),q,p,tt:o.transaction_type==='auction'?'auc':'bin',url:typeof o.url==='string'&&/^https:\/\/www\.whatnot\.com\//.test(o.url)?o.url:''};
+     e.o.unshift(rec);e.o=e.o.slice(0,30);e.on=e.on||rec.tt;news.push([s==='p'?'paid':s==='w'?'wait':'cx',e,rec])});
+    /* une commande payée ou annulée n'a plus besoin d'être relue */
+    if(s!=='w')done.add(oid)}
+   cur=r&&r.next_cursor;if(!cur)break}
+  st.o=[...done].slice(-500)}
+ catch(x){err=String(x&&x.message||x||'Erreur')}
+ st.t=Date.now();saveX();WNS.busy=false;
+ const paid=news.filter(n=>n[0]==='paid'),wait=news.filter(n=>n[0]==='wait'),on=news.filter(n=>n[0]==='on');
+ if(paid.length){try{navigator.vibrate&&navigator.vibrate([30,60,30])}catch(_){}try{play('nice')}catch(_){}
+  toast(paid.length===1?'💰 « '+paid[0][1].t.slice(0,40)+' » vendue et payée sur Whatnot !':'💰 '+paid.length+' ventes payées sur Whatnot !')}
+ else if(wait.length)toast('🛒 '+(wait.length===1?'Une annonce vendue':wait.length+' annonces vendues')+' sur Whatnot : paiement en attente');
+ else if(on.length)toast('📢 '+(on.length===1?'Une annonce est maintenant en ligne':on.length+' annonces sont maintenant en ligne')+' sur Whatnot');
+ WNS.msg=err?'⚠️ '+err:silent?'':(news.length?'✅ Vérifié : '+[paid.length?paid.length+' payée(s)':'',wait.length?wait.length+' en attente de paiement':'',on.length?on.length+' mise(s) en ligne':''].filter(Boolean).join(' · ')+'.':'✅ Vérifié : rien de nouveau.');
+ if(err&&silent)WNS.msg='';
+ render()}
+/* vérification automatique : à l'ouverture du carnet puis toutes les 5 minutes */
+function wnAuto(){try{if(document.hidden||S.tab!=='trade'||!(BQ&&BQ.admin)||!SBS||WNS.busy)return;
+ if(!WN.info){if(!WN.loading)wnLoad();return}
+ if(!WN.info.cle||!wnTracked().length)return;
+ if(Date.now()-(wnSt().t||0)<5*6e4)return;wnSync(true)}catch(_){}}
+setInterval(wnAuto,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(wnAuto,800)});
+/* état lisible d'une annonce */
+function wnState(e){const pq=wnPaidQ(e),wq=wnWaitQ(e),q=Math.max(1,+e.q||1),os=wnOrds(e);
+ if(pq>=q)return ['p','💰 Vendue et payée'+(os.filter(o=>o.s==='p').length?' · '+eur(os.filter(o=>o.s==='p').reduce((a,o)=>a+o.p*o.q,0)):'')];
+ if(pq>0)return ['p','💰 '+pq+' sur '+q+' vendue(s) et payée(s)'+(wq?' · '+wq+' en attente':'')];
+ if(wq>0)return ['w','🛒 Vendue · paiement en attente'];
+ if(os.length&&os.every(o=>o.s==='x'))return ['x','❌ Commande annulée · '+(e.on?'toujours en ligne':'à vérifier')];
+ if(e.gone)return ['x','Supprimée sur Whatnot'];
+ const on=e.on||(e.fmt==='bin'||e.fmt==='auc'?e.fmt:'');
+ if(on==='auc')return ['o','📢 En ligne · pour ton live'];
+ if(on==='bin')return ['o','📢 En ligne · dans ta boutique'];
+ if(e.fmt==='draft')return ['d','📝 Brouillon · pas encore en ligne'];
+ return ['d','⚠️ À terminer dans Whatnot']}
+/* mettre une vente payée dans le carnet */
+function wnBook(eid,oid){const e=(X.wn||[]).find(x=>String(x.id)===eid);if(!e)return;const o=wnOrds(e).find(x=>x.id===oid);if(!o||o.sale||o.s!=='p')return;
+ const id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),src=String(e.src||''),q=Math.max(1,+o.q||1),pr=o.p?String(o.p):'',dd=o.d||new Date().toISOString();
+ if(src.startsWith('s:')){const [se,stp]=src.slice(2).split('|'),tt=SEALT.find(x=>x[0]===stp);
+  if(se&&tt){const s=vnStk(se,stp),f=finFifo(X.buys,se,stp,s.own,q),buy=f.known?String(f.unit):'';if(s.own>0)vnStkDec(se,stp,q);
+   X.sales.unshift({id,d:dd,card:tt[1]+' '+se+' · '+vnSerName(se),cid:'',kind:'seal',se,st:stp,who:'Whatnot',price:pr,buy,q,ext:se});o.sale=id;saveX();toast('Mis dans tes ventes ✓ · stock mis à jour');render();return}}
+ if(src.startsWith('c:')){const cid=src.slice(2),c=cards.find(x=>x.id===cid)||MS_ALL.find(x=>x.id===cid);
+  if(c){if(c.own>0){c.own-=Math.min(q,c.own);save()}
+   X.sales.unshift({id,d:dd,card:c.id+' · '+(c.name||''),cid:c.id,who:'Whatnot',price:pr,buy:e.c?String(e.c):'',q,ext:c.ext||''});o.sale=id;saveX();toast('Mis dans tes ventes ✓ · retirée de ta collection');render();return}}
+ X.sales.unshift({id,d:dd,card:String(e.t||'Vente Whatnot').slice(0,120),cid:'',who:'Whatnot',price:pr,buy:e.c?String(e.c):'',q,ext:''});o.sale=id;saveX();toast('Mis dans tes ventes ✓');render()}
+function wnBookAll(){const L=wnToBook();L.forEach(([e,o])=>wnBook(String(e.id),o.id));if(!L.length)toast('Tout est déjà dans tes ventes')}
+/* liste des annonces avec leur état */
+function wnListHTML(){const L=(X.wn||[]).slice(0,12);if(!L.length)return '';const tb=wnToBook(),st=wnSt();
+ const ago=st.t?Math.max(0,Math.round((Date.now()-st.t)/6e4)):-1;
+ return `<div class="wn-list"><div class="wn-lh"><b>Tes annonces Whatnot</b><button type="button" class="tv-tag" data-wnsync ${WNS.busy?'disabled':''}>${WNS.busy?'⏳ Vérification…':'🔄 Vérifier'}</button></div>
+<div class="sub">L’appli regarde sur Whatnot si tes annonces sont en ligne, vendues et payées${ago<0?'':' · vérifié '+(ago<1?'à l’instant':'il y a '+(ago<60?ago+' min':Math.round(ago/60)+' h'))}. Elle le fait toute seule quand tu ouvres le carnet.</div>
+${WNS.msg?`<div class="wn-msg ${/^⚠️/.test(WNS.msg)?'ko':'ok'}">${esc(WNS.msg)}</div>`:''}
+${tb.length>1?`<button type="button" class="btn wn-ball" data-wnbookall><span>➕ Mettre les ${tb.length} ventes payées dans mon carnet</span></button>`:''}
+${L.map(x=>{const [k,lab]=wnState(x),ps=wnOrds(x).filter(o=>o.s==='p'&&!o.sale);
+ return `<div class="tv-lot wn-it wn-${k}"><span><b>${esc(x.t)}</b><small>${tvDay(x.d)}${x.p?' · '+eur(x.p):''}${x.q>1?' ×'+x.q:''}</small><em class="wn-st">${esc(lab)}</em>${ps.map(o=>`<button type="button" class="tv-tag wn-bk" data-wnbook="${esc(String(x.id))}|${esc(o.id)}">➕ Mettre dans mes ventes${o.p?' · '+eur(o.p*o.q):''}</button>`).join('')}${wnOrds(x).some(o=>o.sale)?'<small class="wn-ok">✓ Dans tes ventes</small>':''}</span>${x.url?`<a class="tv-tag" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Voir</a>`:''}</div>`}).join('')}</div>`}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-wnsync],[data-wnbook],[data-wnbookall]');if(!t)return;e.stopPropagation();const d=t.dataset;
+ if(d.wnsync!==undefined){wnSync(false);return}
+ if(d.wnbookall!==undefined){wnBookAll();return}
+ if(d.wnbook){const [a,b]=d.wnbook.split('|');wnBook(a,b)}},true);
+/* ===== WN-SYNC:END ===== */
+{const f0=sheet;sheet=function(){return wnSheetBtn(f0.apply(this,arguments))}}
+{const f1=msSheet;msSheet=function(){return wnSheetBtn(f1.apply(this,arguments))}}
+/* ===== WN:END ===== */
+
 function zoomSheet(){const c=S.zoom&&(cards.find(x=>x.id===S.zoom)||MS_ALL.find(x=>x.id===S.zoom)||dzCard(S.zoom));if(!c)return '';const row=(a,b)=>b?`<div class="tr"><span>${a}</span><b>${esc(String(b))}</b></div>`:'';
 return `<div class="sheet" data-zx><div role="dialog" aria-label="Zoom" style="text-align:center"><div class="tilt" data-rare="${c.rar==='SCR'||c.rar==='SR'||c.ver!=='Normal'?1:0}" style="width:min(72vw,280px);margin:0 auto">${c.ms?msArt(msFind(c.id)):art(c)}</div><div class="sub" style="margin-top:6px">Touche et fais glisser le doigt sur la carte, ou incline ton téléphone.</div><h2 style="margin:12px 0 4px">${esc(c.name||'Nom à compléter')}</h2><div class="sub">${c.id} · ${c.ms?'Masters · '+msSetName(c.ext):serNm(c.ext)}</div><div style="text-align:left;margin-top:10px">${row('Type',c.type)}${row('Couleur',c.col)}${row('Rareté',c.rar)}${row('Version',c.ver)}${row('Possédée','×'+c.own)}${c.want?row('Recherchée','×'+c.want):''}${row('Prix indicatif',c.price?c.price+' €':'')}${row('État',c.cond)}${row('Notes',c.note)}</div><button class="btn" style="margin-top:12px" data-zx>Fermer</button></div></div>`}
 function printListFW(){const lab={missing:'Cartes manquantes',own:'Cartes possédées',upg:'Cartes à remplacer',sell:'Cartes à échanger'}[S.pr];const l=cards.filter(c=>(S.pal||c.ext===S.ext)&&(S.pr==='missing'?c.own===0:S.pr==='own'?c.own>0:S.pr==='upg'?X.upg[c.id]:X.sell[c.id]));return {lab,l}}
@@ -8948,7 +9489,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='14 déc. 2026 · 169';
+const BUILD='14 déc. 2026 · 170';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 
@@ -9261,7 +9802,7 @@ else if(d.pcopy!==undefined){copyText(printText()).then(ok=>toast(ok?'Liste copi
 else if(d.sbuy){const q=Math.max(1,parseInt($('#sb-q').value)||1),pr=$('#sb-p').value.trim(),dd=$('#sb-d').value||today(),sx=sl(S.ext,d.sbuy);sx.own+=q;saveSeal();X.buys.unshift({id:'u'+Date.now().toString(36),ext:S.ext,type:d.sbuy,d:dd,q,p:pr});saveX();toast('Achat enregistré ✓')}
 else if(d.sopen1){const sx=sl(S.ext,d.sopen1);if(sx.own>0){sx.own--;const k=S.ext+'-'+d.sopen1;X.opened[k]=(X.opened[k]||0)+1;saveSeal();saveX();toast('Retiré du stock non ouvert')}else toast('Rien à ouvrir : stock à 0')}
 else if(d.sbdel){const b=X.buys.find(x=>x.id===d.sbdel);if(b){toTrash('buy','Achat '+b.ext+' '+b.type+' ×'+b.q+' ('+fmtD(b.d)+')',b);X.buys=X.buys.filter(x=>x.id!==d.sbdel);saveX()}}
-else if(d.exadd!==undefined){const l=$('#ex-l').value.trim(),a=$('#ex-a').value.trim();if(!nb(a)){toast('Indique un montant');return}X.exp.unshift({id:'e'+Date.now().toString(36),d:today(),l:l||'Dépense',a,t:'op'});saveX();toast('Dépense enregistrée ✓');TVF=''}
+else if(d.exadd!==undefined){const l=$('#ex-l').value.trim(),a=$('#ex-a').value.trim();if(!nb(a)){toast('Indique un montant');return}X.exp.unshift({id:'e'+Date.now().toString(36),d:(($('#ex-d')||{}).value||today()),l:l||'Dépense',a,t:'op'});saveX();toast('Dépense enregistrée ✓');TVF=''}
 else if(d.finreset!==undefined){S.cf={msg:'Tout remettre à zéro ?<br><br>🗑️ Effacés : <b>ventes, achats de stock, dépenses, stock de produits scellés</b> (boosters, displays, cases).<br>✅ Non touchés : ta collection de cartes, tes classeurs, ton budget mensuel.<br><br><span class="sub">Une copie est gardée : tu pourras annuler juste après. Pense aussi à exporter une sauvegarde (Réglages).</span>',act:'finreset',yes:'Oui, tout remettre à zéro',no:'Annuler'}}
 else if(d.finundo!==undefined){toast(finUndoReset()?'Données restaurées ✓':'Rien à restaurer')}
 else if(d.stkpick){STK=STK===d.stkpick?'':d.stkpick}
@@ -9478,7 +10019,7 @@ function cxStat(x){const s={o:0,n:x.L.length,oN:0,nN:0,oA:0,nA:0,dup:0,have:0,mn
  return s}
 
 /* nouveau tri : par rareté (la plus rare d'abord) */
-const CXRK={C:1,UC:2,R:3,L:3.5,SR:4,CR:5,SCR:6,DPR:6,SPR:7,DAR:7,SLR:8,GFR:8,GDR:9};
+const CXRK={C:1,UC:2,R:3,L:3.5,SR:4,CR:5,SCR:6,DPR:6,SPR:7,DAR:7,SLR:8,GFR:8,PUR:8.5,GDR:9};
 if(!CSORTS.some(y=>y[0]==='rar')){CSORTS.splice(2,0,['rar','Rareté',-1]);CSORTD.rar=['la plus commune d’abord','la plus rare d’abord'];CSORTL.rar='rareté'}
 try{const v=JSON.parse(localStorage.getItem('fb_csort')||'null');if(v&&v.k==='rar'){CSK='rar';CSD=v.d?1:0}}catch(e){}
 {const c0=csortApply;csortApply=function(l){if(CSK!=='rar')return c0(l);const dir=csortDir(),ix=new Map(msAllCards().map((c,i)=>[c.id,i])),rk=c=>(CXRK[c.rar]||0)+(c.ver!=='Normal'?.5:0);
@@ -10116,7 +10657,7 @@ DZ.s.forEach(([ids,idc,nm,n,r])=>{const C=DZ_COL[idc];if(!C)return;const id='D'+
  DZ_SETS.push(s);DZ_BY[id]=s;C.s.push(s)});
 function dzSet(id){return DZ_BY?DZ_BY[id]:undefined}
 function dzCards(s){if(s._cards)return s._cards;const L=[];
- s.c.forEach(c=>{const id=c[0],o={id,ext:s.id,n:+id.split('-')[1],name:c[1],full:c[1],type:'Battle',col:'',rar:'C',ver:'Normal',ms:1};
+ s.c.forEach(c=>{const id=c[0],o={id,ext:s.id,n:+id.split('-')[1],name:c[1],full:c[1],type:'Battle',col:'',rar:c[2]||'C',ver:'Normal',ms:1};
   Object.defineProperties(o,{own:{get(){return msOwn(id)},set(v){msSet(id,v)},enumerable:true},want:{get(){return msdG(id).want||0},set(v){msdS(id,'want',v)},enumerable:true},price:{get(){const p=msPx(id);return p?String(p):''},enumerable:true},cond:{get(){return msdG(id).cond||''},enumerable:true},note:{get(){return msdG(id).note||''},enumerable:true}});
   L.push(o);BKC[id]=o});
  return s._cards=L}

@@ -1727,6 +1727,7 @@ body::before{position:absolute!important}
 .wn-st{font-style:normal;font-weight:700;font-size:.82rem}
 .wn-p .wn-st{color:var(--ok,#2e9d5b)}.wn-w .wn-st{color:#d08a00}.wn-x .wn-st{color:var(--bad,#c0392b)}.wn-d .wn-st{opacity:.75}
 .wn-bk{align-self:flex-start;margin-top:2px}.wn-ok{color:var(--ok,#2e9d5b);font-weight:600}.wn-ball{margin:8px 0}
+.wn-auto{position:relative;opacity:.9;outline:2px dashed var(--line,#555)}.wn-auto small{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);color:#fff;font-size:.62rem;text-align:center;padding:1px 0}
 .wn-badge{font-style:normal;margin-left:6px;padding:2px 8px;border-radius:99px;background:#2e9d5b;color:#fff;font-size:.78rem;font-weight:700}
 
 /* ===== Carnet de ventes v3 (mots simples) ===== */
@@ -8447,12 +8448,27 @@ async function wnUp(files){if(!WNF||!files||!files.length)return;if(!SBS){toast(
    const r=await fetch(SBC.url+'/storage/v1/object/shop/'+n,{method:'POST',headers:{apikey:SBC.key,Authorization:'Bearer '+t,'Content-Type':'image/jpeg','x-upsert':'false'},body:b});
    if(!r.ok)throw new Error(r.status===403||r.status===400?'Envoi refusé : es-tu bien connecté avec le compte gérant ?':'Envoi de la photo impossible');WNF.ph.push(SH_PUB()+n)}catch(e){toast(shErr(e));break}}
  WN.up=Math.max(0,WN.up-1);render()}
+
+/* photo de l'appli utilisée quand le gérant n'en met pas */
+function wnAutoSrc(f){try{if(!f)return '';let u='';
+ if(f.k==='c'&&f.cid)u=ppHeroImg(f.cid)||'';
+ else if(f.k==='s'&&f.e&&f.t){const m=/<img[^>]*\ssrc="([^"]+)"/.exec(vnSArt(f.e,f.t,20)||'');if(m)u=m[1].replace(/&amp;/g,'&')}
+ if(u&&!/^(https?:|data:image\/|blob:)/.test(u))u=new URL(u,location.href).href;
+ return /^(https:|data:image\/|blob:)/.test(u)?u:''}catch(e){return ''}}
+async function wnAutoUp(src){
+ try{const r=await fetch(src);if(!r.ok)throw 0;const bl=await r.blob();if(!/^image\//.test(bl.type)&&!/^data:image/.test(src))throw 0;
+  const b=await shJpeg(bl),n='wn/'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+'.jpg',t=await sbTok();
+  const x=await fetch(SBC.url+'/storage/v1/object/shop/'+n,{method:'POST',headers:{apikey:SBC.key,Authorization:'Bearer '+t,'Content-Type':'image/jpeg','x-upsert':'false'},body:b});
+  if(!x.ok)throw 0;return SH_PUB()+n}
+ catch(e){return /^https:/.test(src)&&!/^https?:\/\/(localhost|127\.)/.test(src)?src:''}}
 /* ----- envoi vers Whatnot ----- */
 function wnDrawStep(){const s=document.getElementById('wn-step');if(s)s.textContent=WN.step}
 async function wnGo(){const f=WNF;if(WN.busy||!f)return;
  const pr=nb(f.price),q=Math.max(1,Math.min(9999,parseInt(f.q)||1)),draft=f.fmt==='draft';
  if(!f.title.trim()){toast('Donne un titre à ton annonce');return}
  if(!draft&&!(pr>0)){toast('Indique un prix');return}
+ if(WN.up){toast('Attends la fin de l’envoi des photos');return}
+ if(!f.ph.length&&wnAutoSrc(f)){WN.up++;render();let u='';try{u=await wnAutoUp(wnAutoSrc(f))}catch(_){}WN.up=Math.max(0,WN.up-1);if(u&&WNF===f&&!f.ph.length)f.ph.push(u);render()}
  if(!draft&&!f.ph.length){toast('Ajoute au moins une photo : Whatnot en demande une pour mettre en vente');return}
  if(!draft&&!f.desc.trim()){toast('Ajoute une description : Whatnot en demande une pour mettre en vente');return}
  if(WN.up){toast('Attends la fin de l’envoi des photos');return}
@@ -8504,7 +8520,7 @@ function wnForm(i){const f=WNF||(WNF=wnNew()),opt=(v,l,cur)=>`<option value="${e
   :f.k==='s'?`<label>Série<select class="fi" id="wn-e"><optgroup label="Fusion World">${EXTS.map(x=>opt(x[0],x[0]+' · '+x[1],e)).join('')}</optgroup><optgroup label="Decks FS">${DECKS.map(x=>opt(x[0],x[0]+' · '+x[1],e)).join('')}</optgroup><optgroup label="Masters">${MS_SETS.map(x=>opt(x.id,x.id+' · '+x.n,e)).join('')}</optgroup></select></label>
 <div class="vnprod">${(vnIsMs(e)?SEALT.filter(t=>t[0]!=='deck'):sealTs(e)).map(t=>`<button type="button" class="vnpd" aria-pressed="${f.t===t[0]&&f.e===e}" data-wnt="${t[0]}"><span class="vnth">${vnSArt(e,t[0],20)}</span><b>${t[1]}</b><small>${tvOwn(e,t[0])?'×'+tvOwn(e,t[0])+' en stock':'0 en stock'}</small></button>`).join('')}</div>`
   :'<div class="sub">Une annonce libre : un lot, un accessoire… Remplis le titre et la description.</div>';
- const ph=f.ph.map((u,k)=>`<span class="wn-ph"><img src="${esc(u)}" alt="Photo ${k+1}"><button type="button" data-wnphx="${k}" aria-label="Retirer la photo ${k+1}">✕</button></span>`).join('');
+ const au=f.ph.length?'':wnAutoSrc(f),ph=(au?`<span class="wn-ph wn-auto"><img src="${esc(au)}" alt="Photo de la carte dans l’appli"><small>Photo de l’appli</small></span>`:'')+f.ph.map((u,k)=>`<span class="wn-ph"><img src="${esc(u)}" alt="Photo ${k+1}"><button type="button" data-wnphx="${k}" aria-label="Retirer la photo ${k+1}">✕</button></span>`).join('');
  return `<div class="panel vnf tv-form cv-form wn">${wnHead()}
 <div class="wn-key"><span>🔒 Clé Whatnot enregistrée <b>…${esc(i.fin||'')}</b></span><span class="wn-kb"><button type="button" class="tv-tag" data-wntest>${WN.test==='…'?'Test…':'Tester'}</button><button type="button" class="tv-tag" data-wnchg>Changer</button><button type="button" class="tv-tag del${WN.delc?' cf':''}" data-wndel>${WN.delc?'Confirmer ?':'Supprimer'}</button></span></div>
 ${WN.test&&WN.test!=='…'?`<div class="wn-msg ${/^✅/.test(WN.test)?'ok':'ko'}">${esc(WN.test)}</div>`:''}
@@ -8517,7 +8533,7 @@ ${what}
 <label>Titre<input class="fi" id="wn-ti" maxlength="850" value="${esc(f.title)}" placeholder="ex. Son Goku FB01-001 SR · Dragon Ball Fusion World"></label>
 <label>Description<textarea class="fi wn-de" id="wn-de" rows="5" maxlength="5000" placeholder="État, édition, envoi…">${esc(f.desc)}</textarea></label>
 <div class="wn-phs">${ph}<label class="wn-add${f.ph.length>=12?' off':''}">${WN.up?'⏳ Envoi…':'📷 Ajouter des photos'}<input type="file" accept="image/*" multiple hidden id="wn-ph"${f.ph.length>=12?' disabled':''}></label></div>
-<div class="sub">Photos de ta vraie carte ou de ton produit : 12 au plus. Il en faut au moins une pour mettre en vente.</div>
+<div class="sub">${au?'Si tu n’ajoutes pas de photo, l’appli met la photo de la carte qu’elle a déjà.':'Photos de ta vraie carte ou de ton produit : 12 au plus. Il en faut au moins une pour mettre en vente.'}</div>
 <div class="cv-step">3 · Prix et vente</div>
 <div class="vnrow"><label>Prix (€)<input class="fi" id="wn-p" inputmode="decimal" placeholder="0,00" value="${esc(f.price)}"></label><label>Quantité<input class="fi" id="wn-q" inputmode="numeric" value="${esc(String(f.q))}"></label></div>
 <div class="wn-fmt" role="group" aria-label="Façon de vendre">${WN_FMT.map(([k,l,s])=>`<button type="button" aria-pressed="${f.fmt===k}" data-wnfmt="${k}"><b>${l}</b><small>${s}</small></button>`).join('')}</div>
@@ -9489,7 +9505,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='14 déc. 2026 · 170';
+const BUILD='14 déc. 2026 · 171';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 

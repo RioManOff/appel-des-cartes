@@ -8450,7 +8450,7 @@ function wnFromCard(c){if(!c)return;const f=WNF;f.k='c';f.cid=c.id;f.c=c.name||c
  const fw=cards.some(x=>x.id===c.id),game=fw?'Dragon Ball Super Fusion World':'Dragon Ball Super Card Game',gr=f.grade?f.grade.c+(f.grade.n?' '+f.grade.n:''):'';
  f.cond=f.grade?'Graded':WN_APPCOND[c.cond]||'Near Mint';
  f.title=[c.name||'',c.id,c.rar||'',c.ver&&c.ver!=='Normal'?'Alt Art':'',gr].filter(Boolean).join(' ')+' · '+game;
- f.desc=`${c.name||c.id} (${c.id})${c.rar?' · rareté '+c.rar:''}${c.ver&&c.ver!=='Normal'?' · version alternative':''}.\n${game}${fw?' · édition japonaise':''}.\n${gr?'Carte gradée '+gr+'.':'État : '+((WN_COND.find(x=>x[0]===f.cond)||[0,''])[1])+'.'}\nEnvoi soigné : sleeve + toploader, enveloppe protégée.`;
+ f.desc=`${c.name||c.id} (${c.id})${c.rar?' · rareté '+c.rar:''}${c.ver&&c.ver!=='Normal'?' · version alternative':''}.\n${game}${fw?' · édition japonaise':''}.\n${gr?'Carte gradée '+gr+'.':'État : '+((WN_COND.find(x=>x[0]===f.cond)||[0,''])[1])+'.'}\nEnvoi soigné : sleeve, enveloppe protégée.`;
  const p=pxv(c);f.price=p?fmtP(Math.round(p*100)/100):'';f.q=1;f.prof='carte';f.cost=''}
 function wnFromSeal(e,t){const f=WNF;f.k='s';f.e=e;f.t=t;f.cid='';f.c='';f.grade=null;f.src='s:'+e+'|'+t;f.cond='New';
  const nm=tvSealNm(t),sn=vnSerName(e)||'',ms=vnIsMs(e),game=ms?'Dragon Ball Super Card Game Masters':'Dragon Ball Super Fusion World';
@@ -8490,16 +8490,18 @@ async function wnAutoUp(src){
 const WN_UUID=/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
 const wnShowOk=id=>WN_UUID.test(String(id||''));
 async function wnShowsLoad(force){if(WN.showsBusy)return;if(!force&&WN.shows&&Date.now()-(WN.showsT||0)<5*6e4)return;WN.showsBusy=true;WN.showsErr='';
- try{const r=await wnApi('GET','/shows?status=scheduled&limit=25');const L=(r&&Array.isArray(r.data)?r.data:[]).filter(x=>x&&wnShowOk(x.id)&&x.status!=='cancelled')
+ try{const r=await wnApi('GET','/shows?status=scheduled&limit=25');let rl=null;try{rl=await wnApi('GET','/shows?status=live&limit=10')}catch(_){}
+  const LV=(rl&&Array.isArray(rl.data)?rl.data:[]).filter(x=>x&&wnShowOk(x.id)).map(x=>({id:String(x.id),t:String(x.title||'Live').slice(0,80),d:x.scheduled_start_at||'',st:'live'}));
+  const L=(r&&Array.isArray(r.data)?r.data:[]).filter(x=>x&&wnShowOk(x.id)&&x.status!=='cancelled')
    .map(x=>({id:String(x.id),t:String(x.title||'Live').slice(0,80),d:x.scheduled_start_at||'',st:x.status||''}))
    .filter(x=>!x.d||Date.parse(x.d)>Date.now()-6*36e5).sort((a,b)=>(Date.parse(a.d)||9e15)-(Date.parse(b.d)||9e15));
-  WN.shows=L;WN.showsT=Date.now()}
+  WN.shows=LV.concat(L.filter(x=>!LV.some(y=>y.id===x.id)));WN.showsT=Date.now()}
  catch(e){WN.showsErr=String(e&&e.message||e);if(!WN.shows)WN.shows=[]}
  WN.showsBusy=false;
  /* le prochain live est choisi tout seul, sauf si le gérant a déjà choisi */
  if(WNF&&!WNF.showPick){WNF.show=WN.shows&&WN.shows[0]?WN.shows[0].id:''}
  render()}
-function wnShowLab(x){let d='';try{if(x.d){const t=new Date(x.d);d=t.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})+' à '+t.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}}catch(_){}return x.t+(d?' · '+d:'')}
+function wnShowLab(x){if(x&&x.st==='live')return '🔴 En direct · '+x.t;let d='';try{if(x.d){const t=new Date(x.d);d=t.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})+' à '+t.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}}catch(_){}return x.t+(d?' · '+d:'')}
 function wnShowField(f){if(!WN.shows&&!WN.showsBusy){setTimeout(()=>wnShowsLoad(),0)}
  const L=WN.shows||[];
  if(WN.showsBusy&&!L.length)return '<div class="sub wn-shw">⏳ Recherche de tes lives prévus…</div>';
@@ -8540,7 +8542,7 @@ async function wnGo(){const f=WNF;if(WN.busy||!f)return;
   await wnApi('POST','/inventory/set',{items:[{variant_id:String(v.id),quantity:q,idempotency_key:wnUid()}]});
   if(!draft){st('4/5 · Mise en vente…');const mb=f.fmt==='auc'?{transaction_type:'auction',reserve_for_live:true}:{transaction_type:'buy_it_now',reserve_for_live:false};const sh=f.fmt==='auc'&&f.show&&wnShowOk(f.show)?f.show:'';if(sh)mb.shows={strategy:'ADD',show_ids:[sh]};await wnApi('POST','/merchandising/products/'+prod.id,mb);if(sh){const so=(WN.shows||[]).find(x=>x.id===sh);f.showT=so?so.t:''}}
   st('5/5 · Vérification…');let url=prod.url||'';try{const p2=await wnApi('GET','/products/'+prod.id);if(p2&&p2.url)url=p2.url}catch(_){}
-  const rec={id:String(prod.id),t:f.title.trim().slice(0,120),p:pr,q,c:nb(f.cost)>0?+nb(f.cost).toFixed(2):0,fmt:f.fmt,sh:f.showT||'',d:new Date().toISOString(),url:typeof url==='string'&&/^https:\/\//.test(url)?url:'',src:f.src||''};
+  const rec={id:String(prod.id),t:f.title.trim().slice(0,120),p:pr,q,c:nb(f.cost)>0?+nb(f.cost).toFixed(2):0,fmt:f.fmt,sh:f.showT||'',wq:q,ws:0,d:new Date().toISOString(),url:typeof url==='string'&&/^https:\/\//.test(url)?url:'',src:f.src||''};
   X.wn=[rec].concat(X.wn||[]).slice(0,100);saveX();WN.done=rec;WNF=wnNew();
   try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}toast(draft?'Brouillon créé sur Whatnot ✓':f.fmt==='auc'?(f.showT?'Ajoutée à ton live ✓':'Prête pour ton prochain live ✓'):'En vente sur Whatnot ✓')}
  catch(e){const msg=String(e&&e.message||e||'Erreur');
@@ -8794,6 +8796,36 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  if(d.wnafmt){if(WNA.ed===d.wnafmt){WNA.ed='';render()}else{WNA.ed=d.wnafmt;WNA.del='';wnaFmtGet(d.wnafmt)}return}
  if(d.wnaauc)wnaFmtSet(d.wnaauc,'auc');else if(d.wnabin)wnaFmtSet(d.wnabin,'bin');else if(d.wnaoff)wnaFmtSet(d.wnaoff,'off')},true);
 document.addEventListener('change',e=>{const t=e.target;if(!t)return;if(t.id==='wna-show')WNA.show=t.value;else if(t.id==='wna-sd')WNA.sd=t.checked?1:0},true);
+
+/* ===== WN-STK : le stock changé sur Whatnot est reporté dans l'appli (scellés, cartes, Boutique) ===== */
+async function wnStkSync(silent){if(!(BQ&&BQ.admin)||!SBS||!WN.info||!WN.info.cle)return;
+ const lim=Date.now()-183*864e5,L=(X.wn||[]).filter(e=>e&&WN_RE.test(String(e.id||''))&&!e.gone&&/^[csb]:/.test(String(e.src||''))&&Date.parse(e.d||0)>lim)
+  .sort((a,b)=>(a.sq||0)-(b.sq||0)).slice(0,15);
+ if(!L.length)return;const ch=[];let err='';
+ for(const e of L){let nq;
+  try{const v=await wnApi('GET','/products/'+e.id+'/variants');const V=v&&Array.isArray(v.data)?v.data:[];if(!V.length)continue;
+   nq=V.reduce((a,y)=>a+(parseInt(y&&y.inventory&&y.inventory.available_quantity)||0),0)}
+  catch(x){if(x&&x.wn&&x.wn.status===404){e.gone=1;continue}err=String(x&&x.message||x);break}
+  e.sq=Date.now();const sold=wnOrds(e).filter(o=>o.s!=='x').reduce((a,o)=>a+(+o.q||1),0);
+  if(e.wq===undefined||e.ws===undefined){e.wq=nq;e.ws=sold;continue}
+  const d=(nq-e.wq)+(sold-e.ws);e.wq=nq;e.ws=sold;if(!d)continue;
+  try{if(await wnStkApply(e,d))ch.push([e,d])}catch(x){err=String(x&&x.message||x)}}
+ saveX();
+ if(ch.length){const t=ch.map(([e,d])=>(d>0?'+':'')+d+' '+String(e.t||'').slice(0,40)).join(' · ');
+  WNS.msg='📦 Stock repris de Whatnot : '+t;toast(ch.length>1?ch.length+' stocks mis à jour depuis Whatnot':'Stock mis à jour depuis Whatnot : '+(ch[0][1]>0?'+':'')+ch[0][1]);render()}
+ else if(err&&!silent){WNS.msg='⚠️ Stock Whatnot : '+err;render()}}
+async function wnStkApply(e,d){const src=String(e.src||'');
+ if(src.startsWith('s:')){const [se,stp]=src.slice(2).split('|');if(!se||!stp)return false;
+  if(d<0){vnStkDec(se,stp,-d);return true}
+  if(vnIsMs(se)){const k=se+'-'+stp;msSet(k,msOwn(k)+d)}else{const s=sl(se,stp);s.own=(+s.own||0)+d;saveSeal()}return true}
+ if(src.startsWith('c:')){const cid=src.slice(2),c=cards.find(x=>x.id===cid)||(msBindInit(),MS_ALL.find(x=>x.id===cid));if(!c)return false;
+  c.own=Math.max(0,Math.min(99,(+c.own||0)+d));save();return true}
+ if(src.startsWith('b:')){const id=parseInt(src.slice(2));if(!(id>0))return false;
+  const r=await shApi('/rest/v1/shop_products?id=eq.'+id+'&select=stock');const p=r&&r[0];if(!p||p.stock===null||p.stock===undefined)return false;
+  const ns=Math.max(0,(+p.stock||0)+d);await shApi('/rest/v1/shop_products?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({stock:ns,updated_at:new Date().toISOString()})});
+  const lp=(SHP.prods||[]).find(x=>+x.id===id);if(lp)lp.stock=ns;BQ.t=0;return true}
+ return false}
+{const w0=wnSync;wnSync=async function(silent){const r=await w0.apply(this,arguments);if(!WNS.busy){try{await wnStkSync(silent)}catch(_){}}return r}}
 function wnaStep(t){WNA.msg=t;const s=document.getElementById('wna-msg');if(s){s.hidden=false;s.textContent=t}}
 async function wnAllDel(id){if(WNA.deling)return;WNA.deling=id;render();
  try{await wnApi('DELETE','/products/'+id);
@@ -9681,7 +9713,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='14 déc. 2026 · 182';
+const BUILD='14 déc. 2026 · 183';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 

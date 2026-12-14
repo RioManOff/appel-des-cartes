@@ -8416,11 +8416,7 @@ document.addEventListener('toggle',e=>{const t=e.target;if(!t||!t.id)return;if(t
    Catégorie 12 = Trading Card Games › Dragon Ball Cards (taxonomie publique Whatnot). Devise du compte : EUR. ===== */
 let WN={open:false,info:null,loading:false,key:false,busy:false,step:'',err:'',done:null,delc:false,up:0,test:''},WNF=null;
 const WN_CAT='12',
- WN_PROF=[['carte','Carte seule · moins de 20 g',{id:'520446'}],
-  ['booster','Booster · environ 30 g',{name:'Booster',weight:{value:30,unit:'gram'},dimensions:{length:16,width:10,height:2,unit:'centimeter'}}],
-  ['lot','Lot de cartes · environ 100 g',{name:'Lot de cartes',weight:{value:100,unit:'gram'},dimensions:{length:18,width:12,height:3,unit:'centimeter'}}],
-  ['display','Display · environ 700 g',{name:'Display',weight:{value:700,unit:'gram'},dimensions:{length:25,width:20,height:9,unit:'centimeter'}}],
-  ['case','Case · environ 9 kg',{name:'Case',weight:{value:9000,unit:'gram'},dimensions:{length:50,width:40,height:30,unit:'centimeter'}}]],
+ WN_PROF=[['carte','De 0 à <20 grammes · 19,99 g',{id:'520446'}],['lot','De 20 g à <100 g · 99 g',{id:'362934'}]],
  WN_COND=[['New','Neuf, scellé'],['Mint','Mint'],['Near Mint','Near Mint'],['Light Played','Peu joué'],['Moderately Played','Joué'],['Heavily Played','Très joué'],['Damaged','Abîmé'],['Graded','Gradée']],
  WN_APPCOND={'Mint':'Mint','Near Mint':'Near Mint','Excellent':'Light Played','Bon':'Moderately Played','Joué':'Heavily Played','Abîmé':'Damaged'},
  WN_GS={PSA:'Professional Sports Authenticator (PSA)',BGS:'Beckett Grading Services (BGS)',CGC:'Certified Guaranty Company (CGC)'},
@@ -8463,7 +8459,7 @@ function wnFromSeal(e,t){const f=WNF;f.k='s';f.e=e;f.t=t;f.cid='';f.c='';f.grade
  const own=tvOwn(e,t);f.q=Math.max(1,own||1);
  const fi=own>0?finFifo(X.buys,e,t,own,1):{known:false};f.cost=fi.known?fmtP(Math.round(fi.unit*100)/100):'';
  let p=0;try{p=ms?0:sealPx(e,t)}catch(_){}f.price=p?fmtP(Math.round(p*100)/100):'';
- f.prof={booster:'booster',display:'display',case:'case',deck:'lot'}[t]||'lot'}
+ f.prof='lot'}
 function wnAttrs(f){const A=[],add=(id,v)=>{v=String(v==null?'':v).trim();if(v)A.push({id:String(id),value:v.slice(0,200)})};
  const cond=f.k==='s'?'New':f.grade?'Graded':f.cond;if(f.k!=='o'&&WN_COND.some(x=>x[0]===cond))add(84,cond);
  if(f.k==='s'){add(615,'Sealed Products');if(f.e)add(614,wnSetName(f.e))}
@@ -8528,7 +8524,7 @@ async function wnGo(){const f=WNF;if(WN.busy||!f)return;
  try{
   st('1/5 · Création de l’annonce…');
   const pk=f.prof,pd=WN_PROF.find(x=>x[0]===pk)||WN_PROF[0],saved=X.wnp&&X.wnp[pk],
-   body={title:f.title.trim().slice(0,850),category:{id:WN_CAT},dimension_profile:saved?{id:String(saved)}:pd[2],external_id:('adc-'+Date.now().toString(36)).slice(0,150),attributes:wnAttrs(f)};
+   body={title:f.title.trim().slice(0,850),category:{id:WN_CAT},dimension_profile:pd[2].id?{id:pd[2].id}:(saved?{id:String(saved)}:pd[2]),external_id:('adc-'+Date.now().toString(36)).slice(0,150),attributes:wnAttrs(f)};
   if(f.desc.trim())body.description=f.desc.trim().slice(0,5000);
   if(f.ph.length)body.media=f.ph.slice(0,12).map((u,i)=>({url:u,alt:i?'photo '+(i+1):'face'}));
   if(nb(f.cost)>0)body.cost_per_item={amount:nb(f.cost).toFixed(2),currency:'EUR'};
@@ -9685,7 +9681,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='14 déc. 2026 · 181';
+const BUILD='14 déc. 2026 · 182';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 

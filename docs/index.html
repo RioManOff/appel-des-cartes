@@ -4467,7 +4467,7 @@ function ppClean(d){
   const ids=(a,max,pair)=>{if(!Array.isArray(a))return null;const out=[],s=new Set();
     for(const x of a){if(out.length>=max)break;const id=pair?(Array.isArray(x)?x[0]:null):x;if(typeof id!=='string'||s.has(id)||!swCard(id))continue;s.add(id);out.push(pair?[id,Math.max(1,N(x[1],99))]:id)}return out};
   r.vit=ids(d.vit,12,false);r.sell=ids(d.sell,120,true);r.want=ids(d.want,120,true);
-  try{if(d.ms&&typeof d.ms==='object'&&Array.isArray(d.ms.ex)){msBindInit();const mt=d.ms.t||d.ms,tot=MS_ALL.length,sn=new Map(MS_SETS.map(t=>[t.id,t.c.length])),mx=[],sd=new Set();for(const x of d.ms.ex.slice(0,100)){if(!Array.isArray(x)||!sn.has(x[0])||sd.has(x[0]))continue;sd.add(x[0]);mx.push([x[0],N(x[1],sn.get(x[0]))])}r.ms={u:N(d.ms.u,tot),n:N(d.ms.n,99999),a:N(d.ms.a,tot),ex:mx}}}catch(e){}
+  try{if(d.ms&&typeof d.ms==='object'&&Array.isArray(d.ms.ex)){msBindInit();const mt=d.ms.t||d.ms,tot=MS_ALL.length,sn=new Map(MS_SETS.map(t=>[t.id,t.c.length])),mx=[],sd=new Set();for(const x of d.ms.ex.slice(0,400)){if(!Array.isArray(x)||!sn.has(x[0])||sd.has(x[0]))continue;sd.add(x[0]);mx.push([x[0],N(x[1],sn.get(x[0]))])}r.ms={u:N(d.ms.u,tot),n:N(d.ms.n,99999),a:N(d.ms.a,tot),ex:mx}}}catch(e){}
   try{srxPPClean(d,r)}catch(e){}
   return r}
 /* ---------- publication (compte connecté) ---------- */
@@ -9961,7 +9961,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='15 déc. 2026 · 192';
+const BUILD='15 déc. 2026 · 193';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 
@@ -14224,6 +14224,7 @@ const TG={n:'Nouveau',a:'Amélioré',c:'Corrigé'};
 
 /* ---------- le journal : une entrée par version (la plus récente en haut) ---------- */
 const MJV=[
+{"v": 193, "d": "2026-12-15", "it": [["f", "🌐", "Profil public : toutes les séries Masters", "Sur le profil public d’un joueur, les séries Masters après les 100 premières (decks de démarrage SD, XD, avant-premières…) restaient à 0. Elles affichent maintenant la vraie progression.", "chat"]]},
 {"v": 178, "d": "2026-12-14", "it": [["f", "🖼️", "Photos des SPR et SLR de BT32", "Les SPR et SLR de BT32 sans photo affichaient le dessin de la carte normale, qui n’est pas le bon. Elles n’ont plus de photo en attendant la vraie. Merci JéBidoule !", "coll"]]},
 {"v": 177, "d": "2026-12-14", "it": [["n", "🎤", "Messages vocaux", "Dans le chat Général et tes messages privés, touche 🎤 pour enregistrer un vocal (1 minute maximum), puis ➤ pour l’envoyer ou 🗑️ pour l’annuler. Touche ▶ pour écouter un vocal.", "chat"]]},
 {"v": 176, "d": "2026-12-14", "it": [["a", "📸", "Protection display Fusion World japonais", "Nouvelles photos de la protection (avec un display FB02, vide et ouverte) dans la Boutique. Elles se mettent à jour quand le gérant ouvre la Boutique.", "shop"]]},

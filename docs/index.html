@@ -8317,7 +8317,7 @@ ${cvSpark(SL,EXop,res)}
  const acts=`<div class="cv-act" role="group" aria-label="Noter quelque chose">
 <button type="button" class="cv-a sell" data-tvf="sale" aria-pressed="${!!(TVS||VL)}"><span class="cv-ai" aria-hidden="true">💶</span><b>J’ai vendu</b><small>une carte ou du scellé</small></button>
 <button type="button" class="cv-a" data-tvf="buy" aria-pressed="${TVF==='buy'}"><span class="cv-ai" aria-hidden="true">🛒</span><b>J’ai acheté</b><small>du stock à revendre</small></button>
-<button type="button" class="cv-a" data-tvf="exp" aria-pressed="${TVF==='exp'}"><span class="cv-ai" aria-hidden="true">🧾</span><b>J’ai payé</b><small>des frais</small></button></div>${adm?`<button type="button" class="cv-wnb" data-wnopen aria-pressed="${!!WN.open}"><span aria-hidden="true">📢</span> Mettre une annonce sur Whatnot <small>gérant</small>${wnToBook().length?`<em class="wn-badge">💰 ${wnToBook().length} payée${wnToBook().length>1?'s':''}</em>`:''}</button>`:''}`;
+<button type="button" class="cv-a" data-tvf="exp" aria-pressed="${TVF==='exp'}"><span class="cv-ai" aria-hidden="true">🧾</span><b>J’ai payé</b><small>des frais</small></button></div>${adm&&!WN_OFF?`<button type="button" class="cv-wnb" data-wnopen aria-pressed="${!!WN.open}"><span aria-hidden="true">📢</span> Mettre une annonce sur Whatnot <small>gérant</small>${wnToBook().length?`<em class="wn-badge">💰 ${wnToBook().length} payée${wnToBook().length>1?'s':''}</em>`:''}</button>`:''}`;
  /* ----- formulaires (mêmes champs et mêmes enregistrements qu'avant) ----- */
  const uS=VN.k==='s'?'pièce':'carte';
  const saleForm=`<div class="panel vnf tv-form tv-sale cv-form" id="tv-sale"><div class="tv-fh"><b>💶 J’ai vendu</b><button type="button" class="tv-x" data-tvf="-" aria-label="Fermer sans enregistrer">✕</button></div>
@@ -8375,7 +8375,7 @@ ${lots.length?`<div class="tv-lots"><b>Tes achats notés</b><div class="sub">Un 
 <div class="vnrow"><label>Combien ?<input class="fi" id="sv-q" inputmode="numeric" value="1"></label><label>Vendu combien ? (€ / pièce)<input class="fi" id="sv-p" inputmode="decimal" placeholder="0,00"></label></div>
 <input class="fi" id="sv-w" placeholder="Acheteur (facultatif)" aria-label="Acheteur">
 <button type="button" class="btn" data-stksell="${k}"><span>✓ Enregistrer la vente</span></button></div>`};
- const stockTab=(adm?wnLiveHTML():'')+(F.rows.length?`<div class="cv-sum">Tu as <b>${F.stockUnits} produit${F.stockUnits>1?'s':''}</b> à revendre, payé${F.stockUnits>1?'s':''} <b>${eur(F.stockValue)}</b>${F.stockUnknown?` <span class="cv-w">(${F.stockUnknown} sans prix payé)</span>`:''}. Ce n’est pas encore du bénéfice : il le deviendra quand tu vendras.</div>`
+ const stockTab=(adm&&!WN_OFF?wnLiveHTML():'')+(F.rows.length?`<div class="cv-sum">Tu as <b>${F.stockUnits} produit${F.stockUnits>1?'s':''}</b> à revendre, payé${F.stockUnits>1?'s':''} <b>${eur(F.stockValue)}</b>${F.stockUnknown?` <span class="cv-w">(${F.stockUnknown} sans prix payé)</span>`:''}. Ce n’est pas encore du bénéfice : il le deviendra quand tu vendras.</div>`
    +F.rows.map(r=>{const k=r.e+'|'+r.t,unkn=r.unknown||r.noPrice,op=STK===k,b=(m,l)=>`<button type="button" class="tv-sb${m==='rm'?' rm':''}" data-tvsk="${m}" data-tvk="${k}" aria-expanded="${op&&TVSK===m}">${l}</button>`;
     return `<div class="tv-r tv-sk${op?' on':''}"><span class="vnth">${vnSArt(r.e,r.t,12)}</span><span class="tv-ri"><b>${esc(tvSealNm(r.t))} ${esc(r.e)} <em>×${r.own}</em></b><small>${esc(vnSerName(r.e))}${unkn?'':' · '+esc(finUnitTxt(r))}</small><span class="tv-ska">${b('sell','💶 Vendre')}${b('rm','📤 Sortir')}</span></span><span class="tv-rr">${unkn?'<b class="tv-unk">prix payé ?</b>':`<b>${eur(r.val)}</b><small>payé</small>`}</span></div>`+(op?(TVSK==='rm'?rmSheet(r):sellSheet(r)):'')}).join('')
    +`<button type="button" class="btn alt tv-add" data-vlopen><span>📦 Vendre plusieurs produits ensemble</span></button>`
@@ -8646,7 +8646,7 @@ const wnWaitQ=e=>wnOrds(e).filter(o=>o.s==='w').reduce((a,o)=>a+(+o.q||1),0);
 /* ventes payées pas encore mises dans le carnet */
 function wnToBook(){const r=[];(X.wn||[]).forEach(e=>wnOrds(e).forEach(o=>{if(o.s==='p'&&!o.sale)r.push([e,o])}));return r}
 async function wnSync(silent){
- if(WNS.busy)return;if(!(BQ&&BQ.admin)||!SBS)return;
+ if(WN_OFF||WNS.busy)return;if(!(BQ&&BQ.admin)||!SBS)return;
  if(!WN.info){await wnLoad(true)}
  if(!WN.info||!WN.info.admin||!WN.info.cle){if(!silent){WNS.msg='Enregistre d’abord ta clé Whatnot.';render()}return}
  const T=wnTracked();const st=wnSt();
@@ -8694,7 +8694,9 @@ async function wnSync(silent){
  if(err&&silent)WNS.msg='';
  render()}
 /* vérification automatique : à l'ouverture du carnet puis toutes les 5 minutes */
-function wnAuto(){try{if(document.hidden||S.tab!=='trade'||!(BQ&&BQ.admin)||!SBS||WNS.busy)return;
+/* Whatnot retiré de l'appli (choix du gérant) : remettre false pour le réactiver */
+var WN_OFF=true;
+function wnAuto(){try{if(WN_OFF||document.hidden||S.tab!=='trade'||!(BQ&&BQ.admin)||!SBS||WNS.busy)return;
  if(!WN.info){if(!WN.loading)wnLoad();return}
  if(!WN.info.cle||!wnTracked().length)return;
  if(Date.now()-(wnSt().t||0)<5*6e4)return;wnSync(true)}catch(_){}}
@@ -8807,7 +8809,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 document.addEventListener('change',e=>{const t=e.target;if(!t)return;if(t.id==='wna-show')WNA.show=t.value;else if(t.id==='wna-sd')WNA.sd=t.checked?1:0},true);
 
 /* ===== WN-STK : le stock changé sur Whatnot est reporté dans l'appli (scellés, cartes, Boutique) ===== */
-async function wnStkSync(silent){if(!(BQ&&BQ.admin)||!SBS||!WN.info||!WN.info.cle)return;
+async function wnStkSync(silent){if(WN_OFF)return;if(!(BQ&&BQ.admin)||!SBS||!WN.info||!WN.info.cle)return;
  const lim=Date.now()-183*864e5,L=(X.wn||[]).filter(e=>e&&WN_RE.test(String(e.id||''))&&!e.gone&&e.fmt!=='err'&&Date.parse(e.d||0)>lim)
   .sort((a,b)=>(a.sq||0)-(b.sq||0)).slice(0,15);
  if(!L.length)return;const ch=[];let err='',gn=0;
@@ -10020,7 +10022,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='15 déc. 2026 · 198';
+const BUILD='15 déc. 2026 · 199';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 

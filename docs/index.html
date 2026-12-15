@@ -9134,6 +9134,18 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  if(d.wdadd!==undefined){const r=WD.rows&&WD.rows[+d.wdadd];if(r&&wdAdd(r)){saveX();toast('Ajouté à tes ventes ✓');render()}return}
  if(d.wdall!==undefined){let n=0;(WD.rows||[]).forEach(r=>{if(wdAdd(r))n++});saveX();toast(n+' vente'+(n>1?'s':'')+' ajoutée'+(n>1?'s':'')+' ✓');render()}},true);
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.wdf||!WD.rows)return;const [i,k]=t.dataset.wdf.split('|'),r=WD.rows[+i];if(r)r[k]=t.value},true);
+
+/* ===== MS-NOMS : noms des cartes Masters dans la langue de l'édition (fichiers ms-fr.json et ms-en.json, chargés au besoin) ===== */
+const MSNM={fr:null,en:null,busy:{}};
+function msNmLang(){return typeof X!=='undefined'&&X&&X.msed==='en'?'en':'fr'}
+function msNmLoad(l){if(MSNM[l]||MSNM.busy[l])return;MSNM.busy[l]=1;
+ fetch('ms-'+l+'.json').then(r=>r.ok?r.json():{}).then(d=>{MSNM[l]=d&&typeof d==='object'?d:{};try{render()}catch(_){}}).catch(()=>{setTimeout(()=>{MSNM.busy[l]=0},30000)})}
+{const MP=new Map();
+ MS_SETS.forEach(t=>{if(!t||t.id==='BT32'||/^K/.test(t.id))return;t.c.forEach(c=>{if(!Array.isArray(c)||MP.has(c[0]))return;MP.set(c[0],c);let base=c[1];
+  try{Object.defineProperty(c,1,{get(){const l=msNmLang(),m=MSNM[l];if(!m){msNmLoad(l);return base}return m[c[0]]||base},set(v){base=v},enumerable:true,configurable:true})}catch(_){}})});
+ const fix=()=>{if(!MS_ALL.length)return false;MS_ALL.forEach(o=>{if(!o||o._nm)return;const c=MP.get(o.id);if(!c)return;
+  try{Object.defineProperties(o,{name:{get(){return msShort(c)},enumerable:true,configurable:true},full:{get(){return c[1].replace(' // ',' ⇄ ')},enumerable:true,configurable:true},_nm:{value:1}})}catch(_){}});return true};
+ let done=fix();const b1=msBindInit;msBindInit=function(){const r=b1.apply(this,arguments);if(!done)done=fix();return r}}
 function wnaStep(t){WNA.msg=t;const s=document.getElementById('wna-msg');if(s){s.hidden=false;s.textContent=t}}
 async function wnAllDel(id){if(WNA.deling)return;WNA.deling=id;render();
  try{await wnApi('DELETE','/products/'+id);
@@ -10022,7 +10034,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='15 déc. 2026 · 199';
+const BUILD='15 déc. 2026 · 200';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 
@@ -13353,11 +13365,13 @@ const B32EN={"BT32-001":"Inoshikacho & Tien Shinhan & Chiaotzu // Inoshikacho & 
   if(!f&&typeof X!=='undefined'&&X&&X.msed!=='en'){const m=X.msed;X.msed='en';try{f=f1(q[0],q[1])||''}catch(_){}finally{X.msed=m}}
   if(f&&B32OFF[q[1]]){let b='';try{b=f1(q[0],q[1].split('_')[0])||''}catch(_){}if(f===b)f=''}return f===u?'':f};
  /* SLR et God Rares des séries BT24 à BT31 sans vraie photo : photo officielle (nom « _PR » sur le site Bandai) */
- {const f2=msEnImg,RX=/^(BT2[4-9]|BT3[01])-(\d{3})-(SLR|GDR)$/;msEnImg=function(t,k){const m=typeof k==='string'&&RX.exec(k);if(!m)return f2(t,k);
+ {const f2=msEnImg,RX=/^(BT2[4-9]|BT3[01])-(\d{3})-(SLR|GDR)$/;const SER={'BT27-019_VAR':'019','BT27-039_VAR':'039','BT27-059_VAR':'059','BT27-084_VAR':'084','BT27-095_VAR':'095'};
+ msEnImg=function(t,k){if(typeof k==='string'&&SER[k]){const u='https://files.bandai-tcg-plus.com/card_image/DB-EN/B27/SAMPLE_DBSCG_BT27-'+SER[k]+'_battle_SR_Serial_dummy.png';if(!FB.has(u))FB.set(u,[t,'BT27-'+SER[k]]);return u}
+  const m=typeof k==='string'&&RX.exec(k);if(!m)return f2(t,k);
   let r='',b='';try{r=f2(t,k)||''}catch(_){}try{b=f2(t,m[1]+'-'+m[2])||''}catch(_){}if(r&&r!==b)return r;
   const u=D+'images/cardlist/cardimg/'+m[1]+'-'+m[2]+'_PR.png';if(!FB.has(u))FB.set(u,[t,m[1]+'-'+m[2]]);return u}}
  /* si le site officiel refuse la photo : on remet l'ancienne photo de l'appli */
- document.addEventListener('error',e=>{const im=e.target;if(!im||im.tagName!=='IMG')return;const u=im.getAttribute('src')||'';if(u.indexOf(D)!==0)return;const q=FB.get(u);if(!q)return;let f='';try{f=f1(q[0],q[1])||'';if(f&&B32OFF[q[1]]&&f===(f1(q[0],q[1].split('_')[0])||''))f=''}catch(_){f=''}if(f&&f!==u)im.setAttribute('src',f);else{im.removeAttribute('src');im.alt=''}},true)}
+ document.addEventListener('error',e=>{const im=e.target;if(!im||im.tagName!=='IMG')return;const u=im.getAttribute('src')||'';if(u.indexOf(D)!==0&&u.indexOf('https://files.bandai-tcg-plus.com/')!==0)return;const q=FB.get(u);if(!q)return;let f='';try{f=f1(q[0],q[1])||'';if(f&&B32OFF[q[1]]&&f===(f1(q[0],q[1].split('_')[0])||''))f=''}catch(_){f=''}if(f&&f!==u)im.setAttribute('src',f);else{im.removeAttribute('src');im.alt=''}},true)}
 
 function msImgSw(){return '';const b=(v,l)=>`<button type="button" data-msimg="${v}" aria-pressed="${MSIMG===v}">${l}</button>`;
  return `<div class="cx-mi" role="group" aria-label="Langue des photos"><span>Photos</span>${b('fr','🇫🇷 Français')}${b('en','🇬🇧 Anglais')}</div>`}
@@ -14293,6 +14307,7 @@ const TG={n:'Nouveau',a:'Amélioré',c:'Corrigé'};
 
 /* ---------- le journal : une entrée par version (la plus récente en haut) ---------- */
 const MJV=[
+{"v": 200, "d": "2026-12-15", "it": [["n", "🌍", "Noms des cartes Masters en français et en anglais", "Les cartes Masters prennent maintenant leur nom officiel dans la langue de ton édition : en français en édition FR, en anglais en édition EN (plus de 6 000 noms anglais et 9 000 noms français corrigés).", "coll"], ["f", "🔢", "Cartes numérotées BT27", "Les 5 cartes numérotées (serial) de BT27 ont maintenant leur vraie photo.", "coll"]]},
 {"v": 195, "d": "2026-12-15", "it": [["f", "🖼️", "Photos des SLR et God Rares", "Les leaders SLR de BT30 et BT31 et les God Rares de BT24, BT25 et BT32 ont maintenant leur vraie photo.", "coll"], ["n", "✨", "Collector's Boosters BT20 et BT24", "Les Collector's Boosters de BT20 (Power Absorbed) et BT24 (Beyond Generations) ont maintenant leur propre série dans Masters, juste après la série normale. Leurs cartes étaient avant dans « Variantes spéciales » : si tu les avais déjà, elles sont toujours dans ta collection.", "coll"], ["n", "👑", "God Rare de BT24", "La God Rare de BT24 (SS3 Son Goku, Wrath of the Dragon) est ajoutée à la série.", "coll"]]},
 {"v": 194, "d": "2026-12-15", "it": [["f", "🎴", "Boosters virtuels BT32", "Dans les boosters virtuels BT32, certaines cartes s’affichaient sans image à l’ouverture. Elles ont de nouveau leur photo.", "coll"]]},
 {"v": 193, "d": "2026-12-15", "it": [["f", "🌐", "Profil public : toutes les séries Masters", "Sur le profil public d’un joueur, les séries Masters après les 100 premières (decks de démarrage SD, XD, avant-premières…) restaient à 0. Elles affichent maintenant la vraie progression.", "chat"]]},

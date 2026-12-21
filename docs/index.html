@@ -7541,8 +7541,11 @@ function bkNorm(b){
 const bkNormAll=()=>{BIND=BIND.map(bkNorm).filter(Boolean)};
 bkNormAll();
 /* --- statistiques --- */
-function bkMeta(b){const PG=bkPG(b),np=bkPages(b);let n=0,own=0,val=0,full=0;const per=[];
- for(let p=0;p<np;p++){let pn=0,po=0;for(let j=0;j<PG;j++){const c=BKC[b.cards[p*PG+j]];if(c){pn++;if(c.own>0){po++;const j=!c.ms&&BKO[c.id]<1e6&&cards[BKO[c.id]];val+=j&&!(j.own>0)?enPx(j):pxv(c)}}}per.push([pn,po]);n+=pn;own+=po;if(pn===PG&&po===pn)full++}
+/* valeur d'une carte du classeur : tous ses exemplaires, toutes éditions (FW japonais + anglais, Masters français + anglais) */
+function bkCardVal(c){if(c.ms){const q=((X.ms&&+X.ms[c.id])||0)+((X.msen&&+X.msen[c.id])||0);return q*(msPx(c.id)||0)}
+ const j=BKO[c.id]<1e6&&cards[BKO[c.id]];if(!j)return pxv(c);const jo=+j.own||0,eo=(X.en&&+X.en[c.id])||0;return jo*pxv(j)+eo*enPx(j)}
+function bkMeta(b){const PG=bkPG(b),np=bkPages(b);let n=0,own=0,val=0,full=0;const per=[],vu=new Set();
+ for(let p=0;p<np;p++){let pn=0,po=0;for(let j=0;j<PG;j++){const c=BKC[b.cards[p*PG+j]];if(c){pn++;if(c.own>0){po++;if(!vu.has(c.id)){vu.add(c.id);val+=bkCardVal(c)}}}}per.push([pn,po]);n+=pn;own+=po;if(pn===PG&&po===pn)full++}
  return {n,own,val,full,np,PG,per}}
 const bkPos=(b,i)=>{const PG=bkPG(b);return 'p.'+(Math.floor(i/PG)+1)+' · n°'+(i%PG+1)};
 const bkTag=(b,id)=>{const k=b.cards.indexOf(id);return k>=0?' ✓ '+bkPos(b,k):''};
@@ -10101,7 +10104,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='21 déc. 2026 · 208';
+const BUILD='21 déc. 2026 · 209';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 
@@ -14406,6 +14409,7 @@ const TG={n:'Nouveau',a:'Amélioré',c:'Corrigé'};
 
 /* ---------- le journal : une entrée par version (la plus récente en haut) ---------- */
 const MJV=[
+{"v": 209, "d": "21 déc. 2026", "it": [["f","📒","Valeur des classeurs","La valeur d'un classeur compte maintenant tous tes exemplaires de chaque carte (doubles compris, japonais et anglais), comme dans ta collection.","coll"]]},
 {"v": 208, "d": "21 déc. 2026", "it": [["f","💶","Valeur de la collection","L'accueil et les stats comptent maintenant toutes tes cartes : Fusion World japonaises et anglaises, Masters françaises et anglaises (valeur, cartes différentes, exemplaires, raretés, séries, cartes qui valent le plus). Les montants ne changent plus selon l'onglet ou le drapeau choisi, et les classeurs comptent le bon prix pour une carte que tu as seulement en anglais.","coll"]]},
 {"v": 207, "d": "2026-12-21", "it": [["f","🔎","Recherche par numéro","« BT32-35 », « FB1-1 » ou « BT01-001 » trouvent maintenant la bonne carte, sans taper tous les zéros.","coll"],["f","📷","Scanner Masters par numéro","Le numéro marche pour toutes les séries Masters : EX01-01, P-063, SD1-01… (avant, seulement les BT).","coll"],["f","🖨️","Liste à imprimer en anglais","Avec le drapeau anglais, la liste compte ta collection anglaise.","coll"],["f","💬","La bulle du chat se range","Elle disparaît quand tu descends la page ou que tu écris, et revient quand tu remontes : elle ne cache plus les boutons.","chat"],["f","📱","Petits écrans","Les noms de la barre du bas ne se chevauchent plus sur les petits téléphones.","coll"],["f","🃏","Anciennes cartes DBZ","Les cartes des séries KDBZ sont reconnues par le scanner, et leurs photos de boosters s’affichent.","coll"]]},
 {"v": 206, "d": "2026-12-20", "it": [["f","🖼️","Photos des SCR alternatives de FB12","Vegeta SCR (121) et Beerus SCR (123) ont la photo de leur version alternative.","coll"]]},

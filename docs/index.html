@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>L'Appel des Cartes : appli gratuite pour ta collection de cartes Dragon Ball (Fusion World, Masters)</title>
-<meta name="description" content="Gère ta collection de cartes Dragon Ball Super Card Game gratuitement : Fusion World (FB01 à FB12, japonais et anglais) et Masters (BT01 à BT31). Progression par série, prix Cardmarket, scanner, échanges entre collectionneurs.">
+<meta name="description" content="Gère ta collection de cartes Dragon Ball Super Card Game gratuitement : Fusion World (FB01 à FB12, japonais et anglais) et Masters (BT01 à BT32). Progression par série, prix Cardmarket, scanner, échanges entre collectionneurs.">
 <meta name="keywords" content="Dragon Ball, Dragon Ball Super Card Game, Fusion World, Masters, collection, cartes, DBSCG, FB01, BT01, Cardmarket, appli collection cartes">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://riomanoff.github.io/appel-des-cartes/">
@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary"><meta name="twitter:title" content="L'Appel des Cartes : ta collection de cartes Dragon Ball"><meta name="twitter:description" content="Appli gratuite pour suivre ta collection Dragon Ball Super Card Game : Fusion World et Masters.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"L'Appel des Cartes","url":"https://riomanoff.github.io/appel-des-cartes/","applicationCategory":"LifestyleApplication","operatingSystem":"Android, iOS, Windows, navigateur web","inLanguage":"fr","description":"Appli gratuite pour gérer sa collection de cartes Dragon Ball Super Card Game : Fusion World (FB01 à FB12) et Masters (BT01 à BT31), avec prix Cardmarket et échanges entre collectionneurs.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@type":"Person","name":"RioMan0ff"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:ital,wght@0,800;0,900&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:ital,wght@0,800;0,900&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:ital,wght@0,800;0,900&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap"></noscript>
 <style>
 :root{--bg:#0A0A0A;--sf:#1A1111;--tx:#F6F2F2;--mu:#A89C9C;--ac:#E50914;--ki:#FF4D4D;--ln:#3A2323;--ok:#4FD58C;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -3984,6 +3984,14 @@ button.pv-sr:active{background:color-mix(in srgb,var(--sc) 10%,transparent)}
 @media (min-width:700px){#app .lk2-prod{height:clamp(200px,calc(100vh - 560px),300px)}}
 @media (max-height:760px){#app .lk2-ki{height:38px}#app .lk2-ki img{max-height:38px}#app .lk2-st{padding-top:8px}}
 </style>
+<style id="fix207">
+@media (max-width:389px){nav button{font-size:9px!important;letter-spacing:-.01em!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media (max-width:339px){nav button{font-size:8.5px!important}}
+.cg-fab{transition:opacity .2s ease,visibility .2s}
+.cg-fab.cg-tuck{opacity:0;visibility:hidden;pointer-events:none}
+.fannote a{display:inline-block;padding:10px 2px;margin:-8px 0}
+.swpw input{height:100%}
+</style>
 </head>
 <body>
 <noscript><div style="max-width:520px;margin:40px auto;padding:0 16px;font-family:sans-serif;color:#eee"><h1>L'Appel des Cartes</h1><p>Appli gratuite pour gérer ta collection de cartes Dragon Ball Super Card Game : Fusion World (FB01 à FB12, cartes japonaises et anglaises) et Masters (BT01 à BT31, cartes françaises et anglaises).</p><ul><li>Progression par série et par rareté, cartes Alternative Art</li><li>Prix Cardmarket et valeur de ta collection</li><li>Suivi des produits scellés : boosters, displays, cases</li><li>Classeurs, liste de recherche, doublons à échanger</li><li>Profils publics, amis, échanges et chat entre collectionneurs</li></ul><p>Active JavaScript pour utiliser l'appli.</p></div></noscript>
@@ -4634,7 +4642,7 @@ function ppView(){
   if(PP.busy)return h+'<div class="panel cmc"><div class="sub">Chargement du profil…</div></div>';
   if(PP.err==='none')return h+`<div class="panel cmc ppx"><b>Aucun profil public pour « ${esc(PP.name)} »</b><p class="cmst">Ce joueur n’existe pas, ou il n’a pas activé son profil public.</p></div>`;
   if(PP.err)return h+`<div class="panel cmc ppx"><b>${PP.err==='nosrv'?'Profils publics non activés':'Profil indisponible'}</b><p class="cmst">${PP.err==='nosrv'?'Les profils publics ne sont pas encore activés sur le serveur.':'Vérifie ta connexion puis réessaie.'}</p>${PP.err==='nosrv'?'':'<button type="button" class="btn" data-ppretry style="margin-top:12px">Réessayer</button>'}</div>`;
-  const r=PP.row;return h+ppBody(r.pseudo,r.P,r.t,false)}
+  const r=PP.row;if(!r)return h+'<div class="panel cmc ppx"><b>Profil indisponible</b><p class="cmst">Rouvre-le depuis la liste de tes amis ou du chat.</p></div>';return h+ppBody(r.pseudo,r.P,r.t,false)}
 /* ajouter en ami depuis un profil */
 async function ppAdd(){
   if(!SBS||!SBS.pseudo)return;const a=$('#pp-act'),b=a&&a.querySelector('[data-ppadd]');if(b){b.disabled=true}
@@ -5767,7 +5775,7 @@ async function msPxLoad(){MSPT=Date.now();try{
  if(X.game==='ms'&&!pxQuiet())render()}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-MSPT>3*36e5)msPxLoad()});
 /* scanner : recherche d'une carte Masters par « BT31-035 » ou par son numéro */
-function msScanFind(q){msBindInit();const b=String(q).match(/bt\s*0?(\d+)[-\s]*0*(\d+)?/i);let ext='',n;
+function msScanFind(q){msBindInit();{const g=/^\s*([a-z]{1,5})\s*0*(\d{0,3})\s*[-\s_.]\s*0*(\d{1,4})\s*$/i.exec(String(q));if(g){const re=new RegExp('^'+g[1]+(g[2]?'0*'+g[2]:'')+'-0*'+g[3]+'(?![0-9])','i');const L=MS_ALL.filter(c=>re.test(c.id));if(L.length)return L}}const b=String(q).match(/bt\s*0?(\d+)[-\s]*0*(\d+)?/i);let ext='',n;
  if(b){ext='BT'+b[1].padStart(2,'0');n=b[2]?+b[2]:0}else n=parseInt(String(q).replace(/\D/g,''),10)||0;
  return n>=1?MS_ALL.filter(c=>(!ext||c.ext===ext)&&c.n===n):[]}
 /* Boutique virtuelle Masters : mêmes points que Fusion World, boosters de 12 cartes */
@@ -7246,6 +7254,11 @@ function gcSyncOv(){
     gcFab()}catch(e){}}
 {const _r=render;render=function(){const r=_r.apply(this,arguments);gcSyncOv();return r}}
 setInterval(()=>{try{gcFab()}catch(e){}},1500);
+/* FAB-TUCK : la bulle 💬 se range quand tu descends la page ou que tu écris, et revient quand tu remontes */
+(()=>{let y0=scrollY;const tuck=v=>{const f=document.querySelector('.cg-fab');if(f)f.classList.toggle('cg-tuck',!!v)},typing=e=>!!(e&&e.matches&&e.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select,[contenteditable="true"]'));
+ addEventListener('scroll',()=>{const y=scrollY,d=y-y0;if(Math.abs(d)<12)return;if(!typing(document.activeElement))tuck(d>0&&y>80);y0=y},{passive:true});
+ document.addEventListener('focusin',e=>{if(typing(e.target))tuck(true)});
+ document.addEventListener('focusout',()=>setTimeout(()=>{if(!typing(document.activeElement))tuck(false)},60))})();
 document.addEventListener('click',e=>{
   const t=e.target.closest&&e.target.closest('[data-gcopen]');
   if(!t||(GCUI.ov&&GCUI.ov.contains(t)))return;
@@ -9274,7 +9287,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 
 function zoomSheet(){const c=S.zoom&&(cards.find(x=>x.id===S.zoom)||MS_ALL.find(x=>x.id===S.zoom)||dzCard(S.zoom));if(!c)return '';const row=(a,b)=>b?`<div class="tr"><span>${a}</span><b>${esc(String(b))}</b></div>`:'';
 return `<div class="sheet" data-zx><div role="dialog" aria-label="Zoom" style="text-align:center"><div class="tilt" data-rare="${c.rar==='SCR'||c.rar==='SR'||c.ver!=='Normal'?1:0}" style="width:min(72vw,280px);margin:0 auto">${c.ms?msArt(msFind(c.id)):art(c)}</div><div class="sub" style="margin-top:6px">Touche et fais glisser le doigt sur la carte, ou incline ton téléphone.</div><h2 style="margin:12px 0 4px">${esc(c.name||'Nom à compléter')}</h2><div class="sub">${c.id} · ${c.ms?'Masters · '+msSetName(c.ext):serNm(c.ext)}</div><div style="text-align:left;margin-top:10px">${row('Type',c.type)}${row('Couleur',c.col)}${row('Rareté',c.rar)}${row('Version',c.ver)}${row('Possédée','×'+c.own)}${c.want?row('Recherchée','×'+c.want):''}${row('Prix indicatif',c.price?c.price+' €':'')}${row('État',c.cond)}${row('Notes',c.note)}</div><button class="btn" style="margin-top:12px" data-zx>Fermer</button></div></div>`}
-function printListFW(){const lab={missing:'Cartes manquantes',own:'Cartes possédées',upg:'Cartes à remplacer',sell:'Cartes à échanger'}[S.pr];const l=cards.filter(c=>(S.pal||c.ext===S.ext)&&(S.pr==='missing'?c.own===0:S.pr==='own'?c.own>0:S.pr==='upg'?X.upg[c.id]:X.sell[c.id]));return {lab,l}}
+function printListFW(){const lab={missing:'Cartes manquantes',own:'Cartes possédées',upg:'Cartes à remplacer',sell:'Cartes à échanger'}[S.pr],en=X.fwed==='en',o=c=>en?enOwn(c.id):c.own;const l=cards.filter(c=>(S.pal||c.ext===S.ext)&&(S.pr==='missing'?o(c)===0:S.pr==='own'?o(c)>0:S.pr==='upg'?X.upg[c.id]:X.sell[c.id])).map(c=>en?Object.assign({},c,{own:o(c)}):c);return {lab,l}}
 function printVFW(){const {lab,l}=printList(),T=(k,t)=>`<button class="chip" aria-pressed="${S.pr===k}" data-prt="${k}">${t}</button>`,sr=S.pal?'toutes les séries':S.ext+' · '+serNm(S.ext);
 return `<div class="noprint">${header()}<h2>🖨️ Liste à imprimer</h2>${serBar('margin-bottom:8px;text-align:left',S.ext)}<div class="row"><button class="chip" aria-pressed="${S.pal}" data-pal>Toutes les séries</button></div><div class="row">${T('missing','Manquantes')}${T('own','Possédées')}${T('upg','À remplacer')}${T('sell','À échanger')}</div><div class="row"><button class="chip" data-print>🖨️ Imprimer</button><button class="chip" data-pcopy>📋 Copier la liste</button></div></div>
 <div class="panel pzl" style="margin-top:6px"><b>${lab} — ${sr}</b><div class="sub">${l.length} carte${l.length>1?'s':''} · ${fmtD(new Date())} · L'Appel des Cartes</div>${l.map(c=>`<div class="tr"><span>${S.pr==='missing'?'☐ ':''}${cid(c.id)} · ${esc(c.name||'')}${c.rar?' ('+c.rar+')':''}</span><b>${S.pr==='own'?'×'+c.own:S.pr==='missing'&&c.want?'cherchée ×'+c.want:''}</b></div>`).join('')||'<div class="sub">Rien dans cette liste.</div>'}</div>`}
@@ -9282,7 +9295,7 @@ return `<div class="noprint">${header()}<h2>🖨️ Liste à imprimer</h2>${serB
 const prMs=()=>X.game==='ms';
 function printList(){if(!prMs())return printListFW();
  const lab={missing:'Cartes manquantes',own:'Cartes possédées',upg:'Cartes à remplacer',sell:'Cartes à échanger'}[S.pr],sets=S.pal?MS_SETS:[msCur()],l=[];
- sets.forEach(s=>s.c.forEach(c=>{const id=c[0],own=msOwn(id),ok=S.pr==='missing'?own===0:S.pr==='own'?own>0:S.pr==='upg'?X.upg[id]:X.sell[id];
+ sets.forEach(s=>s.c.forEach(c=>{const id=c[0],own=X.msed==='en'&&!/^(LG\d|K[A-Z]|[DE]\d)/.test(id)?((X.msen&&+X.msen[id])||0):msOwn(id),ok=S.pr==='missing'?own===0:S.pr==='own'?own>0:S.pr==='upg'?X.upg[id]:X.sell[id];
   if(ok)l.push({id,name:msShort(c),rar:c[2],own,want:msdG(id).want||0})}));
  return {lab,l}}
 function printV(){if(!prMs())return printVFW().replace('<h2>🖨️ Liste à imprimer</h2>','<h2>🖨️ Liste à imprimer</h2>'+prGame());
@@ -9294,7 +9307,7 @@ function printText(){if(!prMs())return printTextFW();const {lab,l}=printList();
 const prGame=()=>`<div class="noprint" style="margin-bottom:8px">${gameBar().replace(/data-game=/g,'data-prg=')}</div>`;
 /* sur la page « Liste à imprimer », le choix du jeu et de la série restent sur cette page */
 document.addEventListener('click',e=>{if(S.tab!=='print'||!e.target.closest)return;const t=e.target;
- const g=t.closest('[data-prg]');if(g){e.stopPropagation();const v=g.dataset.prg==='ms'?'ms':'fw';if(X.game!==v){X.game=v;saveX();render()}return}
+ const g=t.closest('[data-prg]');if(g){e.stopPropagation();const gv=g.dataset.prg,v=gv==='ms'?'ms':'fw',ed=gv==='en'?'en':'jp';if(v==='fw'?(X.game!=='fw'||X.fwed!==ed):(X.game!=='ms'||X.msed==='en')){X.game=v;if(v==='fw')X.fwed=ed;else X.msed='fr';saveX();render()}return}
  if(!prMs())return;
  const ss=t.closest('[data-msset]');if(ss){e.stopPropagation();S.mss=ss.dataset.msset;S.mspick=false;render();return}
  if(t.closest('[data-mspick]')){e.stopPropagation();S.mspick=true;render();return}
@@ -10088,7 +10101,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='20 déc. 2026 · 206';
+const BUILD='21 déc. 2026 · 207';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 
@@ -10141,9 +10154,9 @@ const dat=sg('💾','Mes données','Elles restent sur ton appareil, sauf si tu t
 <div class="sgl" style="margin-top:14px">Rappel de sauvegarde</div>${seg([['0','Jamais'],['1','1 sem.'],['2','2 sem.'],['4','4 sem.']],REM,'rem','Rappel de sauvegarde')}
 <div class="panel sxl" style="margin-top:12px">${lrow('data-go="trash"','🗑️','Corbeille',X.trash.length+' ›')}</div>`);
 /* aide */
-const own=cards.filter(c=>c.own>0).length,tot=cards.reduce((a,c)=>a+c.own,0),imgs=Object.keys(CARDIMG).filter(k=>!k.startsWith('BT')).length;
+const own=cards.filter(c=>c.own>0).length,tot=cards.reduce((a,c)=>a+c.own,0),imgs=cards.filter(c=>CARDIMG[c.id]).length;
 const help=sg('🧭','Aide et infos','',`<div class="panel sxl">${lrow('data-tut','👋','Revoir le tutoriel')}${lrow('data-clog','🆕','Mises à jour','›')}${lrow('data-act="upd"','🔄','Mettre à jour l’appli','Recharger ›')}${discRow('idee','💡','Proposer une idée')}${discRow('bug','🐞','Signaler un bug')}</div>
-<div class="panel" style="margin-top:12px">${kv('Cartes différentes possédées',own+' / '+cards.length)}${kv('Exemplaires au total',tot)}${kv('Images de cartes',imgs+' / '+cards.length)}${kv('Version',BUILD)}</div>`);
+<div class="panel" style="margin-top:12px">${kv('Cartes Fusion World possédées',own+' / '+cards.length)}${kv('Exemplaires Fusion World',tot)}${kv('Photos des cartes Fusion World',imgs+' / '+cards.length)}${kv('Version',BUILD)}</div>`);
 const sp=S.setp&&SETP[S.setp]?S.setp:'';
 const g=(a,ic,t,r)=>lrow('data-setp="'+a+'"',ic,t,(r?esc(r)+' ':'')+'›');
 if(sp){const body={compte:(accS+ppSet(sg,trow)).trim()||'<div class="panel">Le compte n\u2019est pas disponible pour le moment (pas de connexion). Ta collection reste enregistrée sur cet appareil.</div>',data:dat,aff:disp,son:snd,scn:scn,prix:prx,aide:help}[sp];
@@ -11217,11 +11230,12 @@ const pxLowRd=o=>{const m={};if(o&&typeof o==='object')for(const k in o){const v
 {const m0=msPxApply;msPxApply=function(j){const r=m0(j);if(r){MSL=pxLowRd(j&&j.l);MSTR=pxLowRd(j&&j.tr)}return r}}
 
 /* ===== FIND2 : « Rechercher une carte » cherche aussi dans Masters et les anciennes séries ===== */
+const FDV=new Map(),fdVar=t=>{let v=FDV.get(t);if(v)return v;v=[t];const m=/^([a-z]+)(\d*)-(\d{1,4})$/.exec(t);if(m){const n=+m[3],S0=m[2]?[m[2],String(+m[2]),m[2].padStart(2,'0')]:[''],N0=[m[3],String(n),String(n).padStart(2,'0'),String(n).padStart(3,'0'),String(n).padStart(4,'0')];v=new RegExp('(^|[^a-z0-9])('+[...new Set(S0.flatMap(a=>N0.map(b=>m[1]+a+'-'+b)))].join('|')+')(?![0-9])')}FDV.set(t,v);return v},fdHas=(h,t)=>{const v=fdVar(t);return Array.isArray(v)?h.includes(t):v.test(h)};
 let FDRAW=null;const fdRaw=id=>{if(!FDRAW){FDRAW={};MS_SETS.forEach(t=>t.c.forEach(c=>{FDRAW[c[0]]=[c,t]}))}return FDRAW[id]};
 find=function(){const W=cxWords(S.fq||''),q=W.length;let fw=[],ms=[];
- if(q){fw=cards.filter(c=>{const h=cxN([c.name,c.id,c.n,c.rar,c.ver,c.ext,serNm(c.ext)].join(' '));return W.every(t=>h.includes(t))});
+ if(q){fw=cards.filter(c=>{const h=cxN([c.name,c.id,c.n,c.rar,c.ver,c.ext,serNm(c.ext)].join(' '));return W.every(t=>fdHas(h,t))});
   try{msBindInit()}catch(e){}
-  ms=MS_ALL.filter(c=>{const r=fdRaw(c.id),h=cxN([c.id,r?r[0][1]:c.name,c.rar,c.ext,r?r[1].n:'','promo'.repeat(c.ext==='PROMO'?1:0),/ DA$/.test(c.id)?'dramatic art dramatique da':'',/ SP$/.test(c.id)?'super parallele parallel sp':/ P$/.test(c.id)?'parallele parallel':''].join(' '));return W.every(t=>h.includes(t))})}
+  ms=MS_ALL.filter(c=>{const r=fdRaw(c.id),h=cxN([c.id,r?r[0][1]:c.name,c.rar,c.ext,r?r[1].n:'','promo'.repeat(c.ext==='PROMO'?1:0),/ DA$/.test(c.id)?'dramatic art dramatique da':'',/ SP$/.test(c.id)?'super parallele parallel sp':/ P$/.test(c.id)?'parallele parallel':''].join(' '));return W.every(t=>fdHas(h,t))})}
  ms=ms.concat(dzFind(W,ms));const n=fw.length+ms.length,msT=c=>{const r=fdRaw(c.id);if(!r)return '';return csCell(c.id,c.name,msPx(c.id),msOwn(c.id),`<button class="card" data-fdms="${esc(c.id)}" aria-label="${esc(/^[DE]\d+-/.test(c.id)?c.name:c.id)} · ${esc(r[1].n)}" style="width:100%">${/^[DE]\d+-/.test(c.id)?dzArtLite(r[0]):msArt(r[0])}</button>`,'data-ms="dec" data-id="'+esc(c.id)+'"','data-ms="inc" data-id="'+esc(c.id)+'"')};
  const sec=(t,l)=>l.length?`<h3 style="margin:16px 2px 6px">${t} <small class="sub">${l.length>120?'120 premières sur '+l.length:l.length}</small></h3>`:'';
  return header()+`<h2>Rechercher une carte</h2><input type="search" id="fq" placeholder="🔎 Nom ou numéro dans toutes les séries" value="${esc(S.fq)}" aria-label="Rechercher">`
@@ -13812,7 +13826,8 @@ const Eng=(()=>{
   unlearn(id){return(w?rpc({t:'unlearn',id}):Promise.resolve(localForget(id))).then(keep)},
   unlearnAll(){return(w?rpc({t:'unlearnall'}):Promise.resolve(localForget(null))).then(keep)}}
 })();
-const KALL=Promise.all(MS_SETS.filter(s=>/^K/.test(s.id)).map(s=>fetch('ms-ci-'+s.id+'.json').then(r=>r.ok?r.json():{}).then(d=>{if(d._pk){KPK[s.id]=d._pk;delete d._pk}for(const k in d){if(!MS_CI[k])MS_CI[k]=d[k];if(!CARDIMG[k])CARDIMG[k]=d[k]}MS_HI[s.id]=1}).catch(()=>{}))).catch(()=>{});
+const KALL=(()=>{const G={};MS_SETS.filter(s=>/^K/.test(s.id)).forEach(s=>{const p=String((s.c[0]&&s.c[0][0])||s.id).split('-')[0];(G[p]=G[p]||[]).push(s.id)});
+ return Promise.all(Object.keys(G).map(p=>fetch('ms-ci-'+p+'.json').then(r=>r.ok?r.json():{}).then(d=>{if(d._pk){KPK[p]=d._pk;G[p].forEach(id=>{KPK[id]=d._pk});delete d._pk}for(const k in d){if(!MS_CI[k])MS_CI[k]=d[k];if(!CARDIMG[k])CARDIMG[k]=d[k]}MS_HI[p]=1;G[p].forEach(id=>{MS_HI[id]=1})}).catch(()=>{}))).catch(()=>{})})();
 Promise.all([IMGP,MSTH,KALL]).then(()=>setTimeout(()=>{try{Eng.start()}catch(_){}},1500));
 
 
@@ -14374,6 +14389,7 @@ const TG={n:'Nouveau',a:'Amélioré',c:'Corrigé'};
 
 /* ---------- le journal : une entrée par version (la plus récente en haut) ---------- */
 const MJV=[
+{"v": 207, "d": "2026-12-21", "it": [["f","🔎","Recherche par numéro","« BT32-35 », « FB1-1 » ou « BT01-001 » trouvent maintenant la bonne carte, sans taper tous les zéros.","coll"],["f","📷","Scanner Masters par numéro","Le numéro marche pour toutes les séries Masters : EX01-01, P-063, SD1-01… (avant, seulement les BT).","coll"],["f","🖨️","Liste à imprimer en anglais","Avec le drapeau anglais, la liste compte ta collection anglaise.","coll"],["f","💬","La bulle du chat se range","Elle disparaît quand tu descends la page ou que tu écris, et revient quand tu remontes : elle ne cache plus les boutons.","chat"],["f","📱","Petits écrans","Les noms de la barre du bas ne se chevauchent plus sur les petits téléphones.","coll"],["f","🃏","Anciennes cartes DBZ","Les cartes des séries KDBZ sont reconnues par le scanner, et leurs photos de boosters s’affichent.","coll"]]},
 {"v": 206, "d": "2026-12-20", "it": [["f","🖼️","Photos des SCR alternatives de FB12","Vegeta SCR (121) et Beerus SCR (123) ont la photo de leur version alternative.","coll"]]},
 {"v": 205, "d": "2026-12-20", "it": [["f","🃏","7 cartes ajoutées à FB12","3-Minute « Do-Over » (SR), Shisami, Sorbet, les 2 Tagoma, Frieza et Contingency Plan, avec leur photo. Et les 2 versions alternatives qui manquaient : Vegeta SCR (121) et Beerus SCR (123).","coll"],["f","🖼️","Photos SPR de BT32","Quand le site français n’a pas la photo d’une SPR de BT32, l’appli prend celle du site anglais.","coll"]]},
 {"v": 204, "d": "2026-12-16", "it": [["f","📷","Le scanner reconnaît BT32","Les cartes de la série BT32 peuvent maintenant être scannées avec l’appareil photo.","coll"]]},

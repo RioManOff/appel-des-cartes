@@ -10104,7 +10104,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='21 déc. 2026 · 209';
+const BUILD='21 déc. 2026 · 210';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 
@@ -12030,10 +12030,14 @@ const stCol={fw:'#F5B82E',ms:'#4FA3FF',se:'#FF7A2F'},
    (Fusion World japonais + anglais, Masters français + anglais) */
 function stEnFw(){if(ST_ALL)return 0;let v=0;const E=X.en||{};for(const k in E){const n=+E[k]||0,i=BKO[k];if(n>0&&i!=null&&i<1e6&&cards[i])v+=n*enPx(cards[i])}return v}
 function stMaAll(){const ix=msIx();let v=0;for(const B of [X.ms,X.msen]){if(!B)continue;for(const k in B){const n=+B[k]||0;if(n>0&&ix.has(k))v+=n*(msPx(k)||0)}}return v}
+/* autres séries Fusion World (SB01, ST01, FS12, promos… : D1547-006, E1547-006) et anciennes collections, rangées dans X.ms */
+function stDzAll(){const r={fw:0,o:0};if(!X.ms)return r;for(const k in X.ms){const n=+X.ms[k]||0,m=/^([DE]\d+)-\d/.exec(k);if(!(n>0)||!m)continue;
+  const p=msPx(k)||0;if(!p)continue;let fw=false;try{const t=typeof dzSet==='function'?dzSet(m[1]):null;fw=!!(t&&t.dz&&t.dz.idc%9000===330)}catch(e){}
+  if(fw)r.fw+=n*p;else r.o+=n*p}return r}
 function stData(){msBindInit();
  const MA=MS_ALL,MP=c=>msPx(c.id)||0,fO=cards.filter(c=>c.own>0),mO=msOwnL();
  const uniq=fO.length+mO.length,all=cards.length+MA.length,copies=fO.reduce((a,c)=>a+c.own,0)+mO.reduce((a,c)=>a+c.own,0);
- const vFw=fO.reduce((a,c)=>a+c.own*pxv(c),0)+stEnFw(),vMa=stMaAll(),sa=sealAll(),
+ const DZV=stDzAll(),vFw=fO.reduce((a,c)=>a+c.own*pxv(c),0)+stEnFw()+DZV.fw,vMa=stMaAll()+DZV.o,sa=sealAll(),
   vSe=sa.reduce((a,x)=>a+x.s.own*sealPx(x.e,x.t[0]),0)+MS_SETS.reduce((a,t)=>a+MS_SEAL.reduce((b,k)=>b+msOwn(t.id+'-'+k[0])*msCm(t.id+'-'+k[0]),0),0),
   msc=msSealCount(),sealN=sa.reduce((a,x)=>a+x.s.own,0)+msc.n,sealU=sa.filter(x=>x.s.own>0).length+msc.u;
  const AL=alt().concat(msAltL()),aOwn=AL.filter(c=>c.own>0).length,aV=AL.reduce((a,c)=>a+c.own*(c.ms?MP(c):pxv(c)),0);
@@ -12048,7 +12052,7 @@ function stData(){msBindInit();
  for(const k in (X.en||{})){const n=+X.en[k]||0;if(n>0){ed.en[0]++;ed.en[1]+=n}}
  for(const k in (X.msen||{})){const n=+X.msen[k]||0;if(n>0){ed.en[0]++;ed.en[1]+=n}}
  for(const k in (X.ms||{})){const n=+X.ms[k]||0;if(n<=0||/-(booster|display|case)$/.test(k))continue;
-  const m=/^([DE]\d+)-\d/.exec(k);let g='fr';if(m){const s=typeof dzSet==='function'?dzSet(m[1]):null;if(!s)continue;g=s.dz.idc===330?'jp':s.dz.cat==='frx'?'fr':'old'}
+  const m=/^([DE]\d+)-\d/.exec(k);let g='fr';if(m){const s=typeof dzSet==='function'?dzSet(m[1]):null;if(!s)continue;g=s.dz.idc===330?'jp':s.dz.idc===9330?'en':s.dz.cat==='frx'?'fr':'old'}
   ed[g][0]++;ed[g][1]+=n}
  /* les cartes qui valent le plus (une ligne par carte) */
  const top=fO.map(c=>({c,p:pxv(c)})).concat(mO.map(c=>({c,p:MP(c)}))).filter(x=>x.p>0).sort((a,b)=>b.p-a.p||b.c.own-a.c.own).slice(0,8);
@@ -14409,6 +14413,7 @@ const TG={n:'Nouveau',a:'Amélioré',c:'Corrigé'};
 
 /* ---------- le journal : une entrée par version (la plus récente en haut) ---------- */
 const MJV=[
+{"v": 210, "d": "21 déc. 2026", "it": [["f","💶","Valeur avec SB01, ST01, FS12 et promos","La valeur de ta collection compte maintenant aussi les cartes des séries Fusion World à part (SB01, ST01, FS12, cartes promo et marqueurs, en japonais et en anglais).","coll"]]},
 {"v": 209, "d": "21 déc. 2026", "it": [["f","📒","Valeur des classeurs","La valeur d'un classeur compte maintenant tous tes exemplaires de chaque carte (doubles compris, japonais et anglais), comme dans ta collection.","coll"]]},
 {"v": 208, "d": "21 déc. 2026", "it": [["f","💶","Valeur de la collection","L'accueil et les stats comptent maintenant toutes tes cartes : Fusion World japonaises et anglaises, Masters françaises et anglaises (valeur, cartes différentes, exemplaires, raretés, séries, cartes qui valent le plus). Les montants ne changent plus selon l'onglet ou le drapeau choisi, et les classeurs comptent le bon prix pour une carte que tu as seulement en anglais.","coll"]]},
 {"v": 207, "d": "2026-12-21", "it": [["f","🔎","Recherche par numéro","« BT32-35 », « FB1-1 » ou « BT01-001 » trouvent maintenant la bonne carte, sans taper tous les zéros.","coll"],["f","📷","Scanner Masters par numéro","Le numéro marche pour toutes les séries Masters : EX01-01, P-063, SD1-01… (avant, seulement les BT).","coll"],["f","🖨️","Liste à imprimer en anglais","Avec le drapeau anglais, la liste compte ta collection anglaise.","coll"],["f","💬","La bulle du chat se range","Elle disparaît quand tu descends la page ou que tu écris, et revient quand tu remontes : elle ne cache plus les boutons.","chat"],["f","📱","Petits écrans","Les noms de la barre du bas ne se chevauchent plus sur les petits téléphones.","coll"],["f","🃏","Anciennes cartes DBZ","Les cartes des séries KDBZ sont reconnues par le scanner, et leurs photos de boosters s’affichent.","coll"]]},

@@ -404,7 +404,9 @@ jobs:
                   if 'idProduct' in p and 'idExpansion' in p:
                       parexp[p['idExpansion']].append(p)
               nz = lambda s: re.sub(r'[^a-z0-9]', '', html.unescape(s).lower().replace('&', 'and'))
-              base = lambda nom: nz(re.sub(r'\s*\((SLR|SPR|SCR|GDR|SR|CR|Foil|Non-Foil|Concept Rare|Secret Rare|God Rare|Special Rare|Super Rare)\)\s*$', '', nom))
+              mention = re.compile(r'\s*\((?:pre-release|release tournament|2nd edition|judge promo|tournament promo|avant-première|tournoi de lancement|2e édition|promo juge|promo tournoi)\)\s*$', re.I)
+              base = lambda nom: base0(mention.sub('', nom))
+              base0 = lambda nom: nz(re.sub(r'\s*\((SLR|SPR|SCR|GDR|SR|CR|Foil|Non-Foil|Concept Rare|Secret Rare|God Rare|Special Rare|Super Rare)\)\s*$', '', nom))
               pris_tous = set(lien.values())
               en = {}
               try:
@@ -426,6 +428,31 @@ jobs:
                           noms[nz(p.get('name', ''))].append(p['idProduct'])
                   return noms
               total = 0
+              # Séries jamais reliées (avant-premières, 2e éditions, promos juge…) : plusieurs extensions Cardmarket peuvent
+              # contenir les mêmes noms. On garde la paire série / extension la plus ressemblante (noms communs / noms au total),
+              # et une extension ne sert qu'à une seule série.
+              jamais, choix = [], {}
+              for mset in re.finditer(r'\{"id":"([A-Z][A-Z0-9-]*)","n":', src):
+                  try:
+                      cs, _ = dec.raw_decode(src, mset.start())
+                      cl = [[c[0], en.get(c[0], c[1])] for c in cs['c']]
+                  except Exception:
+                      continue
+                  if cl and sum(1 for c in cl if c[0] in lien) < max(3, 0.2 * len(cl)):
+                      jamais.append((mset.group(1), {base(c[1]) for c in cl if c[0] not in lien}))
+              nomsexp = {e: {nz(p.get('name', '')) for p in L} for e, L in parexp.items()
+                         if sum(1 for p in L if p['idProduct'] in pris_tous) <= 0.5 * len(L)}
+              paires = []
+              for sid, N in jamais:
+                  for e, M in nomsexp.items():
+                      k = len(N & M)
+                      if k >= max(5, 0.6 * len(N)):
+                          paires.append((k / len(N | M), sid, e))
+              prise = set()
+              for sc, sid, e in sorted(paires, reverse=True):
+                  if sid not in choix and e not in prise:
+                      choix[sid] = e; prise.add(e)
+                      print('%s -> extension %s (ressemblance %d %%)' % (sid, e, round(100 * sc)))
               for mset in re.finditer(r'\{"id":"([A-Z][A-Z0-9-]*)","n":', src):
                   sid = mset.group(1)
                   try:
@@ -456,14 +483,7 @@ jobs:
                               if len(L) == 1 and besoin[k2] == 1:
                                   lien[c[0]] = L[0]; pris_tous.add(L[0]); n += 1
                   else:
-                      best = None
-                      for e, L in parexp.items():
-                          if sum(1 for p in L if p['idProduct'] in pris_tous) > 0.5 * len(L):
-                              continue
-                          noms = {nz(p.get('name', '')) for p in L}
-                          ok = sum(1 for c in reste if base(c[1]) in noms)
-                          if ok >= max(5, 0.6 * len(reste)) and (not best or ok > best[0]):
-                              best = (ok, e)
+                      best = (1, choix[sid]) if sid in choix else None
                       if best:
                           noms = libres_de(best[1]); pris = collections.defaultdict(int)
                           for c in reste:
@@ -488,6 +508,14 @@ jobs:
               print('Association par le nom : %d carte(s) en plus' % total)
           except Exception as ex:
               print('association par le nom impossible :', ex)
+          try:
+              vusp = set(lien.values())
+              for p in sorted(produits, key=lambda p: (p.get('idExpansion', 0), p.get('idProduct', 0))):
+                  nm = html.unescape(p.get('name', ''))
+                  if p.get('idProduct') not in vusp and not re.search(r'\((?:FB|FS|SB|ST)\d\d-\d+\)|\(FP-\d+\)', nm):
+                      print('LIBRE|%s|%s|%s|%s' % (p.get('idExpansion'), p.get('idProduct'), nm, meilleur(G.get(p.get('idProduct')))[0]))
+          except Exception as ex:
+              print('journal impossible :', ex)
           t, a, l, tr = {}, {}, {}, {}
           for cid, ip in lien.items():
               g = G.get(ip)
@@ -599,8 +627,8 @@ jobs:
               score = sorted(((sum(1 for c in codes if c in par[e]), e) for e in par), reverse=True)
               exts = [e for s, e in score if s >= max(3, 0.3 * len(codes))]
               for cid, code, k in cartes:
-                  for e in exts:
-                      ids = sorted(par[e].get(code, []))
+                  for e in exts + ['mk']:
+                      ids = sorted(par[e].get(code, [])) if e != 'mk' else sorted(set(mkf.get(ecode(code), []))) if code.startswith('E') else []
                       if len(ids) > k:
                           g = G.get(ids[k])
                           v, src = meilleur(g, k == 0)

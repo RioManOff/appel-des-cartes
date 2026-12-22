@@ -21,6 +21,21 @@ jobs:
           python3 -c "import json;p='capacitor.config.json';c=json.load(open(p));c['webDir']='www';json.dump(c,open(p,'w'),ensure_ascii=False)"
           cat capacitor.config.json; du -sh www
       - run: npx cap add android
+      - name: "Pubs AdMob (onglet « Pubs = points ») : identifiant de l'appli"
+        env:
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
+        run: |
+          ID="${ADMOB_APP_ID:-ca-app-pub-6673913915128981~5746914878}"
+          F=android/app/src/main/AndroidManifest.xml
+          python3 - "$F" "$ID" <<'PYEOF'
+          import sys
+          f,i=sys.argv[1],sys.argv[2];s=open(f).read()
+          if 'gms.ads.APPLICATION_ID' not in s:
+              s=s.replace('</application>','    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="'+i+'" />\n    </application>',1)
+              open(f,'w').write(s)
+          print('AdMob :', 'identifiant de test Google' if i.startswith('ca-app-pub-3940256099942544') else 'identifiant de l appli')
+          PYEOF
+          grep -c "gms.ads.APPLICATION_ID" "$F"
       - name: Autoriser l'appareil photo (sinon le scanner ne marche pas dans l'APK)
         run: |
           F=android/app/src/main/AndroidManifest.xml

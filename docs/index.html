@@ -3993,6 +3993,11 @@ button.pv-sr:active{background:color-mix(in srgb,var(--sc) 10%,transparent)}
 .cg-fab.cg-tuck{opacity:0;visibility:hidden;pointer-events:none}
 .fannote a{display:inline-block;padding:10px 2px;margin:-8px 0}
 .swpw input{height:100%}
+.pubp{text-align:center}.pubp p{margin:10px 4px}
+.pub-pts{display:flex;flex-direction:column;align-items:center;gap:2px;margin:4px 0 8px}.pub-pts b{font-size:34px;color:var(--gold,#F5B82E);line-height:1.1}.pub-pts small{color:var(--mu)}
+.pub-go{font-size:16px;min-height:52px}.pub-ok{margin-top:10px;font-weight:800;font-size:18px;color:#3DDC84}
+.pub-sp{height:120px}
+.mn-pub{margin-bottom:8px}
 </style>
 <style id="dsg-p">
 .dsp{display:block;position:relative;height:64px;border-radius:9px;overflow:hidden;border:1px solid rgba(128,128,128,.35)}
@@ -6521,7 +6526,8 @@ const MNG=[
   ['📷','Scanner une carte','data-cam','pri'],
   ['⚡','Saisir en rafale','data-hburst'],
   ['🔎','Chercher une carte','data-go="find"'],
-  ['🎲','Ouvrir des boosters','data-go="luck"']]],
+  ['🎲','Ouvrir des boosters','data-go="luck"'],
+  ['📺','Pubs = points','data-go="pub"']]],
  ['Ma collection',[
   ['📒','Mes classeurs','data-go="bind"'],
   ['📦','Mes scellés','data-hgo="sealed"'],
@@ -7117,7 +7123,7 @@ function mnBig(t,i){return `<button type="button" class="mn-b${t[3]?' '+t[3]:''}
 function mnSheet(){let i=0;
  if(S.mnmore){
   return `<div class="sheet" data-close><div role="dialog" class="menu mnu" aria-label="Plus d’actions"><div class="mn-top"><button type="button" class="mn-back" data-mnmore="0" aria-label="Retour">←</button><h2>Plus d’actions</h2></div>${MNG.map(g=>{const b=g[1].filter(x=>!MN6X.includes(x[1])).map(x=>mnTile(x,i++)).join('');return b?`<section class="mn-s"><h3 class="mn-h">${g[0]}</h3><div class="mn-g">${b}</div></section>`:''}).join('')}</div></div>`}
- return `<div class="sheet" data-close><div role="dialog" class="menu mnu" aria-label="Que veux-tu faire ?"><h2 style="margin-top:0">Que veux-tu faire ?</h2><div class="mn-big">${MN6.map(x=>mnBig(x,i++)).join('')}</div><div class="mn-big mn-cm"><button type="button" class="mn-b" data-cmt="msg" style="--i:6"><i aria-hidden="true">💬</i><span>Messages</span>${(()=>{try{return cmBdg()}catch(e){return ''}})()}</button><button type="button" class="mn-b" data-cmt="prof" style="--i:7"><i aria-hidden="true">🪪</i><span>Profils publics</span></button></div><button type="button" class="mn-more" data-mnmore="1">Plus…</button></div></div>`}
+ return `<div class="sheet" data-close><div role="dialog" class="menu mnu" aria-label="Que veux-tu faire ?"><h2 style="margin-top:0">Que veux-tu faire ?</h2><div class="mn-big">${MN6.map(x=>mnBig(x,i++)).join('')}</div><div class="mn-big mn-cm"><button type="button" class="mn-b" data-cmt="msg" style="--i:6"><i aria-hidden="true">💬</i><span>Messages</span>${(()=>{try{return cmBdg()}catch(e){return ''}})()}</button><button type="button" class="mn-b" data-cmt="prof" style="--i:7"><i aria-hidden="true">🪪</i><span>Profils publics</span></button></div><button type="button" class="mn-more mn-pub" data-go="pub">📺 Pubs = points pour tes boosters</button><button type="button" class="mn-more" data-mnmore="1">Plus…</button></div></div>`}
 document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('[data-mnmore]');if(m){e.stopPropagation();S.mnmore=m.dataset.mnmore==='1';render();const d=document.querySelector('.mnu');if(d)d.scrollTop=0;return}
  if(e.target.closest&&e.target.closest('nav [data-menu]'))S.mnmore=false},true);
 /* Balayage gauche/droite = série suivante/précédente (là où la barre de séries est affichée) */
@@ -8629,6 +8635,43 @@ setInterval(()=>{try{gcFab()}catch(e){}},1500);
  addEventListener('scroll',()=>{const y=scrollY,d=y-y0;if(Math.abs(d)<12)return;if(!typing(document.activeElement))tuck(d>0&&y>80);y0=y},{passive:true});
  document.addEventListener('focusin',e=>{if(typing(e.target))tuck(true)});
  document.addEventListener('focusout',()=>setTimeout(()=>{if(!typing(document.activeElement))tuck(false)},60))})();
+/* ===== PUB : onglet « Pubs = points » (AdMob, seulement dans l'appli Android, seulement sur cet onglet) =====
+   Une pub vidéo regardée jusqu'au bout = des points pour les boosters virtuels. La bannière n'apparaît que sur cet onglet.
+   ADM : identifiants AdMob de l'appli. */
+const ADM={rw:'ca-app-pub-6673913915128981/5819067060',bn:'ca-app-pub-6673913915128981/4553077694',test:false,pts:20,max:20};
+const ADS={init:0,busy:0,bn:0,msg:'',ok:''};
+function admP(){try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.AdMob||null}catch(e){return null}}
+const admDay=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+let ADPC=null;function admCnt(){if(!ADPC){try{ADPC=JSON.parse(localStorage.getItem('fb_adp')||'null')}catch(e){}}if(!ADPC||ADPC.d!==admDay())ADPC={d:admDay(),n:0};return ADPC}
+const admSave=()=>{try{localStorage.setItem('fb_adp',JSON.stringify(ADPC))}catch(e){}};
+async function admInit(){const A=admP();if(!A)return false;if(ADS.init===1)return true;
+ try{let ci=await A.requestConsentInfo();if(ci&&ci.isConsentFormAvailable&&ci.status==='REQUIRED')ci=await A.showConsentForm();
+  if(ci&&ci.canRequestAds===false){ADS.msg='Pour gagner des points, accepte les pubs dans la fenêtre de Google.';return false}}catch(e){}
+ try{await A.initialize({});ADS.init=1;return true}catch(e){ADS.msg='Les pubs ne démarrent pas. Réessaie dans un instant.';return false}}
+async function admBanner(on){const A=admP();if(!A)return;
+ if(on){if(ADS.bn)return;ADS.bn=1;if(!(await admInit())){ADS.bn=0;return}if(S.tab!=='pub'){ADS.bn=0;return}
+  const n=document.querySelector('nav'),q=n&&n.querySelector('.mid i'),m=n?Math.round(innerHeight-Math.min(n.getBoundingClientRect().top,q?q.getBoundingClientRect().top:1e9))+8:0;
+  try{await A.showBanner({adId:ADM.bn,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:m,isTesting:ADM.test})}catch(e){ADS.bn=0}
+  if(S.tab!=='pub')admBanner(false)}
+ else if(ADS.bn){ADS.bn=0;try{await A.removeBanner()}catch(e){}}}
+async function admWatch(){const A=admP(),c=admCnt();if(!A||ADS.busy)return;if(c.n>=ADM.max){toast('Reviens demain pour d’autres points');return}
+ ADS.busy=1;ADS.msg='';ADS.ok='';render();
+ try{if(!(await admInit()))throw 0;await A.prepareRewardVideoAd({adId:ADM.rw,isTesting:ADM.test});const r=await A.showRewardVideoAd();
+  if(r){const c2=admCnt();c2.n++;admSave();VIRT.pts=(VIRT.pts||0)+ADM.pts;saveV();ADS.ok='+'+ADM.pts+' points !';try{vib&&vib(30)}catch(_){}}}
+ catch(e){const t=String(e&&(e.code||e.message)||'');ADS.msg=/CANCEL/i.test(t)?'Pub arrêtée avant la fin : pas de points cette fois.':ADS.msg||'Pas de pub disponible pour le moment. Réessaie dans quelques minutes.'}
+ ADS.busy=0;render()}
+{const st=document.createElement('style');st.textContent='#app[data-tab=pub]~.cg-fab,html.pubtab .cg-fab{display:none!important}';document.head.append(st)}
+function pubV(){const A=admP(),c=admCnt(),left=Math.max(0,ADM.max-c.n);
+ let h=header()+`<h2>📺 Pubs = points</h2><div class="panel pubp"><div class="pub-pts"><small>Tes points</small><b>${(VIRT.pts||0).toLocaleString('fr-FR')}</b><small>1 booster virtuel = ${BPRICE} points</small></div>`;
+ if(!A)return h+`<p>Regarde une pub vidéo jusqu’au bout et gagne <b>${ADM.pts} points</b> pour tes boosters virtuels.</p><p class="sub">${(()=>{try{return Capacitor.isNativePlatform()}catch(e){return false}})()?'Ta version de l’appli est trop ancienne pour les pubs. Mets « L’Appel des Cartes » à jour sur le Play Store, puis reviens ici.':'Les pubs ne marchent que dans l’appli Android. Ouvre « L’Appel des Cartes » depuis ton téléphone Android pour les regarder.'}</p></div>`;
+ h+=`<p>Regarde une pub vidéo jusqu’au bout : <b>+${ADM.pts} points</b>. Encore <b>${left}</b> aujourd’hui.</p>`
+  +`<button type="button" class="btn pub-go" data-pubw${ADS.busy||!left?' disabled':''}>${ADS.busy?'⏳ Chargement de la pub…':left?'▶️ Regarder une pub (+'+ADM.pts+' points)':'✅ C’est tout pour aujourd’hui'}</button>`
+  +(ADS.ok?`<div class="pub-ok">🎉 ${esc(ADS.ok)}</div>`:'')+(ADS.msg?`<p class="sub" style="margin-top:8px">${esc(ADS.msg)}</p>`:'')
+  +`<button type="button" class="btn alt" data-go="luck" style="margin-top:10px">🎲 Ouvrir des boosters</button></div><div class="pub-sp" aria-hidden="true"></div>`;
+ return h}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pubw]');if(!b)return;e.stopPropagation();admWatch()},true);
+{const R0=render;render=function(){const r=R0.apply(this,arguments);try{document.documentElement.classList.toggle('pubtab',S.tab==='pub');if(admP()){if(S.tab==='pub'&&!S.menu&&!S.sel)admBanner(true);else if(ADS.bn)admBanner(false)}if(S.tab!=='pub'){ADS.ok='';ADS.msg=''}}catch(e){}return r}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&ADS.bn)admBanner(false)});
 document.addEventListener('click',e=>{
   const t=e.target.closest&&e.target.closest('[data-gcopen]');
   if(!t||(GCUI.ov&&GCUI.ov.contains(t)))return;
@@ -11474,7 +11517,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='22 déc. 2026 · 212';
+const BUILD='22 déc. 2026 · 213';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 
@@ -11667,7 +11710,7 @@ if(sameS){const nd=document.querySelector('.sheet>div');if(nd&&st)nd.scrollTop=s
 if(sameV&&y)window.scrollTo(0,y);else if(!sameV&&RESTORE&&SCRM[vk])window.scrollTo(0,SCRM[vk]);RESTORE=false;
 const ap=document.getElementById('app');if(!sameV){ap.classList.remove('enter');void ap.offsetWidth;ap.classList.add('enter')}
 if(!sameS)document.querySelectorAll('.sheet').forEach(e=>e.classList.add('in'));initTilt();srAfter();dbWatch();b3Auto();try{tvAfter()}catch(e){}try{cxAfter()}catch(e){}}
-function renderCore(){if(!S.mspick){try{MSK=(k=>k==='old'?'bt':k)(msKd(msCur().id))}catch(e){}}if(isDeck(S.ext)){if(S.tab==='luck'||S.tab==='scan')S.ext=LASTFB}else if(/^FB\d{2}$/.test(S.ext))LASTFB=S.ext;if(!S.pick)SRD=isDeck(S.ext)?'fs':'fb';if(S.op&&S.op.tour&&S.tab!=='tour')S.op=null;serTheme(S.op?S.op.ext:S.ext);const v={coll,scan,want,stats,set,bind:binders,find,dup:dups,trade,swap:swapV,comm:commV,prof:ppView,chat:chatV,tour:tourV,print:printV,budget,trash:trashV,luck,soon:soonV,home:homeV,dball:dballV,mys:mysV,dev:devV}[S.tab]()+(S.tab==='set'?FANNOTE:'');$('#app').innerHTML=v+sheet()+zoomSheet()+tutSheet()+sealSheet()+pickSheet()+cfSheet()+menuSheet()+shareSheet()+sortSheet()+valSheet()+alSheet()+mcSheet();
+function renderCore(){if(!S.mspick){try{MSK=(k=>k==='old'?'bt':k)(msKd(msCur().id))}catch(e){}}if(isDeck(S.ext)){if(S.tab==='luck'||S.tab==='scan')S.ext=LASTFB}else if(/^FB\d{2}$/.test(S.ext))LASTFB=S.ext;if(!S.pick)SRD=isDeck(S.ext)?'fs':'fb';if(S.op&&S.op.tour&&S.tab!=='tour')S.op=null;serTheme(S.op?S.op.ext:S.ext);const v={coll,scan,want,stats,set,bind:binders,find,dup:dups,trade,swap:swapV,comm:commV,prof:ppView,chat:chatV,tour:tourV,print:printV,budget,trash:trashV,luck,soon:soonV,home:homeV,dball:dballV,mys:mysV,dev:devV,pub:pubV}[S.tab]()+(S.tab==='set'?FANNOTE:'');$('#app').innerHTML=v+sheet()+zoomSheet()+tutSheet()+sealSheet()+pickSheet()+cfSheet()+menuSheet()+shareSheet()+sortSheet()+valSheet()+alSheet()+mcSheet();
 $('#nav').innerHTML=tabs.map(t=>t[0]==='mid'?`<button class="mid" data-menu aria-label="${S.menu?'Fermer le menu':'Que veux-tu faire ?'}" aria-expanded="${!!S.menu}"><i>${S.menu?'✕':'＋'}${cmDot()}</i></button>`:`<button ${t[0]==='shop'?'data-affshop':`data-go="${t[0]}"`} ${(t[0]==='comm'?COMMTAB():S.tab===t[0])?'aria-current="page"':''}><span>${t[1]}</span>${t[2]}${t[0]==='comm'?cmBdg():''}</button>`).join('');
 const sc=$('#sc');if(sc){sc.onkeydown=e=>{if(e.key==='Enter'&&S.burst){e.preventDefault();burstAdd()}};sc.oninput=e=>{S.sc=e.target.value;const p=e.target.selectionStart;render();const n=$('#sc');n.focus();n.setSelectionRange(p,p)}}
 const bq=$('#bq');if(bq){bq.oninput=e=>{S.bq=e.target.value;const p=e.target.selectionStart;render();const n=$('#bq');n.focus();n.setSelectionRange(p,p)}}
@@ -15783,6 +15826,7 @@ const TG={n:'Nouveau',a:'Amélioré',c:'Corrigé'};
 
 /* ---------- le journal : une entrée par version (la plus récente en haut) ---------- */
 const MJV=[
+{"v": 213, "d": "22 déc. 2026", "it": [["n","📺","Pubs = points","Nouvel onglet dans le menu ＋ : regarde une pub vidéo jusqu’au bout et gagne 20 points pour tes boosters virtuels (20 fois par jour). Les pubs restent dans cet onglet, nulle part ailleurs. Seulement dans l’appli Android.","coll"]]},
 {"v": 211, "d": "22 déc. 2026", "it": [["n","🎨","4 nouveaux thèmes","Change tout le style de l’appli : Manga, Ciel, Vitrine ou Épuré. À choisir dans Réglages, Affichage, Thème. Le style habituel s’appelle maintenant Classique, et tu peux y revenir quand tu veux.","set"]]},
 {"v": 210, "d": "21 déc. 2026", "it": [["f","💶","Valeur avec SB01, ST01, FS12 et promos","La valeur de ta collection compte maintenant aussi les cartes des séries Fusion World à part (SB01, ST01, FS12, cartes promo et marqueurs, en japonais et en anglais).","coll"]]},
 {"v": 209, "d": "21 déc. 2026", "it": [["f","📒","Valeur des classeurs","La valeur d'un classeur compte maintenant tous tes exemplaires de chaque carte (doubles compris, japonais et anglais), comme dans ta collection.","coll"]]},

@@ -5539,7 +5539,7 @@ function finCalc(inp){const sales=inp.sales||[],buys=inp.buys||[],exp=inp.exp||[
   ledger,issues,checks,
   nSales:sales.length,nUnknown:nUnk,unknownCA:finR2(unkCA),dup,dupBuy,dupSale,warn}}
 /* ===== FIN-CALC:END ===== */
-const mkX=v=>({fav:v.fav||{},sell:v.sell||{},sales:v.sales||[],upg:v.upg||{},act:v.act||{},buys:v.buys||[],exp:finMigExp(v.exp),fin:finNorm(v.fin,v.exp),bud:v.bud||0,duel:v.duel||{w:0,l:0,d:0},trash:v.trash||[],opened:v.opened||{},adj:v.adj&&typeof v.adj==='object'&&!Array.isArray(v.adj)?v.adj:{},soon:v.soon||[],added:v.added||{},cd:v.cd&&typeof v.cd==='object'?v.cd:{},db:dbNorm(v.db),al:alNorm(v.al),pp:ppNorm(v.pp),tour:tourNorm(v.tour),ms:msNorm(v.ms),msd:msdNorm(v.msd),game:v.game==='ms'?'ms':'fw',en:v.en&&typeof v.en==='object'&&!Array.isArray(v.en)?v.en:{},ens:v.ens&&typeof v.ens==='object'&&!Array.isArray(v.ens)?v.ens:{},fwed:v.fwed==='en'?'en':'jp',msen:v.msen&&typeof v.msen==='object'&&!Array.isArray(v.msen)?v.msen:{},msed:v.msed==='en'?'en':'fr',shc:v.shc&&typeof v.shc==='object'&&!Array.isArray(v.shc)?v.shc:{},gr:v.gr&&typeof v.gr==='object'&&!Array.isArray(v.gr)?v.gr:{},adv:v.adv&&typeof v.adv==='object'&&!Array.isArray(v.adv)&&v.adv.o&&typeof v.adv.o==='object'?{y:+v.adv.y||0,o:v.adv.o}:undefined,cdb:v.cdb&&typeof v.cdb==='object'&&!Array.isArray(v.cdb)?v.cdb:{},refok:v.refok?1:0,refs:Array.isArray(v.refs)?v.refs:[],refby:typeof v.refby==='string'?v.refby:'',shcd:v.shcd?1:0,wn:Array.isArray(v.wn)?v.wn.filter(x=>x&&typeof x==='object').slice(0,100):[],wnp:v.wnp&&typeof v.wnp==='object'&&!Array.isArray(v.wnp)?v.wnp:{},wns:v.wns&&typeof v.wns==='object'&&!Array.isArray(v.wns)?{t:+v.wns.t||0,o:Array.isArray(v.wns.o)?v.wns.o.map(String).slice(-500):[]}:{t:0,o:[]},wnimp:Array.isArray(v.wnimp)?v.wnimp.map(String).slice(-3000):[],stk:Array.isArray(v.stk)?v.stk.filter(x=>x&&typeof x==='object'&&typeof x.id==='string').slice(0,500):[]});
+const mkX=v=>({fav:v.fav||{},sell:v.sell||{},sales:v.sales||[],upg:v.upg||{},act:v.act||{},buys:v.buys||[],exp:finMigExp(v.exp),fin:finNorm(v.fin,v.exp),bud:v.bud||0,duel:v.duel||{w:0,l:0,d:0},trash:v.trash||[],opened:v.opened||{},adj:v.adj&&typeof v.adj==='object'&&!Array.isArray(v.adj)?v.adj:{},soon:v.soon||[],added:v.added||{},cd:v.cd&&typeof v.cd==='object'?v.cd:{},db:dbNorm(v.db),al:alNorm(v.al),pp:ppNorm(v.pp),tour:tourNorm(v.tour),ms:msNorm(v.ms),msd:msdNorm(v.msd),game:v.game==='ms'?'ms':'fw',en:v.en&&typeof v.en==='object'&&!Array.isArray(v.en)?v.en:{},ens:v.ens&&typeof v.ens==='object'&&!Array.isArray(v.ens)?v.ens:{},fwed:v.fwed==='en'?'en':'jp',msen:v.msen&&typeof v.msen==='object'&&!Array.isArray(v.msen)?v.msen:{},msed:v.msed==='en'?'en':'fr',shc:v.shc&&typeof v.shc==='object'&&!Array.isArray(v.shc)?v.shc:{},gr:v.gr&&typeof v.gr==='object'&&!Array.isArray(v.gr)?v.gr:{},adv:v.adv&&typeof v.adv==='object'&&!Array.isArray(v.adv)&&v.adv.o&&typeof v.adv.o==='object'?{y:+v.adv.y||0,o:v.adv.o}:undefined,cdb:v.cdb&&typeof v.cdb==='object'&&!Array.isArray(v.cdb)?v.cdb:{},gfts:v.gfts&&typeof v.gfts==='object'&&!Array.isArray(v.gfts)?v.gfts:{},refok:v.refok?1:0,refs:Array.isArray(v.refs)?v.refs:[],refby:typeof v.refby==='string'?v.refby:'',shcd:v.shcd?1:0,wn:Array.isArray(v.wn)?v.wn.filter(x=>x&&typeof x==='object').slice(0,100):[],wnp:v.wnp&&typeof v.wnp==='object'&&!Array.isArray(v.wnp)?v.wnp:{},wns:v.wns&&typeof v.wns==='object'&&!Array.isArray(v.wns)?{t:+v.wns.t||0,o:Array.isArray(v.wns.o)?v.wns.o.map(String).slice(-500):[]}:{t:0,o:[]},wnimp:Array.isArray(v.wnimp)?v.wnimp.map(String).slice(-3000):[],stk:Array.isArray(v.stk)?v.stk.filter(x=>x&&typeof x==='object'&&typeof x.id==='string').slice(0,500):[]});
 let X=mkX({});try{const v=JSON.parse(localStorage.getItem('fb_x')||'null');if(v){if(!(v.fin&&v.fin.v>=FIN_VER)){try{if(!localStorage.getItem('fb_x_bak_v1'))localStorage.setItem('fb_x_bak_v1',localStorage.getItem('fb_x'));if(!localStorage.getItem('fb_x_bak_v2')&&v.fin&&v.fin.v===2)localStorage.setItem('fb_x_bak_v2',localStorage.getItem('fb_x'))}catch(e){}}X=mkX(v)}}catch(e){}
 const toTrash=(t,label,data)=>{X.trash.unshift({id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t,d:new Date().toISOString(),label,data});X.trash=X.trash.slice(0,60);saveX()};
 const nb=v=>parseFloat(String(v||'').replace(',','.'))||0,eur=v=>(v<0?'−':'')+Math.abs(v).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €',today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
@@ -11918,7 +11918,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='22 déc. 2026 · 218';
+const BUILD='22 déc. 2026 · 219';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 
@@ -12921,6 +12921,45 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
  if(b.dataset.advx!==undefined){ev.stopPropagation();S.advShow=0;render();return}
  S.advShow=0},true);
 
+/* ===== GFT : cadeaux du gérant (cadeaux.sql). Un cadeau se récupère une seule fois ; le serveur refuse tout envoi qui ne vient pas du gérant ===== */
+const GFT={L:[],t:0,busy:0},GFA={k:'box',n:1,tous:1,p:'',L:null,msg:'',busy:0,open:0},GFK={pack:['booster','boosters'],box:['display','displays'],case:['case','cases']};
+const gftNm=(k,n)=>n+' '+GFK[k][n>1?1:0];
+const gftAll=()=>{const o=X.gfts||{},L=GFT.L.filter(g=>!o['c'+g.id]).map(g=>({c:'c'+g.id,k:g.k,n:g.n}));if(Date.now()<new Date(2027,0,1).getTime()&&!o.noel26)L.unshift({c:'noel26',k:'box',n:1});return L};
+const gftSum=L=>{const m={};L.forEach(g=>m[g.k]=(m[g.k]||0)+g.n);return ['case','box','pack'].filter(k=>m[k]).map(k=>gftNm(k,m[k]))};
+const gftTxt=a=>a.length<2?a[0]||'':a.slice(0,-1).join(', ')+' et '+a[a.length-1];
+function gftCard(){const L=gftAll();if(!L.length)return '';return `<section class="gift" aria-label="Cadeau"><div class="gift-h"><span class="gift-i" aria-hidden="true">📦</span><span class="gift-t"><b>Cadeau : ${gftTxt(gftSum(L))} !</b><small>Offert par L’Appel des Cartes, en plus de tes ouvertures habituelles. Ne tarde pas : un cadeau finit par expirer.</small></span></div><div class="gift-a"><button type="button" class="btn" data-gft>Récupérer mon cadeau</button></div></section>`}
+{const c0=advCard,o0=advOverlay;advCard=function(){return gftCard()+c0()};
+ advOverlay=function(){if(!S.gftShow||S.tab!=='home')return o0();
+  return `<div class="adv-o" role="dialog" aria-modal="true" aria-labelledby="gftt"><div class="adv-m"><div class="adv-e" aria-hidden="true">📦</div><small>Cadeau récupéré</small><h3 id="gftt">+ ${gftTxt(S.gftShow)}</h3><p>Ça t’attend dans Boosters : choisis ta série et ouvre quand tu veux.</p><button type="button" class="btn" data-gftgo>🎲 Aller aux Boosters</button><button type="button" class="btn alt" data-gftx>Fermer</button></div></div>`}}
+async function gftLoad(f){if(GFT.busy||!sbOn()||(!f&&Date.now()-GFT.t<3e5))return;GFT.busy=1;GFT.t=Date.now();
+ try{const r=await shApi('/rest/v1/rpc/cadeaux_liste',{method:'POST',body:'{}'}),b=JSON.stringify(GFT.L);GFT.L=(Array.isArray(r)?r:[]).filter(g=>g&&Number.isInteger(g.id)&&GFK[g.k]&&g.n>=1&&g.n<=50);if(JSON.stringify(GFT.L)!==b&&S.tab==='home'&&!document.querySelector('.sheet,#tour'))render()}catch(e){}GFT.busy=0}
+setTimeout(gftLoad,3500);setInterval(()=>{if(!document.hidden)gftLoad()},6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)gftLoad()});
+/* l'outil du gérant, en bas de l'onglet Boosters */
+async function gfaLoad(){try{const r=await shApi('/rest/v1/rpc/cadeaux_gerant',{method:'POST',body:'{}'});GFA.L=Array.isArray(r)?r:[]}catch(e){GFA.L=[];GFA.msg=gfaErr(e)}render()}
+const gfaErr=e=>e&&e.status===404||/schema cache|Could not find/i.test(String(e&&e.message))?'Lance d’abord cadeaux.sql dans Supabase.':String(e&&e.message||'Pas de connexion');
+function gfaCard(){if(!admGer()||!SBS&&!window.__gfd)return '';if(!GFA.open)return `<button type="button" class="btn alt" style="margin:10px 0" data-gfa="open">🎁 Offrir des boosters (toi seul le vois)</button>`;
+ const b=(a,v,on,t)=>`<button type="button" class="chip" aria-pressed="${!!on}" data-gfa="${a}" data-v="${v}">${t}</button>`;
+ return `<section class="panel" style="margin:10px 0"><b>🎁 Offrir des boosters virtuels</b><div class="sub">Toi seul vois cet outil. Autant de fois que tu veux.</div>
+ <div class="row" style="flex-wrap:wrap;margin-top:12px">${b('k','pack',GFA.k==='pack','Booster')}${b('k','box',GFA.k==='box','Display')}${b('k','case',GFA.k==='case','Case')}</div>
+ <div class="row" style="align-items:center;margin-top:12px"><button type="button" class="chip" data-gfa="moins" aria-label="Un de moins">−</button><b style="min-width:34px;text-align:center;font-size:22px">${GFA.n}</b><button type="button" class="chip" data-gfa="plus" aria-label="Un de plus">＋</button></div>
+ <div class="row" style="flex-wrap:wrap;margin-top:12px">${b('tous','1',GFA.tous,'Tout le monde')}${b('tous','',!GFA.tous,'Un seul joueur')}</div>
+ ${GFA.tous?'':`<input class="fi" id="gfa-p" maxlength="20" autocomplete="off" autocapitalize="off" placeholder="Pseudo du joueur" aria-label="Pseudo du joueur" value="${esc(GFA.p)}">`}
+ <button type="button" class="btn" style="margin-top:12px" data-gfa="go"${GFA.busy?' disabled':''}>${GFA.busy?'Envoi…':'Offrir '+gftNm(GFA.k,GFA.n)+(GFA.tous?' à tout le monde':'')}</button>
+ ${GFA.msg?`<p role="status" style="margin:10px 0 0"><b>${esc(GFA.msg)}</b></p>`:''}
+ ${GFA.L&&GFA.L.length?`<div class="sub" style="margin-top:14px">Cadeaux en cours (7 jours pour les récupérer)</div>${GFA.L.map(g=>`<div class="tr"><span>${gftNm(GFK[g.k]?g.k:'pack',+g.n||1)} · ${g.tous?'tout le monde':esc(g.pour||'un joueur')}</span><button type="button" class="chip" data-gfa="ret" data-v="${+g.id}">Retirer</button></div>`).join('')}`:''}
+ <button type="button" class="btn alt" style="margin-top:12px" data-gfa="open">Fermer</button></section>`}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='gfa-p')GFA.p=e.target.value},true);
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-gfa]');if(!b)return;e.stopPropagation();const a=b.dataset.gfa,v=b.dataset.v;
+ if(a==='go'){if(GFA.busy)return;const p=GFA.tous?null:GFA.p.trim();if(!GFA.tous&&!p){GFA.msg='Écris le pseudo du joueur.';render();return}
+  GFA.busy=1;GFA.msg='';render();try{await shApi('/rest/v1/rpc/cadeau_donner',{method:'POST',body:JSON.stringify({p_genre:GFA.k,p_n:GFA.n,p_pseudo:p})});GFA.msg='✓ '+gftNm(GFA.k,GFA.n)+' offert'+(GFA.n>1?'s':'')+' à '+(p||'tout le monde');gftLoad(1)}catch(x){GFA.msg=gfaErr(x)}
+  GFA.busy=0;if(GFA.msg[0]==='✓')await gfaLoad();else render();return}
+ if(a==='ret'){try{await shApi('/rest/v1/rpc/cadeau_retirer',{method:'POST',body:JSON.stringify({p_id:+v})});GFA.msg='Cadeau retiré. Ceux qui l’ont déjà récupéré le gardent.';gftLoad(1)}catch(x){GFA.msg=gfaErr(x)}await gfaLoad();return}
+ GFA.msg='';if(a==='open'){GFA.open=!GFA.open;if(GFA.open)gfaLoad()}else if(a==='k')GFA.k=v;else if(a==='tous')GFA.tous=v?1:0;else if(a==='moins')GFA.n=Math.max(1,GFA.n-1);else if(a==='plus')GFA.n=Math.min(50,GFA.n+1);render()},true);
+{const l0=lk2;lk2=function(){return l0()+gfaCard()}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gft],[data-gftgo],[data-gftx]');if(!b)return;e.stopPropagation();
+ if(b.dataset.gft!==undefined){const L=gftAll();if(!L.length)return;X.gfts=X.gfts||{};X.cdb=X.cdb&&typeof X.cdb==='object'?X.cdb:{};L.forEach(g=>{X.gfts[g.c]=1;X.cdb[g.k]=cdBon(g.k)+g.n});saveX();try{vib&&vib(30)}catch(x){}S.gftShow=gftSum(L);S.lkk=L[0].k;render();return}
+ S.gftShow=0;if(b.dataset.gftgo!==undefined){S.tab='luck';window.scrollTo(0,0)}render()},true);
+/* ===== GFT:END ===== */
 /* ===== REF : parrainage — lien ?parrain=pseudo ; colonne « parrain » de profiles (parrainage.sql) ===== */
 const REF_SITE='https://riomanoff.github.io/appel-des-cartes/';
 const REF={t:0,busy:false,list:[]};try{const v=JSON.parse(localStorage.getItem('fb_refl')||'null');if(Array.isArray(v))REF.list=v}catch(e){}
@@ -16240,6 +16279,7 @@ const TG={n:'Nouveau',a:'Amélioré',c:'Corrigé'};
 
 /* ---------- le journal : une entrée par version (la plus récente en haut) ---------- */
 const MJV=[
+{"v": 219, "d": "2026-12-22", "it": [["n","🎁","Un display virtuel offert à tout le monde","Sur l’accueil, touche « Récupérer mon cadeau » : tu gagnes 24 boosters virtuels à ouvrir, en plus de ton display de la semaine. À récupérer jusqu’au 31 décembre.","home"]]},
 {"v": 218, "d": "2026-12-22", "it": [["n","👤","Profils publics : decks et anciennes séries","Dans l’onglet Decks ou Anciennes d’un profil, touche une série pour voir les cartes en photo : celles que le joueur a et celles qui lui manquent.","comm"]]},
 {"v": 217, "d": "2026-12-22", "it": [["n","🎴","Nouvelle ouverture des boosters virtuels","Déchire le paquet avec ton doigt : l’énergie monte, et elle change de couleur quand une belle carte est dedans. Les SR, les Alt Art et les Secret Rare ont chacune leur animation, avec de nouveaux sons. Les displays et les cases ont changé aussi.","luck"]]},
 {"v": 213, "d": "2026-12-22", "it": [["n","📺","1 pub = 1 booster","Nouvel onglet dans le menu ＋ : regarde une pub vidéo jusqu’au bout et gagne 1 booster virtuel (20 fois par jour). Les pubs restent dans cet onglet, nulle part ailleurs. Seulement dans l’appli Android.","coll"]]},

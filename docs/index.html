@@ -8668,14 +8668,14 @@ async function admWatch(){const A=admP(),c=admCnt();if(!A||ADS.busy)return;if(c.
 {const st=document.createElement('style');st.textContent='#app[data-tab=pub]~.cg-fab,html.pubtab .cg-fab{display:none!important}';document.head.append(st)}
 function pubV(){const A=admP(),c=admCnt(),left=Math.max(0,ADM.max-c.n);
  let h=header()+`<h2>📺 1 pub = 1 booster</h2><div class="panel pubp"><div class="pub-pts"><small>Tes points</small><b>${(VIRT.pts||0).toLocaleString('fr-FR')}</b><small>1 booster virtuel = ${BPRICE} points</small></div>`;
- if(admGer())return h+`<p>Tu es le gérant : pas de pub pour toi.</p><button type="button" class="btn pub-go" data-pubg>Gagner 20 pubs d’un coup (+20 boosters)</button>${ADS.ok?`<div class="pub-ok">🎉 ${esc(ADS.ok)}</div>`:''}<button type="button" class="btn alt" data-go="luck" style="margin-top:10px">🎲 Ouvrir des boosters</button></div>`;
+ if(admGer())return h+`<p>Tu es le gérant : pas de pub pour toi.</p><button type="button" class="btn pub-go" data-pubg${left?'':' disabled'}>${left?'Gagner 20 pubs d’un coup (+20 boosters)':'✅ C’est tout pour aujourd’hui, reviens demain'}</button>${ADS.ok?`<div class="pub-ok">🎉 ${esc(ADS.ok)}</div>`:''}<button type="button" class="btn alt" data-go="luck" style="margin-top:10px">🎲 Ouvrir des boosters</button></div>`;
  if(!A)return h+`<p>Regarde une pub vidéo jusqu’au bout et gagne <b>1 booster virtuel</b> (${ADM.pts} points).</p><p class="sub">${(()=>{try{return Capacitor.isNativePlatform()}catch(e){return false}})()?'Ta version de l’appli est trop ancienne pour les pubs. Mets « L’Appel des Cartes » à jour sur le Play Store, puis reviens ici.':'Les pubs ne marchent que dans l’appli Android. Ouvre « L’Appel des Cartes » depuis ton téléphone Android pour les regarder.'}</p></div>`;
  h+=`<p>Regarde une pub vidéo jusqu’au bout : <b>1 booster offert</b> (+${ADM.pts} points). Encore <b>${left}</b> aujourd’hui.</p>`
   +`<button type="button" class="btn pub-go" data-pubw${ADS.busy||!left?' disabled':''}>${ADS.busy?'⏳ Chargement de la pub…':left?'▶️ Regarder une pub (+1 booster)':'✅ C’est tout pour aujourd’hui'}</button>`
   +(ADS.ok?`<div class="pub-ok">🎉 ${esc(ADS.ok)}</div>`:'')+(ADS.msg?`<p class="sub" style="margin-top:8px">${esc(ADS.msg)}</p>`:'')
   +`<button type="button" class="btn alt" data-go="luck" style="margin-top:10px">🎲 Ouvrir des boosters</button><button type="button" class="pub-ch" data-pubc>Mes choix de confidentialité pour les pubs</button></div><div class="pub-sp" aria-hidden="true"></div>`;
  return h}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pubg]');if(!b)return;e.stopPropagation();if(!admGer())return;VIRT.pts=(VIRT.pts||0)+ADM.pts*20;saveV();ADS.ok='+20 boosters ! ('+(ADM.pts*20).toLocaleString('fr-FR')+' points)';try{vib&&vib(30)}catch(_){}render()},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pubg]');if(!b)return;e.stopPropagation();const c=admCnt();if(!admGer()||c.n>=ADM.max)return;c.n=ADM.max;admSave();VIRT.pts=(VIRT.pts||0)+ADM.pts*20;saveV();ADS.ok='+20 boosters ! ('+(ADM.pts*20).toLocaleString('fr-FR')+' points)';try{vib&&vib(30)}catch(_){}render()},true);
 /* revenir sur son choix de confidentialité (demandé par le RGPD) */
 async function admChoix(){const A=admP();if(!A)return;try{const i=await A.requestConsentInfo();if(i&&i.status==='REQUIRED'&&i.isConsentFormAvailable)await A.showConsentForm();else if(i&&i.privacyOptionsRequirementStatus==='REQUIRED')await A.showPrivacyOptionsForm();else toast('Aucun choix à faire pour le moment')}catch(e){toast('Impossible d’ouvrir la fenêtre de Google. Réessaie plus tard.')}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pubc]');if(!b)return;e.stopPropagation();admChoix()},true);
@@ -11527,7 +11527,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='22 déc. 2026 · 215';
+const BUILD='22 déc. 2026 · 216';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 

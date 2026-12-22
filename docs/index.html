@@ -3997,6 +3997,7 @@ button.pv-sr:active{background:color-mix(in srgb,var(--sc) 10%,transparent)}
 .pub-pts{display:flex;flex-direction:column;align-items:center;gap:2px;margin:4px 0 8px}.pub-pts b{font-size:34px;color:var(--gold,#F5B82E);line-height:1.1}.pub-pts small{color:var(--mu)}
 .pub-go{font-size:16px;min-height:52px}.pub-ok{margin-top:10px;font-weight:800;font-size:18px;color:#3DDC84}
 .pub-sp{height:120px}
+.pub-ch{display:block;width:100%;min-height:44px;margin:10px 0 0;padding:0;border:0;background:none;color:var(--mu);font-family:inherit;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .mn-pub{margin-bottom:8px}
 </style>
 <style id="dsg-p">
@@ -8644,33 +8645,42 @@ function admP(){try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isN
 const admDay=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 let ADPC=null;function admCnt(){if(!ADPC){try{ADPC=JSON.parse(localStorage.getItem('fb_adp')||'null')}catch(e){}}if(!ADPC||ADPC.d!==admDay())ADPC={d:admDay(),n:0};return ADPC}
 const admSave=()=>{try{localStorage.setItem('fb_adp',JSON.stringify(ADPC))}catch(e){}};
+/* gérant : jamais de vraies pubs pour lui (règles AdMob), un bouton lui donne les points d'une journée de pubs */
+let ADG=null;const admGer=()=>{try{if(localStorage.getItem('fb_adg')==='1')return true}catch(e){}return !!(ADG&&SBS&&ADG.u===SBS.uid&&ADG.v)};
+async function admQui(){if(admGer())return true;if(!SBS)return false;if(ADG&&ADG.u===SBS.uid)return ADG.v;const u=SBS.uid;
+ try{const i=await shApi('/rest/v1/rpc/shop_info',{method:'POST',body:'{}'}),v=!!(i&&i.admin);ADG={u,v};if(v){try{localStorage.setItem('fb_adg','1')}catch(e){}if(S.tab==='pub')render()}return v}catch(e){return null}}
 async function admInit(){const A=admP();if(!A)return false;if(ADS.init===1)return true;
  try{let ci=await A.requestConsentInfo();if(ci&&ci.isConsentFormAvailable&&ci.status==='REQUIRED')ci=await A.showConsentForm();
   if(ci&&ci.canRequestAds===false){ADS.msg='Pour gagner des points, accepte les pubs dans la fenêtre de Google.';return false}}catch(e){}
- try{await A.initialize({});ADS.init=1;return true}catch(e){ADS.msg='Les pubs ne démarrent pas. Réessaie dans un instant.';return false}}
+ try{await A.initialize({maxAdContentRating:'General'})/* pubs tout public */;ADS.init=1;return true}catch(e){ADS.msg='Les pubs ne démarrent pas. Réessaie dans un instant.';return false}}
 async function admBanner(on){const A=admP();if(!A)return;
- if(on){if(ADS.bn)return;ADS.bn=1;if(!(await admInit())){ADS.bn=0;return}if(S.tab!=='pub'){ADS.bn=0;return}
+ if(on){if(ADS.bn)return;ADS.bn=1;if((await admQui())!==false){ADS.bn=0;return}if(!(await admInit())){ADS.bn=0;return}if(S.tab!=='pub'){ADS.bn=0;return}
   const n=document.querySelector('nav'),q=n&&n.querySelector('.mid i'),m=n?Math.round(innerHeight-Math.min(n.getBoundingClientRect().top,q?q.getBoundingClientRect().top:1e9))+8:0;
-  try{await A.showBanner({adId:ADM.bn,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:m,isTesting:ADM.test})}catch(e){ADS.bn=0}
+  try{await A.showBanner({adId:ADM.bn,adSize:'ADAPTIVE_BANNER',npa:true,position:'BOTTOM_CENTER',margin:m,isTesting:ADM.test})}catch(e){ADS.bn=0}
   if(S.tab!=='pub')admBanner(false)}
  else if(ADS.bn){ADS.bn=0;try{await A.removeBanner()}catch(e){}}}
 async function admWatch(){const A=admP(),c=admCnt();if(!A||ADS.busy)return;if(c.n>=ADM.max){toast('Reviens demain pour d’autres points');return}
- ADS.busy=1;ADS.msg='';ADS.ok='';render();
- try{if(!(await admInit()))throw 0;await A.prepareRewardVideoAd({adId:ADM.rw,isTesting:ADM.test});const r=await A.showRewardVideoAd();
+ if(admGer())return;ADS.busy=1;ADS.msg='';ADS.ok='';render();if((await admQui())!==false){ADS.busy=0;if(!admGer())ADS.msg='Pas de connexion pour le moment. Réessaie dans un instant.';render();return}
+ try{if(!(await admInit()))throw 0;await A.prepareRewardVideoAd({adId:ADM.rw,npa:true/* non personnalisée */,isTesting:ADM.test});const r=await A.showRewardVideoAd();
   if(r){const c2=admCnt();c2.n++;admSave();VIRT.pts=(VIRT.pts||0)+ADM.pts;saveV();ADS.ok='+'+ADM.pts+' points !';try{vib&&vib(30)}catch(_){}}}
  catch(e){const t=String(e&&(e.code||e.message)||'');ADS.msg=/CANCEL/i.test(t)?'Pub arrêtée avant la fin : pas de points cette fois.':ADS.msg||'Pas de pub disponible pour le moment. Réessaie dans quelques minutes.'}
  ADS.busy=0;render()}
 {const st=document.createElement('style');st.textContent='#app[data-tab=pub]~.cg-fab,html.pubtab .cg-fab{display:none!important}';document.head.append(st)}
 function pubV(){const A=admP(),c=admCnt(),left=Math.max(0,ADM.max-c.n);
  let h=header()+`<h2>📺 Pubs = points</h2><div class="panel pubp"><div class="pub-pts"><small>Tes points</small><b>${(VIRT.pts||0).toLocaleString('fr-FR')}</b><small>1 booster virtuel = ${BPRICE} points</small></div>`;
+ if(admGer())return h+`<p>Tu es le gérant : pas de pub pour toi.</p><button type="button" class="btn pub-go" data-pubg>Gagner 20 pubs d’un coup (+${ADM.pts*20} points)</button>${ADS.ok?`<div class="pub-ok">🎉 ${esc(ADS.ok)}</div>`:''}<button type="button" class="btn alt" data-go="luck" style="margin-top:10px">🎲 Ouvrir des boosters</button></div>`;
  if(!A)return h+`<p>Regarde une pub vidéo jusqu’au bout et gagne <b>${ADM.pts} points</b> pour tes boosters virtuels.</p><p class="sub">${(()=>{try{return Capacitor.isNativePlatform()}catch(e){return false}})()?'Ta version de l’appli est trop ancienne pour les pubs. Mets « L’Appel des Cartes » à jour sur le Play Store, puis reviens ici.':'Les pubs ne marchent que dans l’appli Android. Ouvre « L’Appel des Cartes » depuis ton téléphone Android pour les regarder.'}</p></div>`;
  h+=`<p>Regarde une pub vidéo jusqu’au bout : <b>+${ADM.pts} points</b>. Encore <b>${left}</b> aujourd’hui.</p>`
   +`<button type="button" class="btn pub-go" data-pubw${ADS.busy||!left?' disabled':''}>${ADS.busy?'⏳ Chargement de la pub…':left?'▶️ Regarder une pub (+'+ADM.pts+' points)':'✅ C’est tout pour aujourd’hui'}</button>`
   +(ADS.ok?`<div class="pub-ok">🎉 ${esc(ADS.ok)}</div>`:'')+(ADS.msg?`<p class="sub" style="margin-top:8px">${esc(ADS.msg)}</p>`:'')
-  +`<button type="button" class="btn alt" data-go="luck" style="margin-top:10px">🎲 Ouvrir des boosters</button></div><div class="pub-sp" aria-hidden="true"></div>`;
+  +`<button type="button" class="btn alt" data-go="luck" style="margin-top:10px">🎲 Ouvrir des boosters</button><button type="button" class="pub-ch" data-pubc>Mes choix de confidentialité pour les pubs</button></div><div class="pub-sp" aria-hidden="true"></div>`;
  return h}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pubg]');if(!b)return;e.stopPropagation();if(!admGer())return;VIRT.pts=(VIRT.pts||0)+ADM.pts*20;saveV();ADS.ok='+'+ADM.pts*20+' points !';try{vib&&vib(30)}catch(_){}render()},true);
+/* revenir sur son choix de confidentialité (demandé par le RGPD) */
+async function admChoix(){const A=admP();if(!A)return;try{const i=await A.requestConsentInfo();if(i&&i.status==='REQUIRED'&&i.isConsentFormAvailable)await A.showConsentForm();else if(i&&i.privacyOptionsRequirementStatus==='REQUIRED')await A.showPrivacyOptionsForm();else toast('Aucun choix à faire pour le moment')}catch(e){toast('Impossible d’ouvrir la fenêtre de Google. Réessaie plus tard.')}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pubc]');if(!b)return;e.stopPropagation();admChoix()},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pubw]');if(!b)return;e.stopPropagation();admWatch()},true);
-{const R0=render;render=function(){const r=R0.apply(this,arguments);try{document.documentElement.classList.toggle('pubtab',S.tab==='pub');if(admP()){if(S.tab==='pub'&&!S.menu&&!S.sel)admBanner(true);else if(ADS.bn)admBanner(false)}if(S.tab!=='pub'){ADS.ok='';ADS.msg=''}}catch(e){}return r}}
+{const R0=render;render=function(){const r=R0.apply(this,arguments);try{document.documentElement.classList.toggle('pubtab',S.tab==='pub');if(S.tab==='pub'&&!admGer())admQui();if(admP()){if(S.tab==='pub'&&!S.menu&&!S.sel)admBanner(true);else if(ADS.bn)admBanner(false)}if(S.tab!=='pub'){ADS.ok='';ADS.msg=''}}catch(e){}return r}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&ADS.bn)admBanner(false)});
 document.addEventListener('click',e=>{
   const t=e.target.closest&&e.target.closest('[data-gcopen]');
@@ -11517,7 +11527,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='22 déc. 2026 · 213';
+const BUILD='22 déc. 2026 · 214';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 

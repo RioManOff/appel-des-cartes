@@ -5904,8 +5904,9 @@ async function ppPush(){
   PPB=true;PPERR='';let ok=false;const pub=!!X.pp.on,u=SBS.uid,at=localStorage.getItem('fb_at')||'';
   try{
     if(PPS.u!==u||!PPS.pr)await frProfile(SBS.pseudo);                 /* la ligne « pseudo » doit exister pour que le profil soit trouvable */
-    await frApi('/rest/v1/pubprof?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:u,is_public:pub,data:pub?ppData():{},updated_at:new Date().toISOString()})});
-    PPS={u,pr:1,pub:pub?1:0,at,t:Date.now(),v:3};ppSaveS();ok=true
+    const D=pub?ppData():{},send=()=>frApi('/rest/v1/pubprof?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:u,is_public:pub,data:D,updated_at:new Date().toISOString()})});
+    try{await send()}catch(e){if((D.dw||D.kw)&&e&&(e.status===400||e.status===413)){delete D.dw;delete D.kw;await send()}else throw e}
+    PPS={u,pr:1,pub:pub?1:0,at,t:Date.now(),v:4};ppSaveS();ok=true
   }catch(e){PPF=Date.now();PPERR=e&&e.status===404?'nosrv':/déjà pris/.test((e&&e.message)||'')?'taken':'net'}
   PPB=false;ppStatDraw();if(PPQ){PPQ=false;setTimeout(ppTick,50)}return ok}
 /* toutes les 30 s : republier si ma collection a changé (au plus une fois toutes les 2 min), ou retirer le profil s'il vient d'être désactivé */
@@ -5913,7 +5914,7 @@ function ppTick(){
   if(!SBS||!SBS.pseudo||PPB)return;
   if(PPERR&&Date.now()-PPF<(PPERR==='nosrv'?6e5:3e4))return;
   const at=localStorage.getItem('fb_at')||'',mine=PPS.u===SBS.uid;
-  if(X.pp.on){if(!mine||!PPS.pub||PPS.v!==3||(at!==PPS.at&&Date.now()-(PPS.t||0)>=12e4))ppPush()}
+  if(X.pp.on){if(!mine||!PPS.pub||PPS.v!==4||(at!==PPS.at&&Date.now()-(PPS.t||0)>=12e4))ppPush()}
   else if(mine&&PPS.pub)ppPush()}
 setInterval(ppTick,30000);setTimeout(ppTick,4000);
 /* se déconnecter retire aussi le profil des recherches (il revient tout seul à la prochaine connexion) */
@@ -11917,7 +11918,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='22 déc. 2026 · 217';
+const BUILD='22 déc. 2026 · 218';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 
@@ -14539,22 +14540,35 @@ const ppFwIds=e=>cards.filter(c=>c.ext===e).map(c=>c.id);
  try{const fl=new Map(EXTS.map(([e])=>[e,ppFwIds(e).length]));r.ow=ok(d.ow,k=>fl.get(k))}catch(e){r.ow={}}
  try{const ml=new Map(MS_SETS.map(t=>[t.id,t.c.length]));r.mw=ok(d.mw,k=>ml.get(k))}catch(e){r.mw={}}
  return r}}
+/* PPOLD : decks (kw) et anciennes séries (dw), cartes possédées en bits */
+{const ids=s=>s.c.map(x=>x[0]),d0=ppData,c0=ppClean;
+ ppData=function(){const d=d0();
+  try{const by=new Map(cards.filter(c=>c.own>0).map(c=>[c.id,1])),kw={};DECKS.forEach(([e])=>{const l=ppFwIds(e);if(l.some(i=>by.has(i)))kw[e]=[l.length,ppBits(l,i=>by.has(i))]});if(Object.keys(kw).length)d.kw=kw}catch(e){}
+  try{const dw={},has=i=>+((X.ms||{})[i])>0;let z=0;for(const [k] of d.dz||[]){const t=dzSet(k);if(!t)continue;const l=ids(t);if(!l.some(has))continue;const b=ppBits(l,has);if((z+=b.length)>30000)break;dw[k]=[l.length,b]}if(Object.keys(dw).length)d.dw=dw}catch(e){}
+  return d};
+ ppClean=function(d){const r=c0(d);if(!r)return r;
+  const ok=(o,len)=>{const out={};if(!o||typeof o!=='object'||Array.isArray(o))return out;for(const k of Object.keys(o).slice(0,900)){const v=o[k];if(!Array.isArray(v)||typeof v[1]!=='string'||!/^[A-Za-z0-9_-]{1,3000}$/.test(v[1]))continue;const n=len(k);if(!n||+v[0]!==n)continue;out[k]=v[1]}return out};
+  try{r.kw=ok(d.kw,k=>DECKS.some(x=>x[0]===k)?ppFwIds(k).length:0)}catch(e){r.kw={}}
+  try{r.dw=ok(d.dw,k=>{const t=dzSet(k);return t?t.c.length:0})}catch(e){r.dw={}}
+  return r}}
 let PPSV=null;const PPC={};
 async function ppCLoad(nm){const k=nm.toLowerCase();if(PPC[k])return;PPC[k]='busy';
  try{const j=await frApi('/rest/v1/rpc/pp_cartes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({p_pseudo:nm})});
   PPC[k]=j&&typeof j==='object'?{fw:new Set(Array.isArray(j.fw)?j.fw.filter(x=>typeof x==='string').slice(0,20000):[]),ms:new Set(Array.isArray(j.ms)?j.ms.filter(x=>typeof x==='string').slice(0,40000):[])}:'none'}
  catch(e){PPC[k]=e&&e.status===404?'nosrv':'err'}render()}
 const ppCurP=()=>{try{return cmMe(PP.name)?ppClean(ppData()):PP.row&&PP.row.P}catch(e){return null}};
-const ppSvShell=(id,name,inner)=>`<div class="sheet ppsv" id="ppsv"><div role="dialog" aria-label="Cartes ${esc(id)}"><div class="bkv-hd"><h2>${esc(id)} · ${esc(name)}</h2><button class="ib" data-ppsvx aria-label="Fermer">✕</button></div>${inner}</div></div>`;
-function ppSvHTML(P){const id=PPSV.id,ms=!EXTS.some(x=>x[0]===id),raw=((ms?P.mw:P.ow)||{})[id],bits=b64d(raw||''),me=cmMe(PP.name),name=me?'toi':PP.name;
+const ppSvT=id=>{const t=dzSet(id);return t?t.n||t.dz.ser:id};
+const ppSvShell=(id,name,inner)=>`<div class="sheet ppsv" id="ppsv"><div role="dialog" aria-label="Cartes ${esc(ppSvT(id))}"><div class="bkv-hd"><h2>${esc(ppSvT(id))} · ${esc(name)}</h2><button class="ib" data-ppsvx aria-label="Fermer">✕</button></div>${inner}</div></div>`;
+function ppSvHTML(P){const id=PPSV.id,dz=dzSet(id),dk=DECKS.some(x=>x[0]===id),ms=!dk&&!EXTS.some(x=>x[0]===id),raw=((dz?P.dw:dk?P.kw:ms?P.mw:P.ow)||{})[id],bits=b64d(raw||''),me=cmMe(PP.name),name=me?'toi':PP.name;
  let srv=null;if(!raw&&!me){const st=PPC[PP.name.toLowerCase()];if(!st){ppCLoad(PP.name)}if(!st||st==='busy')return ppSvShell(id,name,'<div class="sub">Chargement des cartes…</div>');
   if(typeof st==='string')return ppSvShell(id,name,`<div class="sub">${st==='nosrv'?'Cette fonction n’est pas encore activée sur le serveur.':st==='none'?'Ce joueur n’a pas encore sauvegardé sa collection en ligne.':'Vérifie ta connexion puis réessaie.'}</div>`);srv=ms?st.ms:st.fw}
- let L;if(ms){msBindInit();const t=MS_SETS.find(x=>x.id===id);L=t?t.c.map(x=>BKC[x[0]]||{id:x[0],name:x[1],rar:x[2],n:+(x[0].split('-')[1]||0),ver:'Normal'}):[]}else L=cards.filter(c=>c.ext===id);
+ let L;if(ms){msBindInit();if(id==='D99001')try{dzHi(id)}catch(e){}const t=dz||MS_SETS.find(x=>x.id===id);if(dz)dzCards(dz);L=t?t.c.map(x=>BKC[x[0]]||{id:x[0],name:x[1],rar:x[2],n:+(x[0].split('-')[1]||0),ver:'Normal'}):[]}else L=cards.filter(c=>c.ext===id);
  const has=srv?(i=>srv.has(L[i].id)):(i=>!!(bits[i>>3]&(1<<(i&7)))),n=L.filter((c,i)=>has(i)).length,f=PPSV.f||'';
- const cells=L.map((c,i)=>{const o=has(i);if(f==='y'&&!o||f==='n'&&o)return '';return `<div class="ppg-c${o?'':' miss'}">${bkArt({id:c.id,type:c.type,n:c.n,name:c.name,ver:c.ver,own:1})}<small>${esc(ms?c.id:cid(c.id))}</small>${c.rar?`<small class="ppg-r">${esc(c.rar)}</small>`:''}</div>`}).join('');
+ if(srv&&!n&&((P.dz||{})[id]>0||dk))return ppSvShell(id,name,`<div class="sub">Les cartes de ${esc(name)} s’afficheront ici dès qu’il aura rouvert l’appli.</div>`);
+ const cells=L.map((c,i)=>{const o=has(i);if(f==='y'&&!o||f==='n'&&o)return '';return `<div class="ppg-c${o?'':' miss'}">${bkArt({id:c.id,type:c.type,n:c.n,name:c.name,ver:c.ver,own:1})}<small>${esc(dz?String(c.name||c.id):ms?c.id:cid(c.id))}</small>${c.rar&&!dz?`<small class="ppg-r">${esc(c.rar)}</small>`:''}</div>`}).join('');
  const T=(k,t)=>`<button class="chip" aria-pressed="${f===k}" data-ppsvf="${k}">${t}</button>`;
  if(PPSV.f===undefined)PPSV.f='';
- return `<div class="sheet ppsv" id="ppsv"><div role="dialog" aria-label="Cartes ${esc(id)}"><div class="bkv-hd"><h2>${esc(id)} · ${esc(name)}</h2><button class="ib" data-ppsvx aria-label="Fermer">✕</button></div>
+ return `<div class="sheet ppsv" id="ppsv"><div role="dialog" aria-label="Cartes ${esc(ppSvT(id))}"><div class="bkv-hd"><h2>${esc(ppSvT(id))} · ${esc(name)}</h2><button class="ib" data-ppsvx aria-label="Fermer">✕</button></div>
  <div class="sub">${n} / ${L.length} cartes · les cartes grisées, ${cmMe(PP.name)?'tu ne les as pas':'il ne les a pas'}</div>
  <div class="row" style="margin:10px 0">${T('','Toutes')}${T('y',cmMe(PP.name)?'Possédées':'Il les a')}${T('n',cmMe(PP.name)?'Manquantes':'Il ne les a pas')}</div>
  <div class="ppg">${cells||'<div class="sub">Aucune carte.</div>'}</div></div></div>`}
@@ -14892,9 +14906,9 @@ function ppMeta(name,P,mine){
  if(PPM.k===k&&PPM.v)return PPM.v;
  const exn=ppExN(),em=new Map(P.ex),G={fw:[],dk:[],ms:[],old:[]};
  EXTS.forEach(([e,nm])=>G.fw.push({id:e,nm,o:em.get(e)||0,n:exn[e]||0,col:SERCOL[e]||'var(--ac)',go:1}));
- DECKS.forEach(([e,nm])=>G.dk.push({id:e,nm,o:em.get(e)||0,n:exn[e]||0,col:SERCOL[e]||'var(--ac)'}));
+ DECKS.forEach(([e,nm])=>G.dk.push({id:e,nm,o:em.get(e)||0,n:exn[e]||0,col:SERCOL[e]||'var(--ac)',go:1}));
  if(P.ms){try{msBindInit();const mm=new Map(P.ms.ex);MS_SETS.forEach(t=>G.ms.push({id:t.id,nm:t.n,o:mm.get(t.id)||0,n:t.c.length,col:'rgb('+(MS_COL[t.id]||'229,9,20')+')',go:1}))}catch(e){}}
- if(P.dz)for(const [id,o] of Object.entries(P.dz)){const s=dzSet(id);if(s&&o>0)G.old.push({id,nm:s.dz.ser||s.n,o,n:s.dz.n,col:'#C9A227'})}
+ if(P.dz)for(const [id,o] of Object.entries(P.dz)){const s=dzSet(id);if(s&&o>0)G.old.push({id,nm:s.n||s.dz.ser,nc:1,o,n:s.dz.n,col:'#C9A227',go:1})}
  const full=[];let started=0;for(const g of Object.values(G))for(const r of g){r.p=r.n?Math.min(100,Math.round(r.o/r.n*100)):0;if(r.o>0)started++;if(r.n&&r.o>=r.n)full.push(r.id)}
  const own=ppOwned(P,mine);let val=0,top=null,tv=0;if(own)for(const id of own){const v=ppPx(id);val+=v;if(v>tv){tv=v;top=id}}
  const best=G.fw.filter(r=>r.o>0).sort((a,b)=>b.p-a.p||b.o-a.o)[0]||G.ms.filter(r=>r.o>0).sort((a,b)=>b.p-a.p||b.o-a.o)[0];
@@ -14953,7 +14967,7 @@ ppBody=function(name,P,t,mine){
  h+=`<section class="pv-sec"><div class="pv-h"><h3>🗂️ Collection</h3><span>${M.started} série${M.started>1?'s':''} commencée${M.started>1?'s':''}</span></div>
   <div class="pv-tabs" role="tablist">${tabs.map(([k,l,n])=>`<button type="button" role="tab" aria-selected="${k===sg}" class="pv-tab" data-ppsg="${k}">${l}<small>${n}</small></button>`).join('')}</div>
   ${rows.length?`<div class="pv-srs">${rows.map(r=>{const full=r.n&&r.o>=r.n,tag=canGo(r)?'button':'div';
-   return `<${tag}${tag==='button'?` type="button" data-ppser="${esc(r.id)}" aria-label="Voir les cartes ${esc(r.id)} en photo"`:''} class="pv-sr${full?' full':''}" style="--sc:${r.col}"><span class="pv-code">${esc(r.id)}</span><span class="pv-sn"><span class="pv-snm">${esc(r.nm)}</span><span class="pv-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${r.n}" aria-valuenow="${r.o}" aria-label="${esc(r.id)}"><i style="width:${r.p}%"></i></span></span><span class="pv-sv">${full?'<b class="pv-ok">✓</b>':`<b>${r.p}%</b>`}<small>${cmNum(r.o)} / ${cmNum(r.n)}</small></span></${tag}>`}).join('')}</div>`:`<p class="pv-none">Aucune carte ${sg==='fw'?'Fusion World':''} pour l’instant.</p>`}
+   return `<${tag}${tag==='button'?` type="button" data-ppser="${esc(r.id)}" aria-label="Voir les cartes ${esc(r.nc?r.nm:r.id)} en photo"`:''} class="pv-sr${full?' full':''}" style="--sc:${r.col}${r.nc?';grid-template-columns:minmax(0,1fr) auto':''}">${r.nc?'':`<span class="pv-code">${esc(r.id)}</span>`}<span class="pv-sn"><span class="pv-snm">${esc(r.nm)}</span><span class="pv-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${r.n}" aria-valuenow="${r.o}" aria-label="${esc(r.id)}"><i style="width:${r.p}%"></i></span></span><span class="pv-sv">${full?'<b class="pv-ok">✓</b>':`<b>${r.p}%</b>`}<small>${cmNum(r.o)} / ${cmNum(r.n)}</small></span></${tag}>`}).join('')}</div>`:`<p class="pv-none">Aucune carte ${sg==='fw'?'Fusion World':''} pour l’instant.</p>`}
   ${rest?`<p class="pv-rest">+ ${rest} série${rest>1?'s':''} pas encore commencée${rest>1?'s':''}</p>`:''}${rows.some(canGo)?'<p class="pv-hint">📷 Touche une série pour voir les cartes en photo.</p>':''}</section>`;
  /* listes d'échange */
  const sellMine=new Set(tradeData().prop.concat(msProp()).map(x=>x.c.id));
@@ -16226,6 +16240,7 @@ const TG={n:'Nouveau',a:'Amélioré',c:'Corrigé'};
 
 /* ---------- le journal : une entrée par version (la plus récente en haut) ---------- */
 const MJV=[
+{"v": 218, "d": "2026-12-22", "it": [["n","👤","Profils publics : decks et anciennes séries","Dans l’onglet Decks ou Anciennes d’un profil, touche une série pour voir les cartes en photo : celles que le joueur a et celles qui lui manquent.","comm"]]},
 {"v": 217, "d": "2026-12-22", "it": [["n","🎴","Nouvelle ouverture des boosters virtuels","Déchire le paquet avec ton doigt : l’énergie monte, et elle change de couleur quand une belle carte est dedans. Les SR, les Alt Art et les Secret Rare ont chacune leur animation, avec de nouveaux sons. Les displays et les cases ont changé aussi.","luck"]]},
 {"v": 213, "d": "2026-12-22", "it": [["n","📺","1 pub = 1 booster","Nouvel onglet dans le menu ＋ : regarde une pub vidéo jusqu’au bout et gagne 1 booster virtuel (20 fois par jour). Les pubs restent dans cet onglet, nulle part ailleurs. Seulement dans l’appli Android.","coll"]]},
 {"v": 211, "d": "2026-12-22", "it": [["n","🎨","4 nouveaux thèmes","Change tout le style de l’appli : Manga, Ciel, Vitrine ou Épuré. À choisir dans Réglages, Affichage, Thème. Le style habituel s’appelle maintenant Classique, et tu peux y revenir quand tu veux.","set"]]},

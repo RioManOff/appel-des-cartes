@@ -12064,7 +12064,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='28 déc. 2026 · 221';
+const BUILD='29 déc. 2026 · 222';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 
@@ -15449,7 +15449,7 @@ function sdvFind(t){const m=/^([A-Z]+?\d{0,2}?)-?([A-Z]{2,5}\d?|\d{1,3})\s*(★*
 /* chat : vignettes des autres anciennes séries (Carddass…). La série n'est chargée que quand la vignette est à l'écran, 4 séries au plus */
 let GCIO=null;const GCSR=new Set();
 function gcOld(root){try{if(typeof IntersectionObserver==='undefined'||(navigator.connection&&navigator.connection.saveData))return;
- if(!GCIO)GCIO=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;const el=e.target,id=el.dataset.gci,sid=(/^([DE]\d+)-/.exec(id)||[])[1];GCIO.unobserve(el);if(!sid||el.dataset.gok||(GCSR.size>=4&&!GCSR.has(sid)))continue;GCSR.add(sid);try{msHi(id)}catch(x){}
+ if(!GCIO)GCIO=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;const el=e.target,id=el.dataset.gci,sid=(/^([DE]\d+)-/.exec(id)||[])[1];GCIO.unobserve(el);if(!sid||el.dataset.gok||(!PH1&&GCSR.size>=4&&!GCSR.has(sid)))continue;GCSR.add(sid);try{msHi(id)}catch(x){}
    let n=0;const t=setInterval(()=>{n++;const o=document.getElementById('gcov');if(!o||n>40||MS_CI[id]){clearInterval(t);if(o&&MS_CI[id])gcImgs(o)}},500)}},{rootMargin:'60px'});
  root.querySelectorAll('.cg-cim[data-gci]:not([data-gok]):not([data-gio])').forEach(el=>{const id=el.dataset.gci;if(!/^[DE]\d+-/.test(id)||gcCardImg(id))return;el.dataset.gio='1';GCIO.observe(el)})}catch(e){}}
 /* ===== SDVNO:END ===== */
@@ -15580,6 +15580,35 @@ phLoad();pxCache();msPxCache();render();pxNet();msPxLoad();
 const MAJP=new Set(["P-063_PTOUR","P-580_PTOUR","P-583_PTOUR2","P-211_PROMO","BT9-133_CS1","BT21-097_PTOUR","P-427_PTOUR2","P-331_PTOUR3","P-479_PTOUR2","P-442_PTOUR4","BT18-143_PTOUR"]);let MAJD=null,MAJB=0;
 {const h=msHi;msHi=function(k){if(MAJP.has(k)&&!MAJB){MAJB=1;fetch(MSX_RAW+'msx-MAJ.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{MAJD=d;clearTimeout(MS_HI.t);MS_HI.t=setTimeout(()=>{try{render()}catch(e){}},150)}).catch(()=>{MAJB=0})}
  if(typeof k==='string'&&SDV_AP3[k])try{dzHi('D1419')}catch(e){}return h.apply(this,arguments)}}
+/* ---------- photo d'une seule carte ----------
+   Les photos des anciennes séries et des promos Masters sont dans de gros fichiers, un par série (jusqu'à 15 Mo). scan-ph.bin dit où se trouve chaque photo dans son fichier :
+   pour quelques cartes d'une série qui n'est pas ouverte, on ne télécharge que leurs photos (30 Ko chacune). À partir de 13 cartes de la même série, ou si le téléphone ne sait pas faire, le fichier entier, comme avant. */
+let PH1=typeof DecompressionStream==='function',PHT=null,PHM=null,PHI=0,PHK=0,PHQT=0;const PHQ=new Map(),PHN={},PHL=[];
+function phTab(){return PHT||(PHT=fetch('scan-ph.bin').then(r=>r.ok?r.blob():Promise.reject()).then(b=>new Response(b.stream().pipeThrough(new DecompressionStream('deflate'))).json()).then(t=>{PHM=new Map();
+ for(const q in t.m){let[o,c,ids,ln]=t.m[q];ids.forEach((id,k)=>{if(k)o+=id.length+c;PHM.set(id,[MSX_RAW+'msx-'+q+'.json',o,ln[k]]);o+=ln[k]})}return t}).catch(e=>{PHT=null;throw e}))}
+/* -> [adresse du fichier, début, longueur], ou null si la carte n'a pas de photo à elle */
+async function phWhere(id){const t=await phTab(),m=/^([DE]\d+)-\d+$/.exec(id);if(!m)return PHM.get(id)||null;const s=dzSet(m[1]);if(!s)return null;const b=s.dz.src?s.dz.src.split('/').pop():m[1],q=dzSet(b),e=t.d[b];if(!q||!e)return null;
+ const k=s.c.findIndex(c=>c[0]===id);if(k<0)return null;const u=(/^https:/.test(q.dz.r)?q.dz.r+'/':DZ_RAW)+b+'.json';if(typeof e[0]!=='number')return e[k]?[u,e[k][0],e[k][1]]:null;if(!e[k+1])return null;
+ let o=e[0],n=0;for(let i=0;i<=k;i++)if(e[i+1]){if(n++)o+=id.length+6;if(i<k)o+=e[i+1]}return[u,o,e[k+1]]}
+/* télécharge cette photo ; true si elle est rangée */
+async function phGet(id){while(PHI>=6)await new Promise(r=>PHL.push(r));PHI++;let net=false;try{const w=await phWhere(id);if(!w)return false;net=true;
+  const r=await fetch(w[0],{headers:{Range:'bytes='+(w[1]-1)+'-'+(w[1]+w[2])}});net=false;PHK=0;
+  if(r.status===206){const x=await r.text();if(/^"data:image\//.test(x)&&x[x.length-1]==='"'){if(!MS_CI[id])MS_CI[id]=x.slice(1,-1);return true}return false}
+  const s=dzSet(id.split('-')[0]);if(r.ok&&!(s&&s.dz.src)){const d=await r.json();delete d._pk;Object.assign(MS_CI,d);return id in d}return false}   // tout le fichier est venu : on garde tout
+ catch(e){if(net&&navigator.onLine!==false&&++PHK>=2)PH1=false;return false}finally{PHI--;const n=PHL.shift();if(n)n()}}
+/* true si on a ce qu'il y avait à prendre : sa photo, et celle de la carte d'origine pour une promo sans photo en français */
+function phOne(id){if(MS_CI[id])return Promise.resolve(true);if(!PH1)return Promise.resolve(false);if(PHQ.has(id))return PHQ.get(id);
+ const p=(async()=>{const a=await phGet(id),b=id.split('_')[0];if(!MS_CI[id]&&b!==id&&PHM&&PHM.has(b)&&!MS_CI[b])await phGet(b);return a||!!MS_CI[id]})();PHQ.set(id,p);p.then(k=>{if(!k)PHQ.delete(id)});return p}
+/* fichier dont dépend la photo : 'D75' (ancienne série) ou 'xPROMO-3' (promos Masters) */
+function phSer(id){const m=/^([DE]\d+)-\d+$/.exec(id);if(m)return dzSet(m[1])?m[1]:'';const x=msxOf(id);return x?'x'+x[0]+'-'+x[1]:''}
+const phDone=()=>{clearTimeout(MS_HI.t);MS_HI.t=setTimeout(()=>{try{render()}catch(e){}},150)};
+{const h=msHi;
+ /* la série entière ; une promo sans photo à elle montre celle de la carte d'origine */
+ const all=id=>{const b=id.split('_')[0];if(b!==id&&PHM&&!PHM.has(id)&&/^[A-Z]+\d*-\d/.test(b)){let o=null;try{o=msById(b)}catch(e){}if(o){if(!MS_CI[id])try{Object.defineProperty(MS_CI,id,{get(){return MS_CI[b]},enumerable:false,configurable:true})}catch(e){}msHi(b);if(MS_CI[b])phDone();return}}h(id)};
+ const go=()=>{PHQT=0;for(const s in PHN){const n=PHN[s],l=[...n.w];if(!l.length)continue;n.w.clear();if(n.a.size>12){h(l[0]);continue}for(const id of l)phOne(id).then(k=>{k?phDone():all(id)})}};
+ msHi=function(k){if(PH1&&typeof k==='string'&&!MS_CI[k]){const s=phSer(k);
+   if(s&&(s[0]==='x'?!MS_HI[s]:DZ_HI[s]!==1)&&!(S.tab==='coll'&&X.game==='ms'&&(s[0]==='x'||S.mss===(EMOF[k]||s)))){const n=PHN[s]=PHN[s]||{a:new Set(),w:new Set()};if(!n.a.has(k)||!PHQ.has(k)){n.a.add(k);n.w.add(k);if(!PHQT)PHQT=setTimeout(go,40)}return}}
+  return h.apply(this,arguments)}}
 {const d=dzHi;dzHi=function(sid){if(sid==='D99101')try{d('D1419')}catch(e){}return d.apply(this,arguments)}}
 {const g=msEnImg;msEnImg=function(t,k){if(MAJD&&typeof k==='string'&&MAJD[k])return MAJD[k];const v=g(t,k);if(v||typeof k!=='string'||!SDV_AP3[k])return v;return g(t,SDV_AP3[k])}}
 
@@ -15654,12 +15683,12 @@ function inter(v,hh,gcx,gcy){const x=(v.p+v.t*(hh.p-gcy-hh.t*gcx))/(1-v.t*hh.t),
 function dist(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1])}
 /* roi : image ; guide : {cx,cy,gw,gh} en pixels roi. Retourne {quad:[TL,TR,BR,BL], conf, ar, strength} ou null */
 const DP={K:8,sigA:.05,sizeSig:0,posSig:0,pw:1};
-function detect(roi,guide,P){P=Object.assign({},DP,P||{});const K=P.K;
- const{w,h}=roi,{cx:gcx,cy:gcy,gw,gh}=guide;
- const g=blur(gray(roi),w,h,1.3),S=sobel(g,w,h);
+function gradOf(roi){const{w,h}=roi,g=blur(gray(roi),w,h,1.3),S=sobel(g,w,h);
  // médiane approx. du gradient
  const hist=new Uint32Array(256);let mx=0;for(let i=0;i<S.mg.length;i++)if(S.mg[i]>mx)mx=S.mg[i];const sc=255/(mx||1);for(let i=0;i<S.mg.length;i++)hist[Math.min(255,S.mg[i]*sc|0)]++;
- let acc=0,med=0;for(let i=0;i<256;i++){acc+=hist[i];if(acc>=S.mg.length/2){med=(i+.5)/sc;break}}med+=1e-3;
+ let acc=0,med=0;for(let i=0;i<256;i++){acc+=hist[i];if(acc>=S.mg.length/2){med=(i+.5)/sc;break}}S.med=med+1e-3;return S}
+function detect(roi,guide,P){P=Object.assign({},DP,P||{});const K=P.K,AR=P.ar||CARD_AR;
+ const{w,h}=roi,{cx:gcx,cy:gcy,gw,gh}=guide,S=P.S||gradOf(roi),med=S.med;
  const lo=.28,hi=.70;
  const Ls=sideCands(S.ax,w,h,gcx-gw*hi,gcx-gw*lo,gcy,gh*.30,true,K,6),Rs=sideCands(S.ax,w,h,gcx+gw*lo,gcx+gw*hi,gcy,gh*.30,true,K,6);
  const Ts=sideCands(S.ay,w,h,gcy-gh*hi,gcy-gh*lo,gcx,gw*.30,false,K,6),Bs=sideCands(S.ay,w,h,gcy+gh*lo,gcy+gh*hi,gcx,gw*.30,false,K,6);
@@ -15669,7 +15698,7 @@ function detect(roi,guide,P){P=Object.assign({},DP,P||{});const K=P.K;
    for(const B of Bs){if(Math.abs(T.t-B.t)>.14)continue;
     const TL=inter(L,T,gcx,gcy),TR=inter(R,T,gcx,gcy),BR=inter(R,B,gcx,gcy),BL=inter(L,B,gcx,gcy);
     const ww=(dist(TL,TR)+dist(BL,BR))/2,hh=(dist(TL,BL)+dist(TR,BR))/2,ar=ww/(hh+1e-6);
-    let pen=Math.exp(-Math.pow((ar-CARD_AR)/P.sigA,2));
+    let pen=Math.exp(-Math.pow((ar-AR)/(P.sigA*AR/CARD_AR),2));
     if(P.sizeSig){const r=Math.log(hh/gh);pen*=Math.exp(-r*r/(P.sizeSig*P.sizeSig))}
     if(P.posSig){const mx_=(TL[0]+TR[0]+BR[0]+BL[0])/4-gcx,my_=(TL[1]+TR[1]+BR[1]+BL[1])/4-gcy;pen*=Math.exp(-(mx_*mx_+my_*my_)/Math.pow(P.posSig*gh,2))}
     const sc2=(f(L.v)+f(R.v)+f(T.v)+f(B.v))*pen;
@@ -15677,7 +15706,7 @@ function detect(roi,guide,P){P=Object.assign({},DP,P||{});const K=P.K;
  if(!best)return null;
  const strength=best.sup/med,mnSide=Math.min(...best.sides);
  // confiance : le contour doit être fort en valeur ABSOLUE (sinon un fond uni + bruit ressemble à une carte), sur les 4 côtés
- const conf=Math.min(clamp((strength-1.3)/3.5,0,1),clamp((best.sup-4)/8,0,1),clamp((mnSide-1)/2,0,1))*Math.exp(-Math.pow((best.ar-CARD_AR)/.07,2));
+ const conf=Math.min(clamp((strength-1.3)/3.5,0,1),clamp((best.sup-4)/8,0,1),clamp((mnSide-1)/2,0,1))*Math.exp(-Math.pow((best.ar-AR)/(.07*AR/CARD_AR),2));
  return{quad:best.quad,conf,ar:best.ar,strength,sup:best.sup,sides:best.sides,med}}
 
 /* ---------- homographie ---------- */
@@ -15710,6 +15739,7 @@ function variantQuad(q,gw,gh,sx,sy,sc){const cx=(q[0][0]+q[1][0]+q[2][0]+q[3][0]
 
 /* ---------- descripteur ---------- */
 const HW=64,HH=90,CELL=8,NB=8,CGX=8,CGY=11;
+const WH=Math.sqrt(1/1.5),WC=Math.sqrt(.5/1.5);
 function nz(v){let s=0;for(let i=0;i<v.length;i++)s+=v[i]*v[i];s=1/(Math.sqrt(s)+1e-9);for(let i=0;i<v.length;i++)v[i]*=s;return v}
 function hogOf(gr,w,h){ // gr : Float32 w*h (64x90)
  const g=blur(gr,w,h,.8),cw=(w/CELL)|0,ch=(h/CELL)|0,hist=new Float32Array(cw*ch*NB);
@@ -15753,22 +15783,37 @@ function makeIndex(ids,descs){
  const H=new Float32Array(N*Dh),C=new Float32Array(N*Dc);
  descs.forEach((d,n)=>{const a=new Float32Array(Dh),b=new Float32Array(Dc);for(let i=0;i<Dh;i++)a[i]=d.hog[i]-mh[i];for(let i=0;i<Dc;i++)b[i]=d.col[i]-mc[i];nz(a);nz(b);H.set(a,n*Dh);C.set(b,n*Dc)});
  return{ids,N,Dh,Dc,mh,mc,H,C,lrn:new Uint8Array(N)}}
-function center(index,d){const a=new Float32Array(index.Dh),b=new Float32Array(index.Dc);for(let i=0;i<index.Dh;i++)a[i]=d.hog[i]-index.mh[i];for(let i=0;i<index.Dc;i++)b[i]=d.col[i]-index.mc[i];return{hog:nz(a),col:nz(b)}}
-function scores(index,q){const{N,Dh,Dc,H,C}=index,out=new Float32Array(N);
+function center(index,d){const a=new Float32Array(index.Dh),b=new Float32Array(index.Dc);for(let i=0;i<index.Dh;i++)a[i]=d.hog[i]-index.mh[i];for(let i=0;i<index.Dc;i++)b[i]=d.col[i]-index.mc[i];nz(a);nz(b);if(!index.K)return{hog:a,col:b};
+ // index compact : on projette sur ses K axes
+ const{K,U,Dh,Dc,w}=index,p=new Float32Array(K);if(w){const x=w.x;for(let i=0;i<Dh;i++)x[i]=a[i]*WH;for(let i=0;i<Dc;i++)x[Dh+i]=b[i]*WC;w.v.fill(0);w.g(w.x0,w.u0,w.v0,Dh+Dc,K*4);p.set(w.v)}
+ else for(let i=0,o=0;i<Dh+Dc;i++,o+=K){const v=i<Dh?a[i]*WH:b[i-Dh]*WC;if(v)for(let k=0;k<K;k++)p[k]+=v*U[o+k]}return{p:nz(p)}}
+function scores(index,q){if(index.K){const{N,K,Q,nr,w}=index,p=q.p,out=new Float32Array(N);
+  if(w){for(let i=0;i<K;i++)w.p[i]=Math.round(p[i]*32767);w.f(index.q0,0,w.o0,N,K);const o=w.o;for(let n=0;n<N;n++)out[n]=o[n]*nr[n]/32767;return out}
+  for(let n=0,o=0;n<N;n++){let s=0,t=0;for(let i=0;i<K;i+=4,o+=4){s+=Q[o]*p[i]+Q[o+1]*p[i+1];t+=Q[o+2]*p[i+2]+Q[o+3]*p[i+3]}out[n]=(s+t)*nr[n]}return out}
+ const{N,Dh,Dc,H,C}=index,out=new Float32Array(N);
  for(let n=0;n<N;n++){let s=0,o=n*Dh;for(let i=0;i<Dh;i++)s+=H[o+i]*q.hog[i];let t=0;o=n*Dc;for(let i=0;i<Dc;i++)t+=C[o+i]*q.col[i];out[n]=(s+.5*t)/1.5}
  return out}
-function top(sc,ids,k=5){const idx=[];for(let i=0;i<sc.length;i++)idx.push(i);idx.sort((a,b)=>sc[b]-sc[a]);const out=[],seen=new Set();
- for(const i of idx){const id=ids[i];if(seen.has(id))continue;seen.add(id);out.push({id,i,s:sc[i]});if(out.length>=k)break}return out}
+/* les m meilleures lignes, de la meilleure à la moins bonne (sans trier toute la liste) */
+function best(sc,m){const n=sc.length;m=Math.min(m,n);const I=new Int32Array(m),V=new Float32Array(m);let c=0;
+ for(let i=0;i<n;i++){const v=sc[i];if(c===m&&!(v>V[m-1]))continue;let j=c<m?c++:m-1;while(j>0&&V[j-1]<v){V[j]=V[j-1];I[j]=I[j-1];j--}V[j]=v;I[j]=i}return I.subarray(0,c)}
+/* m lignes parmi les meilleures, sans ordre : seuil trouvé par histogramme (pour présélectionner beaucoup de lignes) */
+function bestSet(sc,m){const n=sc.length;if(n<=m)return Int32Array.from(sc,(_,i)=>i);let a=1e9,b=-1e9;for(let i=0;i<n;i++){const v=sc[i];if(v<a)a=v;if(v>b)b=v}const B=2048,k=(B-1)/(b-a||1),H=new Uint32Array(B);for(let i=0;i<n;i++)H[(sc[i]-a)*k|0]++;let c=0,t=B-1;for(;t>0;t--){if(c+H[t]>m)break;c+=H[t]}if(!c)return best(sc,m);const o=new Int32Array(c);let j=0;for(let i=0;i<n&&j<c;i++)if(((sc[i]-a)*k|0)>t)o[j++]=i;return o.subarray(0,j)}
+function top(sc,ids,k=5){for(let m=k*4;;m*=4){const out=[],seen=new Set();for(const i of best(sc,m)){const id=ids[i];if(seen.has(id))continue;seen.add(id);out.push({id,i,s:sc[i]});if(out.length>=k)return out}if(m>=sc.length)return out}}
+/* ressemblance de deux lignes de l'index : au-dessus de SAME c'est le même dessin (réédition, promo, autre série…) */
+const SAME=.62;
+function simRow(x,a,b){let s=0;if(x.K){const{K,Q,nr}=x;for(let i=0,p=a*K,q=b*K;i<K;i++)s+=Q[p+i]*Q[q+i];return s*nr[a]*nr[b]}
+ const{Dh,Dc,H,C}=x;for(let i=0,p=a*Dh,q=b*Dh;i<Dh;i++)s+=H[p+i]*H[q+i];let t=0;for(let i=0,p=a*Dc,q=b*Dc;i<Dc;i++)t+=C[p+i]*C[q+i];return(s+.5*t)/1.5}
 /* ---------- apprentissage : descripteur d'une carte vue par la caméra, ajouté à l'index ---------- */
 function avgDesc(list){const Dh=list[0].hog.length,Dc=list[0].col.length,h=new Float32Array(Dh),c=new Float32Array(Dc);
  for(const d of list){for(let i=0;i<Dh;i++)h[i]+=d.hog[i];for(let i=0;i<Dc;i++)c[i]+=d.col[i]}return{hog:nz(h),col:nz(c)}}
 function addRows(index,list){ // list : [{id,hog,col}] bruts (non centrés)
- if(!list.length)return index;const{N,Dh,Dc}=index,M=N+list.length,H=new Float32Array(M*Dh),C=new Float32Array(M*Dc),L=new Uint8Array(M);
+ if(!list.length)return index;if(index.K)return cxPut(index,list);const{N,Dh,Dc}=index,M=N+list.length,H=new Float32Array(M*Dh),C=new Float32Array(M*Dc),L=new Uint8Array(M);
  H.set(index.H);C.set(index.C);L.set(index.lrn||new Uint8Array(N));
  list.forEach((d,k)=>{const a=new Float32Array(Dh),b=new Float32Array(Dc);for(let i=0;i<Dh;i++)a[i]=d.hog[i]-index.mh[i];for(let i=0;i<Dc;i++)b[i]=d.col[i]-index.mc[i];nz(a);nz(b);H.set(a,(N+k)*Dh);C.set(b,(N+k)*Dc);L[N+k]=1});
  index.H=H;index.C=C;index.lrn=L;index.ids=index.ids.concat(list.map(d=>d.id));index.N=M;return index}
 function dropRows(index,pred){ // retire les lignes apprises dont l'id vérifie pred(id)
  const{N,Dh,Dc}=index,keep=[];for(let i=0;i<N;i++)if(!(index.lrn[i]===1&&pred(index.ids[i])))keep.push(i);if(keep.length===N)return 0;
+ if(index.K){const{K,Q,nr}=index;keep.forEach((i,k)=>{if(i!==k){Q.copyWithin(k*K,i*K,(i+1)*K);nr[k]=nr[i];index.lrn[k]=index.lrn[i]}});index.ids=keep.map(i=>index.ids[i]);index.N=keep.length;return N-keep.length}
  const M=keep.length,H=new Float32Array(M*Dh),C=new Float32Array(M*Dc),L=new Uint8Array(M),ids=[];
  keep.forEach((i,k)=>{H.set(index.H.subarray(i*Dh,(i+1)*Dh),k*Dh);C.set(index.C.subarray(i*Dc,(i+1)*Dc),k*Dc);L[k]=index.lrn[i];ids.push(index.ids[i])});
  index.H=H;index.C=C;index.lrn=L;index.ids=ids;index.N=M;return N-M}
@@ -15784,8 +15829,10 @@ function runCrops(index,roi,quad,guide,list){let best=null;
  for(const[sx,sy,s]of list){const qq=variantQuad(quad,guide.gw,guide.gh,sx,sy,s),card=warp(roi,qq),q=center(index,describe(card)),sc=scores(index,q);
   let m=-9;for(let i=0;i<sc.length;i++)if(sc[i]>m)m=sc[i];if(!best||m>best.m)best={m,sc,qq,card}}
  return best}
-function summarise(index,best,k=6){const tp=top(best.sc,index.ids,k),n=best.sc.length;let mu=0,v=0;for(let i=0;i<n;i++)mu+=best.sc[i];mu/=n;for(let i=0;i<n;i++){const d=best.sc[i]-mu;v+=d*d}const sd=Math.sqrt(v/n)+1e-9;
- return{top:tp.map(x=>({id:x.id,s:+x.s.toFixed(4)})),margin:tp[0].s-tp[1].s,z:(tp[0].s-mu)/sd,z2:(tp[1].s-mu)/sd,mu,sd}}
+/* l'écart se mesure avec le premier dessin différent : les cartes au même dessin (d:1) se départagent autrement (série, version). Les lignes apprises ne comptent pas comme « même dessin » */
+function summarise(index,best,k=14){const tp=top(best.sc,index.ids,k*2),n=best.sc.length,L=index.lrn;let mu=0,v=0;for(let i=0;i<n;i++)mu+=best.sc[i];mu/=n;for(let i=0;i<n;i++){const d=best.sc[i]-mu;v+=d*d}const sd=Math.sqrt(v/n)+1e-9;
+ for(let i=1;i<tp.length;i++)tp[i].d=L&&(L[tp[i].i]===1||L[tp[0].i]===1)?0:simRow(index,tp[0].i,tp[i].i)>=SAME?1:0;const o=tp.find((x,i)=>i&&!x.d)||tp[tp.length-1];
+ return{top:tp.slice(0,k).map(x=>x.d?{id:x.id,s:+x.s.toFixed(4),d:1}:{id:x.id,s:+x.s.toFixed(4)}),margin:tp[0].s-o.s,z:(tp[0].s-mu)/sd,z2:(o.s-mu)/sd,mu,sd}}
 /* affinage de l'alignement : on déplace chaque bord du quad (en coordonnées carte) pour maximiser la ressemblance avec l'index */
 const CDS={L:[-.03,0,.03,.06,.09],R:[-.03,0,.03,.06,.09],T:[-.03,0,.03,.06,.09],B:[-.04,0,.04,.08,.12,.16,.2]};
 function evalHyp(index,roi,quad0,e){const qq=expandQuad(quad0,e[0],e[1],e[2],e[3]),card=warp(roi,qq),q=center(index,describe(card)),sc=scores(index,q);
@@ -15802,30 +15849,49 @@ const OK1=.45,OKM=.10;
 const zmin=n=>4.8+.25*Math.log(Math.max(1,n)/484);
 /* carte reconnue : score, marge et z-score suffisants ; un score très haut avec une grosse marge dispense du z-score */
 const accepted=(s,m,z,n)=>s>=.35&&m>=.08&&(z>=zmin(n)||(s>=.62&&m>=.14));
+/* confiance d'un résultat : 0 ou plus = carte reconnue, .2 ou plus = sûre dès la première image. cx : index compact (toutes les cartes), alt : carte tenue autrement que droite */
+const level=(s,m,z,n,cx,alt)=>cx?(s<.38||m<.06||z<5.5?-1:s+1.36*m+z/64-(alt?.25:0)-.76):!accepted(s,m,z,n)?-1:s>=.5&&m>=.12&&(z>=zmin(n)+.4||(s>=.62&&m>=.14))?.2:s>=.4?.05:.02;
 /* sous-ensemble de l'index (les K lignes les mieux classées) : sert à l'affinage de l'alignement, 10 fois moins cher */
-function subIndex(index,sc,K){const n=sc.length,ord=[];for(let i=0;i<n;i++)ord.push(i);ord.sort((a,b)=>sc[b]-sc[a]);const pick=ord.slice(0,K),{Dh,Dc}=index,H=new Float32Array(K*Dh),C=new Float32Array(K*Dc);
+function subIndex(index,sc,K){const{Dh,Dc}=index;
+ if(index.K){const k=index.K,w=index.w,pick=w?bestSet(sc,Math.min(K,SUBW)):best(sc,K),n=pick.length,Q=w?w.S:new Int8Array(n*k),nr=new Float32Array(n);for(let j=0;j<n;j++){const r=pick[j];Q.set(index.Q.subarray(r*k,(r+1)*k),j*k);nr[j]=index.nr[r]}return Object.assign({},index,{ids:null,N:n,Q,nr,lrn:null,q0:w?w.s0:0})}
+ const pick=Array.from(best(sc,K)),H=new Float32Array(K*Dh),C=new Float32Array(K*Dc);
  pick.forEach((r,k)=>{H.set(index.H.subarray(r*Dh,(r+1)*Dh),k*Dh);C.set(index.C.subarray(r*Dc,(r+1)*Dc),k*Dc)});
  return{ids:pick.map(r=>index.ids[r]),N:K,Dh,Dc,mh:index.mh,mc:index.mc,H,C}}
-const SUBK=64;
+const SUBK=64,SUBW=2048;
+/* cadrages d'essai pour présélectionner les lignes quand la carte n'est pas détectée (photo entière, case de classeur) */
+const PRE=[[0,0,1],[0,0,.93],[0,0,1.06],[0,.04,.97],[0,-.04,.97],[.04,0,.97],[-.04,0,.97]];
+function preselect(index,roi,quad,guide,list){let sc=null;for(const c of list){const r=runCrops(index,roi,quad,guide,[c]);if(!sc)sc=r.sc;else for(let i=0;i<sc.length;i++)if(r.sc[i]>sc[i])sc[i]=r.sc[i]}return sc}
 function analyseStaged(index,roi,guide,opt={}){
- const t0=Date.now(),det=opt.forceQuad?null:detect(roi,guide,opt.det);
- const gq=[[guide.cx-guide.gw/2,guide.cy-guide.gh/2],[guide.cx+guide.gw/2,guide.cy-guide.gh/2],[guide.cx+guide.gw/2,guide.cy+guide.gh/2],[guide.cx-guide.gw/2,guide.cy+guide.gh/2]];
- const BX=opt.noexp?[0,0,0,0]:[.026,.034,0,.030],quad=opt.forceQuad||(det?expandQuad(det.quad,...BX):gq),conf=opt.forceQuad?1:(det?det.conf:0);let stage=0,best=null;
- if(opt.detOnly)return{det:det?{quad:det.quad,conf:det.conf,ar:det.ar,strength:det.strength}:null,conf,quad,top:[],margin:0,stage:-2,ms:Date.now()-t0};
- if(!index||!index.N)return{det:det?{quad:det.quad,conf:det.conf,ar:det.ar,strength:det.strength}:null,conf,quad,top:[],margin:0,stage:-1,ms:Date.now()-t0};
- let sc0=null;if(!opt.full){best=runCrops(index,roi,quad,guide,[[0,0,1]]);const sm=summarise(index,best);if(sm.top[0].s>=OK1&&sm.margin>=OKM&&(sm.z>=zmin(index.N)+.2||(sm.top[0].s>=.62&&sm.margin>=.14)))stage=0;else{sc0=best.sc;best=null}}
+ const t0=Date.now(),cx=!!(index&&index.K);let G=opt.forceQuad?null:gradOf(roi);const rect=(gw,gh)=>[[guide.cx-gw/2,guide.cy-gh/2],[guide.cx+gw/2,guide.cy-gh/2],[guide.cx+gw/2,guide.cy+gh/2],[guide.cx-gw/2,guide.cy+gh/2]];
+ let det=opt.forceQuad?null:detect(roi,guide,Object.assign({S:G},opt.det)),alt='';
+ const gq=rect(guide.gw,guide.gh),BX=opt.noexp?[0,0,0,0]:[.026,.034,0,.030],Z0=[0,0,0,0],dt=d=>d?{quad:d.quad,conf:d.conf,ar:d.ar,strength:d.strength}:null;
+ let quad=opt.forceQuad||(det?expandQuad(det.quad,...BX):gq),conf=opt.forceQuad?1:(det?det.conf:0),stage=0,best=null,sm=null;
+ if(opt.detOnly)return{det:dt(det),conf,quad,top:[],margin:0,stage:-2,ms:Date.now()-t0};
+ if(!index||!index.N)return{det:dt(det),conf,quad,top:[],margin:0,stage:-1,ms:Date.now()-t0};
+ const K=opt.sub===undefined?(cx?(index.w?SUBW:256):SUBK):opt.sub,lv=(s,k)=>level(s.top[0].s,s.margin,s.z,index.N,cx,k),ok=(s,k)=>lv(s,k)>=0;
+ /* affinage de l'alignement autour de q0 (bords, puis décalage et échelle) sur les lignes présélectionnées, puis score sur tout l'index */
+ const refine=(q0,e0,sc0)=>{const ix=(sc0&&K>0&&index.N>K*1.5)?subIndex(index,sc0,K):index,h0=evalHyp(ix,roi,q0,e0);
+  let h=refineCD(ix,roi,q0,opt.wide?3:2,h0);
+  const fine=[];for(const sx of[-.02,.02])for(const sy of[-.02,.02])fine.push([sx,sy,1]);fine.push([0,0,.97],[0,0,1.03]);
+  const fb=runCrops(ix,roi,h.qq,guide,fine);if(fb&&fb.m>h.m)h=fb;
+  if(ix!==index){const sc=scores(index,center(index,describe(h.card)));let m=-9;for(let i=0;i<sc.length;i++)if(sc[i]>m)m=sc[i];h={m,sc,qq:h.qq,card:h.card}}
+  return{m:h.m,sc:h.sc,qq:h.qq,card:h.card}};
+ let sc0=null,m0=0;if(!opt.full){best=runCrops(index,roi,quad,guide,[[0,0,1]]);sm=summarise(index,best);m0=best.m;if(cx?lv(sm)<.2:!(sm.top[0].s>=OK1&&sm.margin>=OKM&&(sm.z>=zmin(index.N)+.2||(sm.top[0].s>=.62&&sm.margin>=.14)))){sc0=best.sc;best=null}}
  if(!best){stage=opt.wide?2:1;
-  if(opt.cd===false)best=runCrops(index,roi,quad,guide,crops(opt));
-  else{const q0=opt.forceQuad||(det?det.quad:gq),K=opt.sub===undefined?SUBK:opt.sub,ix=(sc0&&K>0&&index.N>K*1.5)?subIndex(index,sc0,K):index,
-   h0=evalHyp(ix,roi,q0,det&&!opt.forceQuad&&!opt.noexp?[.026,.034,0,.030]:[0,0,0,0]);
-   let h=refineCD(ix,roi,q0,opt.wide?3:2,h0);
-   // petit réglage global (décalage / échelle) autour du meilleur
-   const fine=[];for(const sx of[-.02,.02])for(const sy of[-.02,.02])fine.push([sx,sy,1]);fine.push([0,0,.97],[0,0,1.03]);
-   let fb=runCrops(ix,roi,h.qq,guide,fine);if(fb&&fb.m>h.m)h=fb;
-   if(ix!==index){const sc=scores(index,center(index,describe(h.card)));let m=-9;for(let i=0;i<sc.length;i++)if(sc[i]>m)m=sc[i];h={m,sc,qq:h.qq,card:h.card}}
-   best={m:h.m,sc:h.sc,qq:h.qq,card:h.card}}}
- const sm=summarise(index,best);
- return{det:det?{quad:det.quad,conf:det.conf,ar:det.ar,strength:det.strength}:null,conf,quad,qBest:best.qq,top:sm.top,margin:sm.margin,z:sm.z,z2:sm.z2,stage,sharp:sharpness(best.card),ms:Date.now()-t0}}
+  /* carte tenue droite */
+  const P=()=>{let b;if(opt.cd===false)b=runCrops(index,roi,quad,guide,crops(opt));else{if(!sc0&&index.w)sc0=preselect(index,roi,quad,guide,PRE);b=refine(opt.forceQuad||(det?det.quad:gq),det&&!opt.noexp?BX:Z0,sc0)}return{b,s:summarise(index,b),k:'',d:det,q:quad}};
+  /* carte tenue en largeur (L), vignette carrée (S) ou carte à l'envers (R) */
+  const A=()=>{let c=null;const E2=[.02,.02,.02,.02],add=(k,q,d,e)=>{const b=runCrops(index,roi,expandQuad(q,...e),guide,[[0,0,1]]);if(!c||b.m>c.b.m)c={b,k,q,d,e}};
+   if(opt.forceQuad||(det&&det.conf>=.3)){const q=opt.forceQuad||det.quad;add('R',[q[2],q[3],q[0],q[1]],det,opt.forceQuad?Z0:E2)}
+   if(opt.cell&&!G)G=gradOf(roi);
+   if(G)for(const[k,ar]of[['L',1/CARD_AR],['S',1]]){const d=detect(roi,{cx:guide.cx,cy:guide.cy,gw:guide.gw,gh:guide.gw/ar},{S:G,ar});if(d&&d.conf>=.25){const q=d.quad;add(k,k==='L'?[q[3],q[0],q[1],q[2]]:q,d,E2)}}
+   if(!c||c.b.m<.3)return null;const b=refine(c.q,c.e,c.b.sc);return{b,s:summarise(index,b),k:c.k,d:c.d,q:c.d?expandQuad(c.d.quad,...E2):quad}};
+  const sure=r=>lv(r.s,r.k)>=.12;let p=null,a=null;
+  if(!cx||opt.alt===0||opt.cd===false)p=P();
+  else{if(conf>=.5)p=P();if(!p||!sure(p)){a=A();if(!p&&!(a&&sure(a)))p=P()}}
+  const r=!a?p:!p?a:(ok(a.s,1)&&!ok(p.s))||(ok(a.s,1)===ok(p.s)&&a.b.m>p.b.m+(ok(p.s)?.03:.06))?a:p;
+  best=r.b;sm=r.s;alt=r.k;if(alt&&!opt.forceQuad){det=r.d;conf=det.conf;quad=r.q}}
+ return{det:dt(det),conf,quad,alt,m0,qBest:best.qq,top:sm.top,margin:sm.margin,z:sm.z,z2:sm.z2,stage,sharp:sharpness(best.card),ms:Date.now()-t0}}
 /* ---------- (dé)sérialisation des descripteurs bruts ---------- */
 function packDescs(descs){const Dh=descs[0].hog.length,Dc=descs[0].col.length,out=new Float32Array(descs.length*(Dh+Dc));descs.forEach((d,i)=>{out.set(d.hog,i*(Dh+Dc));out.set(d.col,i*(Dh+Dc)+Dh)});return out}
 /* fichier d'empreintes déjà calculées (scan-sdv.bin) -> lignes brutes {id,hog,col} */
@@ -15835,11 +15901,32 @@ function unpackRows(buf){const u=new Uint8Array(buf),dv=new DataView(buf);if(u[0
  for(let k=0;k<n;k++){const a=new Float32Array(Dh),b=new Float32Array(Dc),s=hs[k],t=cs[k];for(let i=0,p=hb+k*(Dh>>1);i<Dh;i+=2,p++){const v=u[p];a[i]=Q[v>>4]*s;a[i+1]=Q[v&15]*s}
   for(let i=0,p=cb+k*Dc;i<Dc;i++,p++){const v=u[p];b[i]=(v>127?v-256:v)*t}rows.push({id:hd.ids[k],hog:a,col:b})}
  return{cv:hd.cv,rows}}
+/* ----- index compact : fichiers scan-a.bin (Fusion World, Masters, Super Divers…) et scan-b.bin (anciennes collections) : 'SCT1', tailles, puis deux blocs compressés (entête + axes, lignes) ----- */
+/* place pour cap lignes. Les produits sont calculés par un petit module WebAssembly (SIMD) quand le téléphone le permet : 10 à 15 fois plus rapide, mêmes résultats */
+let WM;const wmod=()=>{if(WM===undefined){WM=null;try{const b=Uint8Array.from(atob('AGFzbQEAAAABCQFgBX9/f39/AAIIAQFlAW0CAAEDAwIAAAcJAgFmAAABZwABCqkCAqcBAgJ/AnsCQANAIANFDQH9DAAAAAAAAAAAAAAAAAAAAAAhB0EAIQUgASEGA0AgACAFav0ABAAhCCAHIAj9hwEgBv0ABAD9ugEgCP2IASAG/QAEEP26Af2uAf2uASEHIAZBIGohBiAFQRBqIgUgBEkNAAsgAiAH/RsAIAf9GwFqIAf9GwIgB/0bA2pqNgIAIAJBBGohAiAAIARqIQAgA0EBayEDDAALCwt+AgJ/AXsgAiAEaiEGAkADQCADRQ0BIAD9CQIAIQcgAiEFA0AgBSAF/QAEACAHIAH9AAQA/eYB/eQB/QsEACAFIAX9AAQQIAcgAf0ABBD95gH95AH9CwQQIAFBIGohASAFQSBqIgUgBkkNAAsgAEEEaiEAIANBAWshAwwACwsL'),c=>c.charCodeAt(0));if(WebAssembly.validate(b))WM=new WebAssembly.Module(b)}catch(_){}}return WM};
+function cxMem(cap,K,U){const m=wmod(),D=2504,al=v=>(v+15)&~15,x0=4096,v0=al(x0+D*4),o0=al(v0+K*4),u0=al(o0+Math.max(cap,SUBW)*4),s0=al(u0+D*K*4),q0=al(s0+SUBW*K);
+ if(m)try{const mem=new WebAssembly.Memory({initial:Math.ceil((q0+cap*K)/65536)}),b=mem.buffer,e=new WebAssembly.Instance(m,{e:{m:mem}}).exports,V=new Float32Array(b,u0,D*K);V.set(U);
+  return{Q:new Int8Array(b,q0,cap*K),U:V,q0,w:{f:e.f,g:e.g,x0,v0,o0,u0,s0,p:new Int16Array(b,0,K),x:new Float32Array(b,x0,D),v:new Float32Array(b,v0,K),o:new Int32Array(b,o0,Math.max(cap,SUBW)),S:new Int8Array(b,s0,SUBW*K)}}}catch(_){}
+ return{Q:new Int8Array(cap*K),U,q0:0,w:null}}
+const inflate=async u=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+const isCx=buf=>{const u=new Uint8Array(buf,0,4);return u[0]===83&&u[1]===67&&u[2]===84&&u[3]===49};
+async function cxRead(buf){if(!isCx(buf)||typeof DecompressionStream!=='function')throw new Error('pack');const dv=new DataView(buf),a=dv.getUint32(4,true),b=dv.getUint32(8,true);if(buf.byteLength!==12+a+b)throw new Error('pack');
+ const h=await inflate(new Uint8Array(buf,12,a)),q=await inflate(new Uint8Array(buf,12+a,b)),hl=new DataView(h.buffer).getUint32(0,true),hd=JSON.parse(new TextDecoder().decode(h.subarray(4,4+hl))),{K,n}=hd,ids=[];if(q.length!==n*K)throw new Error('pack');
+ for(const r of hd.ids)if(typeof r==='string')ids.push(r);else for(let i=0;i<r[3];i++)ids.push(r[0]+String(r[2]+i).padStart(r[1],'0'));if(ids.length!==n)throw new Error('pack');
+ const Q=new Int8Array(n*K),nr=new Float32Array(n);for(let k=0,p=0;k<K;k++)for(let r=0,o=k;r<n;r++,o+=K)Q[o]=q[p++];
+ for(let r=0,o=0;r<n;r++){let s=0;for(let k=0;k<K;k++,o++)s+=Q[o]*Q[o];nr[r]=1/(Math.sqrt(s)+1e-9)}
+ const out={cv:hd.cv,K,n,nb:hd.nb||0,cap:hd.cap||0,ids,Q,nr};if(hd.base){const D=2504,o=4+hl,f=new Float32Array(h.buffer.slice(o,o+4*(D+K))),U=new Float32Array(D*K),u=new Int8Array(h.buffer,o+4*(D+K),D*K);for(let k=0,p=0;k<K;k++){const s=f[D+k];for(let i=0,w=k;i<D;i++,w+=K)U[w]=u[p++]*s}out.mh=f.slice(0,2240);out.mc=f.slice(2240,D);out.U=U}return out}
+async function cxOpen(buf,cv){const r=await cxRead(buf);if(r.cv!==cv||!r.U)throw new Error('pack');const cap=Math.max(r.cap,r.n+256),g=cxMem(cap,r.K,r.U),nr=new Float32Array(cap),lrn=new Uint8Array(cap);g.Q.set(r.Q);nr.set(r.nr);lrn.fill(2,r.nb,r.n);return{ids:r.ids,N:r.n,Dh:2240,Dc:264,K:r.K,U:g.U,mh:r.mh,mc:r.mc,Q:g.Q,q0:g.q0,w:g.w,nr,lrn}}
+function cxGrow(x,add){const need=x.N+add;if(need*x.K<=x.Q.length)return;const cap=need+512,g=cxMem(cap,x.K,x.U),nr=new Float32Array(cap),l=new Uint8Array(cap);g.Q.set(x.Q.subarray(0,x.N*x.K));nr.set(x.nr.subarray(0,x.N));l.set(x.lrn.subarray(0,x.N));Object.assign(x,{Q:g.Q,U:g.U,q0:g.q0,w:g.w,nr,lrn:l})}
+/* un paquet de plus (mêmes axes) */
+async function cxAdd(x,buf,cv){const r=await cxRead(buf);if(!x.K||r.cv!==cv||r.K!==x.K)return{ok:false,ids:[]};cxGrow(x,r.n);x.Q.set(r.Q,x.N*x.K);x.nr.set(r.nr,x.N);x.lrn.fill(2,x.N,x.N+r.n);x.ids=x.ids.concat(r.ids);x.N+=r.n;return{ok:true,ids:r.ids}}
+/* empreintes complètes -> lignes compactes */
+function cxPut(x,list){cxGrow(x,list.length);const K=x.K;for(const d of list){const p=center(x,d).p;let m=0;for(let i=0;i<K;i++){const v=Math.abs(p[i]);if(v>m)m=v}const f=127/(m||1);let s=0;for(let i=0,o=x.N*K;i<K;i++,o++){const v=Math.round(p[i]*f);x.Q[o]=v;s+=v*v}x.nr[x.N]=1/(Math.sqrt(s)+1e-9);x.lrn[x.N]=1;x.N++}x.ids=x.ids.concat(list.map(d=>d.id));return x}
 /* ajoute ces lignes à l'index (marquées 2 : ni oubliées ni réécrites quand une carte est mémorisée) */
 function addPack(index,buf,cv){const P=unpackRows(buf);if(P.cv!==cv)return{ok:false,ids:[]};const h=new Set();for(let i=0;i<index.N;i++)if(index.lrn[i]===2)h.add(index.ids[i]);
  const n0=index.N;addRows(index,P.rows.filter(r=>!h.has(r.id)));for(let i=n0;i<index.N;i++)index.lrn[i]=2;return{ok:true,ids:P.rows.map(r=>r.id)}}
 function unpackDescs(arr,n,Dh,Dc){const o=[];for(let i=0;i<n;i++){const b=i*(Dh+Dc);o.push({hog:arr.slice(b,b+Dh),col:arr.slice(b+Dh,b+Dh+Dc)})}return o}
-return{CARD_AR,CW,CH,INSET,resizeArea,gray,blur,sobel,detect,warp,warpRect,variantQuad,describe,describeRef,makeIndex,center,scores,top,avgDesc,addRows,dropRows,analyseStaged,packDescs,unpackDescs,unpackRows,addPack,homUnitToQuad,expandQuad,zmin,accepted,sharpness,rgb2lab,HD:2240,CD:264}}
+return{level,isCx,cxOpen,cxAdd,cxRead,best,bestSet,simRow,SAME,subIndex,gradOf,CARD_AR,CW,CH,INSET,resizeArea,gray,blur,sobel,detect,warp,warpRect,variantQuad,describe,describeRef,makeIndex,center,scores,top,avgDesc,addRows,dropRows,analyseStaged,packDescs,unpackDescs,unpackRows,addPack,homUnitToQuad,expandQuad,zmin,accepted,sharpness,rgb2lab,HD:2240,CD:264}}
 
 
 const CORE_V='c2';
@@ -15850,6 +15937,7 @@ function workerMain(){
  const SC=makeCore();let ids=[],descs=[],index=null,sig='',cv='',ring=[],store=[];
  const idb=()=>new Promise((ok,ko)=>{const q=indexedDB.open('fbscan',1);q.onupgradeneeded=()=>q.result.createObjectStore('idx');q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)});
  const idbGet=async k=>{const d=await idb();return new Promise((ok,ko)=>{const r=d.transaction('idx').objectStore('idx').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})};
+ const idbDel=async k=>{try{const d=await idb();d.transaction('idx','readwrite').objectStore('idx').delete(k)}catch(_){}};
  const idbPut=async(k,v)=>{const d=await idb();return new Promise((ok,ko)=>{const t=d.transaction('idx','readwrite');t.objectStore('idx').put(v,k);t.oncomplete=()=>ok();t.onerror=()=>ko(t.error)})};
  /* cartes apprises : descripteurs quantifiés sur 8 bits, gardés sur l'appareil seulement */
  const q8=a=>{let m=0;for(let i=0;i<a.length;i++){const v=a[i]<0?-a[i]:a[i];if(v>m)m=v}const s=m/127||1,o=new Int8Array(a.length);for(let i=0;i<a.length;i++)o[i]=Math.round(a[i]/s);return[o,s]};
@@ -15865,15 +15953,18 @@ function workerMain(){
    if(m.t==='init'){sig=m.sig;cv=m.cv||'';let c=null;try{c=await idbGet('main')}catch(_){}
     if(c&&c.sig===sig&&c.arr&&c.ids&&c.ids.length){ids=c.ids;descs=SC.unpackDescs(c.arr,ids.length,SC.HD,SC.CD);index=SC.makeIndex(ids,descs);descs=[];c=null;await loadStore();rebuild();self.postMessage({t:'ready',n:index.N,cached:true,learned:lids()})}
     else self.postMessage({t:'need'})}
+   /* index tout prêt (scan-a.bin) : l'ancien (100 Mo gardés sur le téléphone) ne sert plus */
+   else if(m.t==='cx'){try{const x=await SC.cxOpen(m.buf,m.cv);cv=m.cv;index=x;ids=[];descs=[];await loadStore();rebuild();self.postMessage({t:'ready',n:index.N,cx:true,learned:lids()});idbDel('main')}catch(_){self.postMessage({t:'cxko'})}}
+   else if(m.t==='miss'){const s=new Set(index?index.ids:[]);self.postMessage({t:'lrn',rid:m.rid,ok:!!index,k:0,ids:index?m.ids.filter(i=>!s.has(i)):[],n:index?index.N:0,learned:lids()})}
    else if(m.t==='ref'){ids.push(m.id);descs.push(SC.describeRef({w:m.w,h:m.h,d:new Uint8ClampedArray(m.buf)}))}
-   else if(m.t==='xref'){const rows=[];for(const r of (m.refs||[])){try{const d=SC.describeRef({w:r.w,h:r.h,d:new Uint8ClampedArray(r.buf)});rows.push({id:r.id,hog:d.hog,col:d.col})}catch(_){}}if(index&&rows.length){const n0=index.N;SC.addRows(index,rows);for(let i=n0;i<index.N;i++)index.lrn[i]=2}reply(m.rid,true,rows.length)}
+   else if(m.t==='xref'){const rows=[];for(const r of (m.refs||[])){try{const d=SC.describeRef({w:r.w,h:r.h,d:new Uint8ClampedArray(r.buf)});rows.push({id:r.id,hog:d.hog,col:d.col})}catch(_){}}if(index&&rows.length){const n0=index.N;SC.addRows(index,rows);for(let i=n0;i<index.N;i++)index.lrn[i]=m.base?0:2}reply(m.rid,true,rows.length)}
    else if(m.t==='build'){index=SC.makeIndex(ids,descs);await loadStore();rebuild();self.postMessage({t:'ready',n:index.N,cached:false,learned:lids()});
     try{await idbPut('main',{sig,ids,arr:SC.packDescs(descs)})}catch(_){}descs=[]}
-   else if(m.t==='pack'){const r=index?SC.addPack(index,m.buf,cv):{ok:false,ids:[]};self.postMessage({t:'lrn',rid:m.rid,ok:r.ok,k:r.ids.length,ids:r.ids,n:index?index.N:0,learned:lids()})}
+   else if(m.t==='pack'){const x=SC.isCx(m.buf),r=!index?{ok:false,ids:[]}:x?await SC.cxAdd(index,m.buf,cv):SC.addPack(index,m.buf,cv);self.postMessage({t:'lrn',rid:m.rid,ok:r.ok,k:r.ids.length,ids:x?[]:r.ids,n:index?index.N:0,learned:lids()})}
    else if(m.t==='an'){const im={w:m.w,h:m.h,d:new Uint8ClampedArray(m.buf)},o=m.opt||{},r=SC.analyseStaged(index,im,m.guide,o);r.t='res';r.rid=m.rid;
     const t=r.top&&r.top[0];
     // on garde les dernières images d'une carte présente mais non reconnue (pour l'apprendre si elle est saisie à la main)
-    if(index&&r.stage>=0&&!(t&&SC.accepted(t.s,r.margin,r.z||0,index.N))&&(o.forceQuad||(r.det&&r.conf>=.5))){ring.push({rid:m.rid,img:im,quad:o.forceQuad||r.quad});if(ring.length>10)ring.shift()}
+    if(index&&r.stage>=0&&!(t&&SC.level(t.s,r.margin,r.z||0,index.N,!!index.K,r.alt)>=0)&&(o.forceQuad||(r.det&&r.conf>=.5))){ring.push({rid:m.rid,img:im,quad:r.alt?r.qBest:o.forceQuad||r.quad});if(ring.length>10)ring.shift()}
     self.postMessage(r)}
    else if(m.t==='learn'){const want=new Set(m.rids||[]),use=ring.filter(r=>want.has(r.rid)).slice(-3);
     if(!index||!use.length){reply(m.rid,false);return}
@@ -15885,7 +15976,13 @@ function workerMain(){
    else if(m.t==='unlearnall'){store=[];if(index)rebuild();await saveStore();reply(m.rid,true)}
   }catch(err){self.postMessage({t:'err',rid:m&&m.rid,msg:String(err&&err.message||err)})}}
 }
+/* télécharge un fichier en suivant l'avancement ; abandonne si plus rien n'arrive pendant 20 s */
+async function getPack(f,cb){const ac=typeof AbortController==='function'?new AbortController():null;let to=0;const arm=()=>{clearTimeout(to);to=setTimeout(()=>{try{ac&&ac.abort()}catch(_){}},20000)};arm();
+ try{const r=await fetch(f,ac?{signal:ac.signal}:undefined);if(!r.ok)throw new Error('http');const L=+(r.headers.get('content-length')||0);if(!r.body||!r.body.getReader)return await r.arrayBuffer();
+  const rd=r.body.getReader(),P=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;arm();P.push(value);n+=value.length;if(cb&&L)cb(Math.min(1,n/L))}
+  const u=new Uint8Array(n);let o=0;for(const p of P){u.set(p,o);o+=p.length}return u.buffer}finally{clearTimeout(to)}}
 const Eng=(()=>{
+ let cx=false,upBusy=false,onCx=()=>{};
  let w=null,state='idle',prog=0,pend=new Map(),seq=0,local=null,started=false,urgent=false,nIdx=484,learned=new Set(),onSt=()=>{};
  const sigOf=()=>{let L=0,n=0;for(const k in CARDIMG){L+=CARDIMG[k].length;n++}return CORE_V+'|'+n+'|'+L};
  const set=s=>{state=s;try{onSt()}catch(_){}};
@@ -15896,15 +15993,26 @@ const Eng=(()=>{
    if(n%2===0){await new Promise(r=>setTimeout(r,urgent?0:14));try{onSt()}catch(_){}}}}
  function startLocal(){local={ids:[],descs:[],index:null,ring:[]};
   feed((id,d)=>{local.ids.push(id);local.descs.push(SC.describeRef({w:d.width,h:d.height,d:d.data}))}).then(()=>{if(!local.ids.length)throw 0;local.index=SC.makeIndex(local.ids,local.descs);nIdx=local.ids.length;set('ready')}).catch(()=>set('fail'))}
- function startWorker(){
+ /* scan-a.bin : empreintes déjà calculées de toutes les cartes de l'appli (Fusion World, Masters, Super Divers…). S'il ne se charge pas, on revient à l'ancien système (empreintes calculées ici à partir des images) */
+ const cxCan=()=>typeof DecompressionStream==='function'&&typeof Response==='function';
+ const getA=()=>getPack('scan-a.bin',p=>{if(state!=='ready'){prog=p*.94;try{onSt()}catch(_){}}});
+ async function boot(){let b=null;if(cxCan())try{b=await getA()}catch(_){}if(!b){if(!startWorker())startLocal();return}if(!startWorker(b))localCx(b)}
+ function localCx(b){(b?Promise.resolve(b):getA()).then(b=>SC.cxOpen(b,CORE_V)).then(x=>{local={ids:[],descs:[],index:x,ring:[]};nIdx=x.N;isCx();set('ready')}).catch(()=>startLocal())}
+ function isCx(){if(cx)return;cx=true;setPref('cx',1);setTimeout(()=>{try{onCx()}catch(_){}complete().catch(()=>{})},50)}
+ /* cartes ajoutées à l'appli après la fabrication du fichier : leur image est là, on calcule leur empreinte */
+ async function complete(){try{await Promise.all([IMGP,MSTH,KALL])}catch(_){}const ids=Object.keys(CARDIMG);let miss;if(w)miss=(await rpc({t:'miss',ids})).ids||[];else{const h=new Set(local.index.ids);miss=ids.filter(i=>!h.has(i))}
+  for(let i=0;i<miss.length;i+=12){const part=[];for(const id of miss.slice(i,i+12)){try{const d=await decode(CARDIMG[id]);part.push({id,w:d.width,h:d.height,buf:d.data.buffer})}catch(_){}}await addRefs(part,true);await new Promise(r=>setTimeout(r,20))}}
+ function addRefs(list,base){if(!list||!list.length)return Promise.resolve({ok:true,k:0});if(w)return rpc({t:'xref',refs:list,base:!!base}).then(m=>{if(m&&m.ok)nIdx=m.n||nIdx;return m});const L=local;if(!L||!L.index)return Promise.resolve({ok:false});const rows=[];for(const r of list){try{const d=SC.describeRef({w:r.w,h:r.h,d:new Uint8ClampedArray(r.buf)});rows.push({id:r.id,hog:d.hog,col:d.col})}catch(_){}}const n0=L.index.N;SC.addRows(L.index,rows);for(let i=n0;i<L.index.N;i++)L.index.lrn[i]=base?0:2;nIdx=L.index.N;return Promise.resolve({ok:true,k:rows.length,n:L.index.N})}
+ function startWorker(buf){
   let url;try{url=URL.createObjectURL(new Blob(['const makeCore='+makeCore.toString()+';('+workerMain.toString()+')();'],{type:'text/javascript'}));w=new Worker(url)}catch(e){w=null;return false}
-  w.onerror=()=>{if(state!=='ready'){try{w.terminate()}catch(_){}w=null;for(const p of pend.values())p.ko(new Error('worker'));pend.clear();startLocal()}};
+  w.onerror=()=>{if(state!=='ready'){try{w.terminate()}catch(_){}w=null;for(const p of pend.values())p.ko(new Error('worker'));pend.clear();if(buf)localCx();else startLocal()}};
   w.onmessage=async e=>{const m=e.data;
-   if(m.t==='need'){await feed((id,d)=>{w&&w.postMessage({t:'ref',id,w:d.width,h:d.height,buf:d.data.buffer},[d.data.buffer])});w&&w.postMessage({t:'build'})}
-   else if(m.t==='ready'){nIdx=m.n||nIdx;learned=new Set(m.learned||[]);set('ready')}
+   if(m.t==='cxko'){if(state!=='ready')w.postMessage({t:'init',sig:sigOf(),cv:CORE_V})}
+   else if(m.t==='need'){await feed((id,d)=>{w&&w.postMessage({t:'ref',id,w:d.width,h:d.height,buf:d.data.buffer},[d.data.buffer])});w&&w.postMessage({t:'build'})}
+   else if(m.t==='ready'){nIdx=m.n||nIdx;learned=new Set(m.learned||[]);if(m.cx)isCx();set('ready')}
    else if(m.t==='res'||m.t==='err'||m.t==='lrn'){const p=pend.get(m.rid);if(p){pend.delete(m.rid);m.t==='err'?p.ko(new Error(m.msg)):p.ok(m)}}};
-  w.postMessage({t:'init',sig:sigOf(),cv:CORE_V});return true}
- function rpc(msg){return new Promise((ok,ko)=>{if(!w)return ko(new Error('nw'));const rid=++seq,to=setTimeout(()=>{pend.delete(rid);ko(new Error('timeout'))},12000);pend.set(rid,{ok:r=>{clearTimeout(to);ok(r)},ko:e=>{clearTimeout(to);ko(e)}});msg.rid=rid;w.postMessage(msg)})}
+  if(buf)w.postMessage({t:'cx',buf,cv:CORE_V},[buf]);else w.postMessage({t:'init',sig:sigOf(),cv:CORE_V});return true}
+ function rpc(msg){return new Promise((ok,ko)=>{if(!w)return ko(new Error('nw'));const rid=++seq,to=setTimeout(()=>{pend.delete(rid);ko(new Error('timeout'))},msg.t==='pack'?60000:12000);pend.set(rid,{ok:r=>{clearTimeout(to);ok(r)},ko:e=>{clearTimeout(to);ko(e)}});msg.rid=rid;w.postMessage(msg)})}
  const keep=m=>{if(m&&m.ok){nIdx=m.n||nIdx;learned=new Set(m.learned||[])}return m};
  /* repli sans worker : mêmes opérations, en mémoire seulement */
  function localLearn(id,rids){const L=local;if(!L||!L.index)return{ok:false};const want=new Set(rids||[]),use=L.ring.filter(r=>want.has(r.rid)).slice(-3);if(!use.length)return{ok:false};
@@ -15912,14 +16020,17 @@ const Eng=(()=>{
  function localForget(id){const L=local;if(!L||!L.index)return{ok:false};SC.dropRows(L.index,x=>id==null||x===id);if(id==null)learned=new Set();else learned.delete(id);return{ok:true,n:L.index.N,learned:[...learned]}}
  return{
   get state(){return state},get progress(){return prog},get ready(){return state==='ready'},get n(){return nIdx},set onState(f){onSt=f},set urgent(v){urgent=!!v},
-  start(){if(started)return;started=true;set('loading');if(!startWorker())startLocal()},
-   addRefs(list){if(!list||!list.length)return Promise.resolve({ok:true,k:0});if(w)return rpc({t:'xref',refs:list}).then(m=>{if(m&&m.ok)nIdx=m.n||nIdx;return m});const L=local;if(!L||!L.index)return Promise.resolve({ok:false});const rows=[];for(const r of list){try{const d=SC.describeRef({w:r.w,h:r.h,d:new Uint8ClampedArray(r.buf)});rows.push({id:r.id,hog:d.hog,col:d.col})}catch(_){}}const n0=L.index.N;SC.addRows(L.index,rows);for(let i=n0;i<L.index.N;i++)L.index.lrn[i]=2;nIdx=L.index.N;return Promise.resolve({ok:true,k:rows.length,n:L.index.N})},
-  addPack(buf){if(w)return rpc({t:'pack',buf}).then(m=>{if(m&&m.ok)nIdx=m.n||nIdx;return m});const L=local;if(!L||!L.index)return Promise.resolve({ok:false});const r=SC.addPack(L.index,buf,CORE_V);nIdx=L.index.N;return Promise.resolve({ok:r.ok,ids:r.ids,n:L.index.N})},
+  get cx(){return cx},set onCx(f){onCx=f},
+  start(){if(started)return;started=true;set('loading');boot()},
+  /* l'index tout prêt n'avait pas pu être chargé (pas de réseau) : on réessaie à la prochaine ouverture du scanner */
+  up(){if(cx||upBusy||state!=='ready'||!cxCan())return;upBusy=true;getA().then(b=>{if(w){w.postMessage({t:'cx',buf:b,cv:CORE_V},[b]);return}return SC.cxOpen(b,CORE_V).then(x=>{local.index=x;nIdx=x.N;isCx()})}).catch(()=>{}).finally(()=>{upBusy=false})},
+  addRefs(list){return addRefs(list)},
+  addPack(buf){if(w)return rpc({t:'pack',buf}).then(m=>{if(m&&m.ok)nIdx=m.n||nIdx;return m});const L=local;if(!L||!L.index)return Promise.resolve({ok:false});if(SC.isCx(buf))return SC.cxAdd(L.index,buf,CORE_V).then(r=>{nIdx=L.index.N;return{ok:r.ok,ids:[],n:nIdx}});const r=SC.addPack(L.index,buf,CORE_V);nIdx=L.index.N;return Promise.resolve({ok:r.ok,ids:r.ids,n:L.index.N})},
   analyse(img,guide,opt){
    if(w){const rid=++seq;return new Promise((ok,ko)=>{const to=setTimeout(()=>{pend.delete(rid);ko(new Error('timeout'))},15000);
     pend.set(rid,{ok:r=>{clearTimeout(to);ok(r)},ko:e=>{clearTimeout(to);ko(e)}});const buf=img.d.buffer;w.postMessage({t:'an',rid,w:img.w,h:img.h,buf,guide,opt},[buf])})}
    return new Promise(ok=>setTimeout(()=>{const rid=++seq,o=opt||{},r=SC.analyseStaged(local&&local.index,img,guide,o);r.rid=rid;const t=r.top&&r.top[0];
-    if(local&&local.index&&r.stage>=0&&!(t&&SC.accepted(t.s,r.margin,r.z||0,local.index.N))&&(o.forceQuad||(r.det&&r.conf>=.5))){local.ring.push({rid,img,quad:o.forceQuad||r.quad});if(local.ring.length>10)local.ring.shift()}
+    if(local&&local.index&&r.stage>=0&&!(t&&SC.level(t.s,r.margin,r.z||0,local.index.N,!!local.index.K,r.alt)>=0)&&(o.forceQuad||(r.det&&r.conf>=.5))){local.ring.push({rid,img,quad:r.alt?r.qBest:o.forceQuad||r.quad});if(local.ring.length>10)local.ring.shift()}
     ok(r)},0))},
   get learned(){return learned},
   learn(id,rids){return(w?rpc({t:'learn',id,rids}):Promise.resolve(localLearn(id,rids))).then(keep)},
@@ -15928,46 +16039,72 @@ const Eng=(()=>{
 })();
 const KALL=(()=>{const G={};MS_SETS.filter(s=>/^K/.test(s.id)).forEach(s=>{const p=String((s.c[0]&&s.c[0][0])||s.id).split('-')[0];(G[p]=G[p]||[]).push(s.id)});
  return Promise.all(Object.keys(G).map(p=>fetch('ms-ci-'+p+'.json').then(r=>r.ok?r.json():{}).then(d=>{if(d._pk){KPK[p]=d._pk;G[p].forEach(id=>{KPK[id]=d._pk});delete d._pk}for(const k in d){if(!MS_CI[k])MS_CI[k]=d[k];if(!CARDIMG[k])CARDIMG[k]=d[k]}MS_HI[p]=1;G[p].forEach(id=>{MS_HI[id]=1})}).catch(()=>{}))).catch(()=>{})})();
-Promise.all([IMGP,MSTH,KALL]).then(()=>setTimeout(()=>{try{Eng.start()}catch(_){}},1500));
+Promise.all([IMGP,MSTH,KALL]).then(()=>setTimeout(()=>{try{if(pref('cx',0))Eng.start()}catch(_){}},4000));
 
 
 /* ---------- anciennes séries : le scanner apprend les séries ouvertes dans la Collection (photos déjà chargées, rien de plus à télécharger) ---------- */
 const OLDX=new Set();let OLDBUSY=false;
-/* Super Divers et ST01 : empreintes toutes prêtes (scan-sdv.bin 1,8 Mo, scan-st01.bin 0,5 Mo), chargées quand on ouvre le scanner : leurs cartes sont reconnues sans ouvrir leur série */
-let PKS=0,PKP=null,PKT=0,PKN=0;const PKF=['scan-st01.bin','scan-sdv.bin'],PKD=new Set();   // PKS : 0 pas chargé, 1 en cours, 2 prêt ; PKD : fichiers chargés
-function sdvPack(){if(PKS===2)return Promise.resolve(true);if(PKP)return PKP;PKS=1;PKT=performance.now();
- return PKP=(async()=>{let ok=true;try{const L=PKF.filter(f=>!PKD.has(f)).map(f=>[f,fetch(f).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)]);
+/* index tout prêt : scan-a.bin (3,3 Mo : Fusion World, Masters, Super Divers, promos) sert de base au moteur, scan-b.bin (5 Mo : les 37 600 cartes des anciennes collections) s'ajoute juste après l'ouverture du scanner.
+   Si scan-a.bin n'a pas pu être chargé, ancien système : images de l'appli + scan-st01.bin et scan-sdv.bin */
+let PKS=0,PKP=null,PKT=0,PKN=0,PKM=false;const PKD=new Set();   // PKS : 0 pas chargé, 1 en cours, 2 prêt ; PKD : fichiers chargés ; PKM : chargés pour l'index tout prêt
+const pkf=()=>Eng.cx?['scan-b.bin']:['scan-st01.bin','scan-sdv.bin'],oldAll=()=>Eng.cx&&PKD.has('scan-b.bin');
+function sdvPack(){if(PKS===2&&PKM===Eng.cx)return Promise.resolve(true);if(PKP)return PKP;PKS=1;PKT=performance.now();
+ return PKP=(async()=>{let ok=true;try{
   for(let t=0;t<480&&!Eng.ready&&Eng.state!=='fail';t++)await new Promise(k=>setTimeout(k,250));if(!Eng.ready)throw 0;
+  PKM=Eng.cx;PKT=performance.now();engineUI();const L=pkf().filter(f=>!PKD.has(f)).map(f=>[f,getPack(f).catch(()=>null)]);
   for(const [f,q] of L){try{const b=await q,m=b&&await Eng.addPack(b);if(!m||!m.ok)throw 0;PKD.add(f);for(const x of m.ids)if(!OLDX.has(x)){OLDX.add(x);PKN++}}catch(e){ok=false}}
-  PKS=ok?2:0;if(!ok)setTimeout(()=>{try{oldLoad()}catch(_){}},300);return ok}catch(e){PKS=0;return false}finally{PKP=null}})()}
+  PKS=ok?2:0;if(!ok)setTimeout(()=>{try{oldLoad()}catch(_){}},300);return ok}catch(e){PKS=0;return false}finally{PKP=null;engineUI()}})()}
+Eng.onCx=()=>{if(ov||bov){PKS=PKS===2?0:PKS;sdvPack()}};
 /* ----- ST01 (Story Booster 01) : D1547 en japonais, E1547 en anglais, mêmes dessins. Le scanner range la carte dans l'édition choisie (STE). ----- */
-const STX=/^[DE]1547-\d+$/,STC=new Map(),STO={};   // STC : 'ST01-001' -> ['D1547-029','D1547-030'] ; STO : id japonais -> {no,lab,v}
+const STX=/^[DE]1547-\d+$/,EDX=/^[DE](1547|1480|1510)-\d+$/,STC=new Map(),STO={};   // STC : 'ST01-001' -> ['D1547-029','D1547-030'] ; STO : id japonais -> {no,lab,v}
 (function(){const s=dzSet('D1547');if(!s)return;s.c.forEach(c=>{const m=CX_CODE.exec(String(c[1]).trim());if(!m)return;const lab=cxNoF(c[0],c[1]),k=+(m[3]||1);STO[c[0]]={no:m[1],n:+m[1].split('-')[1],lab,v:m[2]?'Version ★':k>1?'Version ALT'+(k>2?' '+(k-1):''):'Version normale'};if(!STC.has(m[1]))STC.set(m[1],[]);STC.get(m[1]).push(c[0])});
  STC.forEach(l=>l.sort((a,b)=>/normale/.test(STO[b].v)-/normale/.test(STO[a].v)))})();
-const stJ=id=>'D'+String(id).slice(1),stI=id=>STX.test(id)?STO[stJ(id)]:undefined,stE=id=>STX.test(id)?STE+id.slice(1):id;
+const stJ=id=>'D'+String(id).slice(1),stI=id=>STX.test(id)?STO[stJ(id)]:undefined,stE=id=>EDX.test(id)?STE+id.slice(1):id,lId=id=>EDX.test(id)?stJ(id):id;
 let STE='D';try{if(localStorage.getItem('fb_sc_sted')==='"E"')STE='E'}catch(_){}
 /* même dessin en version normale et en version à étoiles (ou ★) : c'est toi qui choisis */
 const STW=new Set([2,3,5,9,10,12,14,16,17,18,19,20,22,26,29,30,33,34,39,40,41,42,43,45,47,48,52,54,56,59,60,61,62,63,67,69].map(n=>'ST01-'+String(n).padStart(3,'0')));for(let n=148;n<160;n++)STW.add('E-'+n);
-function stEdHTML(id){return stI(id)?'<div class="cs-ed" role="group" aria-label="Édition de la carte"><button data-a="sted" data-e="D" aria-pressed="'+(STE==='D')+'">Japonaise</button><button data-a="sted" data-e="E" aria-pressed="'+(STE==='E')+'">Anglaise</button></div>':''}
-function stEdSet(e){STE=e==='E'?'E':'D';setPref('sted',STE);const L=st.lock;if(L)L.id=stE(L.id);if(st.pick)st.pick=st.pick.map(c=>cardOf(stE(c.id))||c);if(st.stick)st.stick=stE(st.stick);st.cands=(st.cands||[]).map(x=>Object.assign({},x,{id:stE(x.id)}));if(STX.test('D'+String(st.serie).slice(1)+'-1'))st.serie=STE+'1547'}
+function stEdHTML(id){return EDX.test(id)?'<div class="cs-ed" role="group" aria-label="Édition de la carte"><button data-a="sted" data-e="D" aria-pressed="'+(STE==='D')+'">Japonaise</button><button data-a="sted" data-e="E" aria-pressed="'+(STE==='E')+'">Anglaise</button></div>':''}
+function stEdSet(e){STE=e==='E'?'E':'D';setPref('sted',STE);const L=st.lock;if(L)L.id=stE(L.id);if(st.pick)st.pick=st.pick.map(c=>cardOf(stE(c.id))||c);if(st.stick)st.stick=stE(st.stick);st.cands=(st.cands||[]).map(x=>Object.assign({},x,{id:stE(x.id)}));if(EDX.test(st.serie+'-1'))st.serie=STE+String(st.serie).slice(1)}
+/* photo d'une carte affichée dans le scanner : la sienne seulement si possible, sinon sa série (ou la photo de la carte d'origine) */
+const PHS=new Map();function scPh(id){const c=cardOf(id);if(!c||artSrc(c)||c.id!==id)return Promise.resolve(false);if(PHS.has(id))return PHS.get(id);
+ const p=(async()=>{if(await phOne(id))return true;try{msHi(id)}catch(_){}for(let t=0;t<80&&!artSrc(c);t++)await new Promise(r=>setTimeout(r,250));return !!artSrc(c)})();PHS.set(id,p);p.then(k=>{if(!k)PHS.delete(id)});return p}
+/* charge les photos des cartes affichées dans le panneau, puis le redessine */
+function scPhs(ids){let n=0;for(const id of ids){const c=cardOf(id);if(c&&!artSrc(c)&&n++<8)scPh(id).then(k=>{if(k&&ov){const c=cardOf(id);if(artSrc(c))for(const e of ov.querySelectorAll('[data-ph="'+id+'"]'))e.innerHTML=art(c)}})}}
+const okR=r=>{const t=r&&r.top&&r.top[0];return!!t&&(r.lv===undefined?SC.level(t.s,r.margin,r.z||0,Eng.n,Eng.cx,r.alt):r.lv)>=0};
 const pkWait=ms=>PKP?Promise.race([PKP,new Promise(r=>setTimeout(r,ms))]):Promise.resolve();
 /* numéro imprimé d'une carte Super Divers : une carte et sa parallèle ★ ont le même */
 const sdKey=id=>{const s=SDVI[id]||stI(id);return s?s.no:''},SDDUP={'D1526-019':['D1526-020']};
-/* l'écart se mesure avec le numéro suivant (pas avec la version ★ du même numéro) ; r.tw = versions au même dessin, à départager à la main */
-function sdTwins(r){const t=r&&r.top;if(!t||!t.length)return;for(const x of t)if(STX.test(x.id))x.id=stE(x.id);const k=sdKey(t[0].id);if(!k)return;const same=t.filter(x=>sdKey(x.id)===k),o=t.find(x=>sdKey(x.id)!==k);if(same.length>1&&o)r.margin=t[0].s-o.s;
- const tw=same.filter(x=>x.s>=t[0].s*.6).map(x=>x.id).concat((SDDUP[t[0].id]||[]).filter(id=>!same.some(x=>x.id===id)));const tu=[...new Set(STW.has(k)?tw.concat(STC.get(k).map(stE)):tw)];if(tu.length>1)r.tw=STC.has(k)?STC.get(k).map(stE).filter(id=>tu.includes(id)):tu;
- if(STC.has(k)){const h=new Set();r.top=t.filter(x=>!h.has(x.id)&&h.add(x.id))}}
+/* Beaucoup de dessins existent dans plusieurs séries (Carddass et ses rééditions, promos, avant-premières…). r.fam = [{id,s}] : la carte trouvée et ses sœurs (même numéro, ou même dessin et ressemblance voisine) ;
+   l'écart se mesure avec la première carte qui n'en fait pas partie. r.sis : même dessin mais nettement moins ressemblantes. r.lv = confiance (0 ou plus : reconnue) */
+function sdTwins(r){const t=r&&r.top;if(!t||!t.length)return;for(const x of t)x.id=stE(x.id);
+ const a=t[0],k=sdKey(a.id),nb=x=>k&&sdKey(x.id)===k,F=t.filter((x,i)=>!i||x.d||nb(x)),o=t.find(x=>!F.includes(x));if(o)r.margin=a.s-o.s;
+ let l=F.filter((x,i)=>!i||(nb(x)?x.s>=a.s*.6:x.s>=a.s-.13)).map(x=>({id:x.id,s:x.s}));const add=id=>{if(!l.some(x=>x.id===id))l.push({id,s:0})};
+ (SDDUP[a.id]||[]).forEach(add);if(STW.has(k))STC.get(k).map(stE).forEach(add);
+ if(k&&STC.has(k)){const v=STC.get(k).map(stE);l=v.filter(id=>l.some(x=>x.id===id)).map(id=>l.find(x=>x.id===id)).concat(l.filter(x=>!v.includes(x.id)))}
+ {const h=new Set();l=l.filter(x=>!h.has(x.id)&&h.add(x.id))}{const h=new Set();r.top=t.filter(x=>!h.has(x.id)&&h.add(x.id))}
+ r.fam=l;r.sis=F.map(x=>x.id).filter(id=>!l.some(x=>x.id===id));r.lv=SC.level(a.s,r.margin,r.z||0,Eng.n,Eng.cx,r.alt)}
+/* série d'une carte ; 0 : booster ou deck Fusion World, 1 : série Masters, ST01, SB01, SB02, 2 : promo, avant-première, marqueur…, 3 : le reste */
+const serOf=id=>{const m=/^([DE]\d+)-\d+$/.exec(id);if(m)return EMOF[id]||m[1];const c=cardOf(id);return c?c.ext:String(id).split('-')[0]};
+const rkOf=id=>/^F[BS]\d/.test(id)?0:EDX.test(id)?1:/^E\d+-/.test(id)?2:/^D\d+-/.test(id)||/^(K[A-Z]|LG)/.test(id)?3:/_/.test(id)?2:1;
+const serOpen=()=>{try{return X.game==='ms'&&S.tab==='coll'&&S.mss||''}catch(_){return''}};
+/* laquelle des sœurs ? id : la carte choisie, ask : cartes entre lesquelles il faut demander (sinon null), alt : les autres */
+function famPick(F){const all=F.map(x=>x.id),out=(id,ask)=>({id,ask:ask&&ask.length>1?ask:null,alt:all.filter(x=>x!==id)});if(all.length<2)return out(all[0]);
+ const m=F.filter(x=>rkOf(x.id)<2),of=s=>s?all.filter(id=>serOf(id)===s):[];
+ // série ouverte dans la Collection, puis série choisie pour la carte précédente (si le dessin est aussi dans une série principale, on redemande)
+ let l=of(serOpen());if(l.length)return out(l[0],l);l=of(st.keep);if(l.length)return m.length&&rkOf(l[0])>1?out(l[0],l.concat(all.filter(x=>!l.includes(x)))):out(l[0],l);
+ if(m.length&&m[0].s>=F[0].s-.08)return out(m[0].id,m.filter(x=>x.s>=m[0].s-.05).map(x=>x.id));
+ return out(all[0],all)}
 function oldSets(){const L=[];try{if(X.game==='ms'&&S.mss&&/^[DE]\d+$/.test(S.mss)&&dzSet(S.mss))L.push(S.mss);for(const k in DZ_HI)if(DZ_HI[k]===1&&!L.includes(k))L.push(k)}catch(_){}return [...new Set(L.map(k=>k==='E1547'?'D1547':k))].slice(0,16)}
 /* carte en largeur (beaucoup de Carddass) : on l'apprend tournée d'un quart de tour dans les deux sens, comme elle apparaît dans le cadre */
 function oldDecode(url){return new Promise((ok,ko)=>{const im=new Image();im.onload=()=>{try{const W=im.naturalWidth,H=im.naturalHeight,out=[];
  for(const deg of (W>H*1.05?[90,270]:[0])){const c=document.createElement('canvas');c.width=deg?H:W;c.height=deg?W:H;const g=c.getContext('2d',{willReadFrequently:true});g.translate(c.width/2,c.height/2);g.rotate(deg*Math.PI/180);g.drawImage(im,-W/2,-H/2);const d=g.getImageData(0,0,c.width,c.height);out.push({w:d.width,h:d.height,buf:d.data.buffer})}
  ok(out)}catch(e){ko(e)}};im.onerror=()=>ko(new Error('img'));if(/^https?:/.test(url))im.crossOrigin='anonymous';im.src=url})}
-async function oldLoad(){if(OLDBUSY)return;const sets=oldSets();if(!sets.length)return;OLDBUSY=true;
+async function oldLoad(){if(OLDBUSY||oldAll())return;const sets=oldSets();if(!sets.length)return;OLDBUSY=true;
  try{if(S.mss&&dzSet(S.mss))try{dzHi(S.mss)}catch(_){}
-  for(let t=0;t<120&&!Eng.ready&&Eng.state!=='fail';t++)await new Promise(r=>setTimeout(r,250));if(!Eng.ready)return;
+  for(let t=0;t<120&&!Eng.ready&&Eng.state!=='fail';t++)await new Promise(r=>setTimeout(r,250));if(!Eng.ready||(Eng.cx&&PKS))return;
   let added=0,names=[];
-  for(const sid of sets){const st=dzSet(sid);if(!st||(st.dz&&st.dz.idc===335&&(PKS===1||PKD.has('scan-sdv.bin')))||(sid==='D1547'&&(PKS===1||PKD.has('scan-st01.bin'))))continue;if(sid==='D1547')try{dzHi(sid)}catch(_){}const ids=st.c.map(c=>c[0]);
-   for(let t=0;t<60&&!ids.some(id=>MS_CI[id]);t++)await new Promise(r=>setTimeout(r,250));
+  for(const sid of sets){const st=dzSet(sid);if(!st||(Eng.cx&&st.dz&&(st.dz.idc===335||st.dz.idc%9000===330))||(st.dz&&st.dz.idc===335&&(PKS===1||PKD.has('scan-sdv.bin')))||(sid==='D1547'&&(PKS===1||PKD.has('scan-st01.bin'))))continue;if(sid==='D1547')try{dzHi(sid)}catch(_){}const ids=st.c.map(c=>c[0]);
+   for(let t=0;t<60&&ids.filter(id=>MS_CI[id]).length<ids.length*.5;t++)await new Promise(r=>setTimeout(r,250));
    const todo=ids.filter(id=>!OLDX.has(id)&&MS_CI[id]);if(!todo.length||(todo.length>500&&/^https?:/.test(MS_CI[todo[0]])))continue;
    for(let i=0;i<todo.length;i+=24){const part=[];for(const id of todo.slice(i,i+24)){try{for(const d of await oldDecode(MS_CI[id]))part.push({id,w:d.w,h:d.h,buf:d.buf})}catch(_){}}
     try{const m=await Eng.addRefs(part);if(m&&m.ok){const u=new Set(part.map(p=>p.id));u.forEach(x=>OLDX.add(x));added+=u.size}}catch(_){}}
@@ -15983,7 +16120,8 @@ const variantsOf=id=>STC.has(id)?STC.get(id).map(k=>cardOf(stE(k))).filter(Boole
 const baseOf=id=>msN_(String(id).replace(/_ALT\d*$/,'').replace(/^(BT\d+-\d+)-[A-Z]+$/,'$1'));
 const pref=(k,d)=>{try{const v=localStorage.getItem('fb_sc_'+k);return v===null?d:JSON.parse(v)}catch(_){return d}};
 const setPref=(k,v)=>{try{localStorage.setItem('fb_sc_'+k,JSON.stringify(v))}catch(_){}};
-const cLab=c=>stI(c.id)?'Story Booster 01 · '+(c.id[0]==='E'?'anglais':'japonais'):idSub(c.id),rarT=c=>c.rar&&!stI(c.id)?' · '+esc(c.rar):'';
+const dzLab=id=>{const m=/^([DE]\d+)-\d+$/.exec(id),s=m&&dzSet(EMOF[id]||m[1]);return s&&s.dz?(s.dz.idc%9000===330?s.dz.ser:s.dz.col+' · '+s.dz.ser):''};
+const cLab=c=>{if(stI(c.id))return'Story Booster 01 · '+(c.id[0]==='E'?'anglais':'japonais');if(SDVI[c.id])return idSub(c.id);const d=dzLab(c.id);if(d)return d;if(/^F[BS]/.test(c.id))return idSub(c.id);const k=/^(K[A-Z]|LG)/.test(c.id),s=(k||/_/.test(c.id))&&MS_SETS.find(s=>s.id===c.ext);return s?(k?'':c.id.split('_')[0]+' · ')+s.n:idSub(c.id)},rarT=c=>c.rar&&!stI(c.id)&&(SDVI[c.id]||!/^([DE]\d+-|K[A-Z]|LG)/.test(c.id))?' · '+esc(c.rar):'';
 const verLabel=c=>stI(c.id)?stI(c.id).v:SDVI[c.id]?(SDVI[c.id].st?'Parallèle '+'★'.repeat(SDVI[c.id].st):'Normale'):c.ver==='Normal'?'Normal':'Alt Art'+(c.id.endsWith('ALT2')?' 2':'');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -16095,6 +16233,7 @@ const CSS=`.cs{position:fixed;inset:0;z-index:99999;background:#000;color:#fff;f
 .cs-row button{height:42px;border-radius:12px;border:0;background:var(--ac,#E50914);color:var(--on,#fff);font-weight:700;font-size:15px;padding:0 14px;font-family:inherit}.cs-row button.g{background:rgba(255,255,255,.15);color:#fff}
 .cs-th{width:44px}
 .cs-cands{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.cs-cand{background:none;border:0;color:#fff;text-align:center;font-size:11px;padding:0;font-family:inherit}.cs-cand div{margin-top:3px;line-height:1.2}
+.cs-lks{display:flex;flex-wrap:wrap;justify-content:center;column-gap:18px}.cs-cand span{display:block}
 .cs-h{font-size:15px;font-weight:700;margin-bottom:4px;padding-right:34px}
 .cs-spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:css .8s linear infinite;vertical-align:-2px;margin-right:6px}@keyframes css{to{transform:rotate(360deg)}}
 @media (min-aspect-ratio:6/5) and (max-height:760px),(min-aspect-ratio:3/2){
@@ -16112,9 +16251,9 @@ function ensureCss(){if(document.getElementById('cs-css'))return;const s=documen
 function setClass(c){if(!ov)return;ov.classList.remove('cs_ok','cs_mid','cs_bad');if(c)ov.classList.add('cs_'+c)}
 function flash(){if(!ov)return;ov.classList.remove('cs_flash');void ov.offsetWidth;ov.classList.add('cs_flash')}
 function hint(t){const e=ov&&$q('#cs-hint');if(!e)return;if(e.textContent!==t)e.textContent=t;e.style.display=t?'block':'none'}
-function placeHint(){if(!ov||!gEl)return;const g=gEl.getBoundingClientRect(),h=$q('#cs-hint');if(h)h.style.top=(g.bottom+12)+'px'}
+function placeHint(){if(!ov||!gEl)return;const g=gEl.getBoundingClientRect(),h=$q('#cs-hint');if(h)h.style.top=(g.height?g.bottom+12:74)+'px'}
 function engineUI(){if(!ov)return;const d=$q('#cs-dot'),t=$q('#cs-est');if(!d)return;
- if(Eng.state==='ready'){d.className='cs-dot ok';t.textContent=''}else if(Eng.state==='fail'){d.className='cs-dot ko';t.textContent='moteur indisponible'}
+ if(Eng.state==='ready'){d.className='cs-dot ok';t.textContent=PKS===1?'+ anciennes séries…':''}else if(Eng.state==='fail'){d.className='cs-dot ko';t.textContent='moteur indisponible'}
  else{d.className='cs-dot ld';t.textContent='préparation '+Math.round(Eng.progress*100)+' %'}}
 Eng.onState=engineUI;
 
@@ -16125,10 +16264,10 @@ function mediaEl(kind){ // 'cam' -> <video>, 'photo' -> <img>
  const old=ov.querySelector('#cs-v');const el=kind==='photo'?document.createElement('img'):document.createElement('video');
  el.id='cs-v';if(kind==='photo'){el.className='cs-img';el.alt='Photo à analyser';el.draggable=false}else{el.setAttribute('playsinline','');el.muted=true;el.autoplay=true}
  if(old){old.srcObject=null;old.remove()}ov.insertBefore(el,ov.firstChild);vid=el;return el}
-function stEdAuto(){try{if(X.game==='ms'&&/^[DE]1547$/.test(S.mss||'')&&STE!==S.mss[0]){STE=S.mss[0];setPref('sted',STE)}}catch(_){}}
+function stEdAuto(){try{if(X.game==='ms'&&EDX.test((S.mss||'')+'-1')&&STE!==S.mss[0]){STE=S.mss[0];setPref('sted',STE)}}catch(_){}}
 async function open(opts){
- if(ov)return;opts=opts||{};ensureCss();Eng.urgent=true;Eng.start();stEdAuto();try{sdvPack();oldLoad()}catch(_){}
- Object.assign(st,{video:null,mode:'live',sess:[],ring:[],lock:null,pick:null,thumb:null,lastAn:null,cands:[],manQ:'',manMsg:null,stick:null,free:true,goneSince:0,trackSince:0,chg:0,otherN:0,ocrAcc:{},ocrVar:0,ocrAt:0,qs:null,busy:false,auto:!!pref('auto',false),serie:serDef(),photoMode:!!opts.bitmap,unkR:[],unkT:0,ctx:null,learned:null});
+ if(ov)return;opts=opts||{};ensureCss();Eng.urgent=true;Eng.start();Eng.up();stEdAuto();try{sdvPack();oldLoad()}catch(_){}
+ Object.assign(st,{keep:'',stickF:null,video:null,mode:'live',sess:[],ring:[],lock:null,pick:null,thumb:null,lastAn:null,cands:[],manQ:'',manMsg:null,stick:null,free:true,goneSince:0,trackSince:0,chg:0,otherN:0,ocrAcc:{},ocrVar:0,ocrAt:0,qs:null,busy:false,auto:!!pref('auto',false),serie:serDef(),photoMode:!!opts.bitmap,unkR:[],unkT:0,ctx:null,learned:null});
  ov=document.createElement('div');ov.className='cs'+(opts.bitmap?' cs_ph':'');ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Scanner de cartes');
  ov.innerHTML='<svg class="cs-qd" id="cs-q"><polygon id="cs-poly" points="" style="display:none"/></svg>'
   +'<div class="cs-g" id="cs-g"><i></i><i></i><i></i><i></i></div>'
@@ -16138,7 +16277,7 @@ async function open(opts){
   +'<div class="cs-bar"><button class="cs-bb" data-a="man"><span>⌨️</span>Numéro</button><button class="cs-bb" data-a="shot" id="cs-shotb"><span>📸</span>Photo</button><button class="cs-bb" data-a="gal"><span>🖼️</span>Galerie</button><button class="cs-bb" data-binder><span>📖</span>Page</button><button class="cs-bb" id="cs-auto" data-a="auto" aria-pressed="'+st.auto+'" aria-label="Ajout automatique"><span>⚡</span>Auto</button><button class="cs-bb" data-a="tray" id="cs-trayb"><span>✓</span><b id="cs-n" style="font-weight:600">0 ajoutée</b></button></div>'
   +'<input type="file" id="cs-file" accept="image/*" capture="environment" hidden><input type="file" id="cs-gal" accept="image/*" hidden><input type="file" id="cs-vid" accept="video/*" hidden>';
  document.body.appendChild(ov);alive=true;gEl=$q('#cs-g');svgQ=$q('#cs-poly');mediaEl(opts.bitmap?'photo':'cam');
- ov.addEventListener('click',e=>{e.stopPropagation();onClick(e)});ov.addEventListener('change',onFileChange);vzBind();addEventListener('resize',placeHint);
+ ov.addEventListener('click',e=>{e.stopPropagation();onClick(e)});ov.addEventListener('change',onFileChange);ov.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.closest('[data-ph]')&&i.naturalWidth>i.naturalHeight*1.05){i.style.objectFit='contain';const a=i.closest('.art');if(a)a.style.background='rgba(255,255,255,.07)'}},true);vzBind();addEventListener('resize',placeHint);
  try{history.pushState({cs:1},'')}catch(_){}
  placeHint();engineUI();countUI();
  if(opts.bitmap){showPhoto(opts.bitmap,opts.url);return}
@@ -16201,26 +16340,26 @@ async function step(){const m=viewMap();if(!m)return;const g=guideRect(m);if(g.w
  const roi=grabROI(g),th=thumbOf(roi.img),res=await Eng.analyse(roi.img,roi.guide,{});if(!alive||photo)return;
  st.lastAn={res,roi,m,th};onResult(res,roi,m,th)}
 function onResult(res,roi,m,th){const now=NOW(),conf=res.conf||0,t1=res.top&&res.top[0],s1=t1?t1.s:0,mg=res.margin||0;
- const zm=SC.zmin(Eng.n),z1=res.z||0,present=conf>=.25||(s1>=.38&&mg>=.08&&z1>=zm);
- if(res.rid!=null&&res.stage>=0&&res.det&&conf>=.5&&!(t1&&SC.accepted(s1,mg,z1,Eng.n))&&st.mode!=='added'){st.unkR.push(res.rid);if(st.unkR.length>6)st.unkR.shift();st.unkT=now}
- drawPts(res.det&&conf>=.3?toScreen(res.quad,roi,m):null);
+ const z1=res.z||0,okv=okR(res),sur=okv&&(res.lv||0)>=.2,present=conf>=.25||okv,isStick=id=>!!st.stick&&(id===st.stick||!!(st.stickF&&st.stickF.includes(id))||(!!sdKey(id)&&sdKey(id)===sdKey(st.stick)));
+ if(res.rid!=null&&res.stage>=0&&res.det&&conf>=.5&&!okv&&st.mode!=='added'){st.unkR.push(res.rid);if(st.unkR.length>6)st.unkR.shift();st.unkT=now}
+ drawPts(res.det&&conf>=.3?toScreen(okv&&res.qBest||res.quad,roi,m):null);
  // présence / absence de la carte
  if(present){st.goneSince=0;if(!st.trackSince)st.trackSince=now}else{st.trackSince=0;if(!st.goneSince)st.goneSince=now}
  const goneFor=st.goneSince?now-st.goneSince:0;if(goneFor>500)st.free=true;
- if(t1&&st.stick&&t1.id!==st.stick&&s1>=.5&&mg>=.12)st.free=true;   // une autre carte, très nette, est apparue
+ if(t1&&st.stick&&!isStick(t1.id)&&(Eng.cx?sur:s1>=.5&&mg>=.12))st.free=true;   // une autre carte, très nette, est apparue
  // ---- une carte est déjà affichée : attendre qu'elle parte ----
  if(st.mode==='res'||st.mode==='added'||st.mode==='unk'){
-  const other=!!(t1&&st.lock&&t1.id!==st.lock.id&&!(sdKey(t1.id)&&sdKey(t1.id)===sdKey(st.lock.id))&&s1>=.5&&mg>=.12);st.otherN=other?st.otherN+1:0;
+  const other=!!(t1&&st.lock&&t1.id!==st.lock.id&&!(st.lock.fam&&st.lock.fam.includes(t1.id))&&!(sdKey(t1.id)&&sdKey(t1.id)===sdKey(st.lock.id))&&(Eng.cx?sur:s1>=.5&&mg>=.12));st.otherN=other?st.otherN+1:0;
   st.chg=thumbDiff(st.thumb,th)>26?st.chg+1:0;
   const ask=st.mode==='res'&&!!(st.lock&&st.lock.ask),limit=st.mode==='added'?600:ask?8000:1300;
   if(ask?(goneFor>limit||st.otherN>=2||(present&&st.chg>=8)):(goneFor>limit||st.otherN>=2||st.chg>=4)){rearm();if(present)st.trackSince=now;if(st.mode!=='live')return}
   else return}
  if(st.mode!=='live')return;
  // ---- recherche d'une carte ----
- if(t1){st.ring.push({id:t1.id,s:s1,m:mg,z:z1,tw:res.tw});if(st.ring.length>5)st.ring.shift()}
+ if(t1){st.ring.push({id:t1.id,s:s1,m:mg,z:z1,lv:res.lv===undefined?-1:res.lv,F:res.fam,sis:res.sis});if(st.ring.length>5)st.ring.shift()}
  const lk=decideVisual();
- if(lk&&!(lk.id===st.stick&&!st.free)){setLock(lk.id,isLearned(lk.id)?'learn':'img',lk.s,th,lk.tw);return}
- if(present&&!st.free&&st.stick&&((lk&&lk.id===st.stick)||(t1&&t1.id===st.stick&&s1>=.35))){st.trackSince=now;setClass('');hint('Retire la carte puis place la suivante');return}
+ if(lk&&!(isStick(lk.id)&&!st.free)){if(PKS===1&&Eng.cx&&now-PKT<20000&&rkOf(lk.id)===3&&!sdKey(lk.id)){hint('Je charge les anciennes séries…');st.trackSince=now;return}setLock(lk.id,isLearned(lk.id)?'learn':'img',lk.s,th,lk.F,lk.sis);return}
+ if(present&&!st.free&&st.stick&&((lk&&isStick(lk.id))||(t1&&isStick(t1.id)&&s1>=.35))){st.trackSince=now;setClass('');hint('Retire la carte puis place la suivante');return}
  // ---- indications ----
  if(!present){hint(Eng.ready?'Place la carte dans le cadre':'Préparation du scanner…');setClass('');return}
  setClass('mid');
@@ -16231,10 +16370,9 @@ function onResult(res,roi,m,th){const now=NOW(),conf=res.conf||0,t1=res.top&&res
  else hint(ocrBusy?'Je lis le numéro…':'Je regarde la carte… ne bouge plus');
  maybeOCR(res,m);
  if(now-st.trackSince>(ocrFail?2200:3800)&&(PKS!==1||now-PKT>12000))showUnknown(res)}
-function decideVisual(){const r=st.ring;if(!r.length)return null;const last=r[r.length-1],zm=SC.zmin(Eng.n),zok=(x,e)=>x.z>=zm+e||(x.s>=.62&&x.m>=.14);
- if(!st.auto&&last.s>=.5&&last.m>=.12&&zok(last,.4))return{id:last.id,s:last.s,tw:last.tw};
- const lk=sdKey(last.id)||last.id,same=r.filter(x=>(sdKey(x.id)||x.id)===lk&&x.s>=(st.auto?.4:.35)&&x.m>=.08&&zok(x,st.auto?.2:0));
- if(same.length>=2)return{id:last.id,s:same.reduce((a,x)=>a+x.s,0)/same.length,tw:last.tw};return null}
+const sameF=(a,b)=>a.id===b.id||(!!sdKey(a.id)&&sdKey(a.id)===sdKey(b.id))||!!(a.F&&a.F.some(x=>x.id===b.id))||!!(b.F&&b.F.some(x=>x.id===a.id));
+function decideVisual(){const r=st.ring;if(!r.length)return null;const last=r[r.length-1];if(!st.auto&&last.lv>=.2)return last;
+ const same=r.filter(x=>x.lv>=(st.auto?.05:0)&&sameF(x,last));if(same.length>=2)return{id:last.id,s:same.reduce((a,x)=>a+x.s,0)/same.length,F:last.F,sis:last.sis};return null}
 function rearm(){st.chg=0;st.otherN=0;st.ring=[];st.ocrAcc={};st.trackSince=0;st.lock=null;st.pick=null;
  if(st.mode!=='man'&&st.mode!=='tray'){st.mode='live';panel()}setClass('');hint('Place la carte dans le cadre')}
 
@@ -16244,7 +16382,7 @@ function rearm(){st.chg=0;st.otherN=0;st.ring=[];st.ocrAcc={};st.trackSince=0;st
 async function maybeOCR(res,m){
  if(ocrBusy||ocrFail||photo||st.mode!=='live')return;const now=NOW();
  if(now-st.trackSince<1000||now-st.ocrAt<350)return;
- const t1=res.top&&res.top[0];if(res.conf<.3||(t1&&t1.s>=.4&&SC.accepted(t1.s,res.margin,res.z||0,Eng.n)))return;
+ if(res.conf<.3||res.alt||okR(res))return;
  ocrBusy=true;st.ocrAt=now;
  try{
   const roi=st.lastAn&&st.lastAn.roi;if(!roi){ocrBusy=false;return}
@@ -16257,57 +16395,64 @@ async function maybeOCR(res,m){
  ocrBusy=false}
 
 /* ---------- apprentissage : une carte saisie à la main est mémorisée (sur l'appareil seulement) ---------- */
-const isLearned=id=>Eng.learned.has(STX.test(id)?stJ(id):id)&&!CARDIMG[id];
+const isLearned=id=>Eng.learned.has(lId(id))&&!CARDIMG[id];
 /* quand on passe à la saisie du numéro (ou qu'un numéro est lu) alors qu'une carte inconnue est devant la caméra, on retient ses dernières images */
 function snapCtx(){const here=photo||(st.unkR.length&&(!st.goneSince||NOW()-st.goneSince<800));if(here&&st.unkR.length)st.ctx={rids:st.unkR.slice(-3),t:NOW()}}
 function learnFrom(id){const cx=st.ctx;st.ctx=null;
  if(!cx||!pref('learn',true)||!Eng.ready||CARDIMG[id]||NOW()-cx.t>90000)return;
  if(st.lock&&(st.lock.src==='img'||st.lock.src==='learn'))return;
- Eng.learn(STX.test(id)?stJ(id):id,cx.rids).then(m=>{if(m&&m.ok){st.learned=id;st.unkR=[];if(ov){if(st.mode==='added')panel();else if(st.mode==='man')manUpdate()}learnTab()}}).catch(()=>{})}
+ Eng.learn(lId(id),cx.rids).then(m=>{if(m&&m.ok){st.learned=id;st.unkR=[];if(ov){if(st.mode==='added')panel();else if(st.mode==='man')manUpdate()}learnTab()}}).catch(()=>{})}
 function learnTab(){const el=document.getElementById('sc-learn');if(el&&window.scanLearn){const t=document.createElement('div');t.innerHTML=window.scanLearn();el.replaceWith(t.firstChild)}}
 
 /* ---------- résultat ---------- */
-function setLock(id,src,score,th,tw){
- if(st.video&&st.video.seen.has(id)){st.stick=id;st.free=false;st.ring=[];hint('Déjà ajoutée dans cette vidéo');return}
+function setLock(id,src,score,th,F,sis){
+ const vis=src==='img'||src==='learn',P=vis?famPick(F&&F.length?F:[{id,s:score}]):null;let fam=P?(F&&F.length?F.map(x=>x.id):[id]).concat(sis||[]):null;if(P)id=P.id;
+ if(st.video&&(st.video.seen.has(id)||(fam&&fam.some(x=>st.video.seen.has(x))))){st.stick=id;st.stickF=fam;st.free=false;st.ring=[];hint('Déjà ajoutée dans cette vidéo');return}
  const vs=variantsOf(baseOf(id));let pick=null;
  if(src==='ocr'&&vs.length>1){pick=vs;const an=st.lastAn&&st.lastAn.res;if(an&&an.top){const hit=an.top.find(x=>vs.some(v=>v.id===x.id)&&x.s>=.3);if(hit){id=hit.id;pick=null}}}
-if(tw&&tw.length>1&&(src==='img'||src==='learn')){const p=tw.map(cardOf).filter(Boolean);if(p.length>1)pick=p}
+ if(P&&P.ask&&!st.video){const p=P.ask.map(cardOf).filter(Boolean);if(p.length>1)pick=p}
  const c=cardOf(id)||vs[0];if(!c)return;
- if(src==='img'||src==='learn')st.unkR=[];else if(src==='ocr')snapCtx();
- st.lock={id:c.id,src,score};st.pick=pick;st.thumb=th||st.thumb;st.chg=0;st.otherN=0;st.stick=baseOf(c.id)===c.id?c.id:c.id;st.free=false;st.lastSer=stI(c.id)?'ST01':c.ext;
+ if(vis)st.unkR=[];else if(src==='ocr')snapCtx();
+ st.lock={id:c.id,src,score,fam,alt:P?P.alt.concat(sis||[]).filter(x=>x!==c.id&&cardOf(x)):[]};st.pick=pick;st.thumb=th||st.thumb;st.chg=0;st.otherN=0;st.stick=c.id;st.stickF=fam;st.free=false;st.lastSer=stI(c.id)?'ST01':c.ext;
  try{navigator.vibrate&&navigator.vibrate(35)}catch(_){}try{play('reveal')}catch(_){}
  setClass('ok');hint('');
  if(st.auto&&src==='img'&&!pick){
   if(c.own>0&&SCQ&&!st.video){st.lock.ask=true;st.mode='res';setClass('mid');try{navigator.vibrate&&navigator.vibrate([35,70,35])}catch(_){}panel();return}
   doAdd(c.id,1);return}
  st.mode='res';panel()}
-function showUnknown(res){if(st.mode==='unk'||st.mode!=='live')return;st.mode='unk';st.cands=(res.z||0)>=4.3?(res.top||[]).filter(x=>x.s>=.3).slice(0,3):[];setClass('bad');hint('');panel()}
-function doAdd(id,q,keep){const c=cardOf(id);if(!c)return;if(st.video){st.video.seen.add(id);st.video.n+=q}learnFrom(id);bump('c',q);c.own+=q;for(let i=0;i<q;i++)S.last.unshift(id);save();
+function showUnknown(res){if(st.mode==='unk'||st.mode!=='live')return;st.mode='unk';st.cands=(res.z||0)>=4.3?(res.top||[]).filter((x,i)=>x.s>=.3&&(!i||!x.d)).slice(0,3):[];setClass('bad');hint('');panel()}
+function doAdd(id,q,keep){const c=cardOf(id);if(!c)return;if(st.video){st.video.seen.add(id);((st.lock&&st.lock.fam)||[]).forEach(x=>st.video.seen.add(x));st.video.n+=q}learnFrom(id);bump('c',q);c.own+=q;for(let i=0;i<q;i++)S.last.unshift(id);save();
  st.sess.push({id,q,t:Date.now()});try{play('nice')}catch(_){}flash();
  if(keep){st.manMsg={id};if(st.mode==='man')manUpdate()}
  else{st.mode='added';st.stick=id;st.free=false;if(!st.lock)st.lock={id,src:'man'};setClass('ok');panel()}
  countUI()}
-function undoLast(){const e=st.sess.pop();if(!e)return;if(st.video){st.video.seen.delete(e.id);st.video.n=Math.max(0,st.video.n-e.q)}if(st.learned===e.id){st.learned=null;Eng.unlearn(STX.test(e.id)?stJ(e.id):e.id).then(learnTab).catch(()=>{})}const c=cardOf(e.id);if(c){c.own=Math.max(0,c.own-e.q);for(let i=0;i<e.q;i++){const k=S.last.indexOf(e.id);if(k>=0)S.last.splice(k,1)}save()}
+function undoLast(){const e=st.sess.pop();if(!e)return;if(st.video){st.video.seen.delete(e.id);st.video.n=Math.max(0,st.video.n-e.q)}if(st.learned===e.id){st.learned=null;Eng.unlearn(lId(e.id)).then(learnTab).catch(()=>{})}const c=cardOf(e.id);if(c){c.own=Math.max(0,c.own-e.q);for(let i=0;i<e.q;i++){const k=S.last.indexOf(e.id);if(k>=0)S.last.splice(k,1)}save()}
  st.manMsg=null;if(st.mode==='added'){st.mode='live';st.lock=null;st.ring=[];st.free=false;setClass('');hint('Retire la carte puis place la suivante')}
  panel();countUI();toast('Annulé')}
 function countUI(){if(!ov)return;const n=st.sess.reduce((a,e)=>a+e.q,0),b=$q('#cs-n');if(b)b.textContent=n+' ajoutée'+(n>1?'s':'')}
 
 /* ---------- panneaux ---------- */
-const artH=c=>'<div class="cs-art">'+art(c)+'</div>';
+const artH=c=>'<div class="cs-art" data-ph="'+c.id+'">'+art(c)+'</div>',thH=(c,o)=>'<div class="cs-th" data-ph="'+c.id+'">'+art(o&&!artSrc(c)&&rkOf(c.id)===2?Object.assign({},o,{own:c.own}):c)+'</div>';
 const nmOf=c=>esc(stI(c.id)?stI(c.id).lab:c.name||c.id);
 function resHTML(){const c=cardOf(st.lock.id);if(!c)return'';
- if(st.pick)return'<button class="cs-x" data-a="skip" aria-label="Ignorer">✕</button><div class="cs-h">Quelle version ?</div><div class="cs-sub">'+(sdKey(c.id)?esc(sdKey(c.id))+' existe en plusieurs versions avec le même dessin : choisis celle que tu as.':'Numéro lu : '+esc(baseOf(c.id)))+'</div>'+stEdHTML(c.id)+'<div class="cs-list">'+st.pick.map(v=>'<div class="cs-row"><div class="cs-th">'+art(v)+'</div><div><div class="nm">'+nmOf(v)+'</div><div class="sb">'+esc(verLabel(v))+rarT(v)+' · possédée ×'+v.own+'</div></div><button data-a="addid" data-id="'+v.id+'">+1</button></div>').join('')+'</div>';
+ if(st.pick){const nb=v=>sdKey(v.id)||(/^[DE]\d+-/.test(v.id)?serOf(v.id)+' '+String(v.name||'').replace(/\s*(★+|· version \d+|ALT ?\d*)$/,''):baseOf(v.id).split('_')[0]),same=st.pick.every(v=>nb(v)===nb(st.pick[0])),ser=new Set(st.pick.map(v=>serOf(v.id))).size>1,car=!ser&&!same,old=v=>/^([DE]\d+-|K[A-Z]|LG)/.test(v.id)&&!SDVI[v.id]&&!stI(v.id),im0=st.pick.find(v=>artSrc(v));
+  return'<button class="cs-x" data-a="skip" aria-label="Ignorer">✕</button><div class="cs-h">'+(ser?'Quelle série ?':car?'Quelle carte ?':'Quelle version ?')+'</div><div class="cs-sub">'+(ser?'Ce dessin existe dans plusieurs séries : choisis la tienne. Je prendrai la même pour les cartes suivantes.':car?esc(cLab(c))+' a plusieurs cartes avec ce dessin : regarde le numéro et choisis la tienne.':st.lock.src==='ocr'?'Numéro lu : '+esc(baseOf(c.id)):esc(nb(c).replace(/^[DE]\d+ /,''))+' existe en plusieurs versions avec le même dessin : choisis celle que tu as.')+'</div>'+stEdHTML(c.id)
+   +'<div class="cs-list">'+st.pick.map(v=>{const l=[];if(ser)l.push(nmOf(v));if(!old(v)&&(!ser||SDVI[v.id]||stI(v.id)||v.ver!=='Normal'))l.push(esc(verLabel(v))+rarT(v));l.push('possédée ×'+v.own);return'<div class="cs-row">'+thH(v,im0)+'<div><div class="nm">'+(ser?esc(cLab(v)):nmOf(v))+'</div><div class="sb">'+l.join(' · ')+'</div></div><button data-a="addid" data-id="'+v.id+'" aria-label="Ajouter '+esc(ser?cLab(v):v.name||v.id)+'">+1</button></div>'}).join('')+'</div>'}
  if(st.lock.ask)return'<button class="cs-x" data-a="skip" aria-label="Ne pas ajouter">✕</button><div class="cs-res">'+artH(c)+'<div><div class="cs-nm">'+nmOf(c)+'</div><div class="cs-sub">'+esc(cLab(c))+rarT(c)+(c.ver!=='Normal'&&!SDVI[c.id]?' · '+esc(verLabel(c)):'')+'</div><div class="cs-own cs-dup">Déjà dans ta collection : <b>×'+c.own+'</b></div></div></div>'
   +'<div class="cs-askq">Tu l’as déjà. En ajouter une de plus ?</div>'
   +'<div class="cs-act"><button class="main" data-a="add" data-q="1">Oui, ajouter</button><button class="cs-no" data-a="skip">Non</button></div>'
   +'<div style="text-align:center"><button class="cs-link" data-a="notit">Ce n’est pas la bonne carte</button></div>';
  return'<button class="cs-x" data-a="skip" aria-label="Ignorer">✕</button><div class="cs-res">'+artH(c)+'<div><div class="cs-nm">'+nmOf(c)+'</div><div class="cs-sub">'+esc(cLab(c))+rarT(c)+(c.ver!=='Normal'&&!SDVI[c.id]?' · '+esc(verLabel(c)):'')+'</div><div class="cs-own">Possédée : <b>'+c.own+'</b></div><span class="cs-src">'+(st.lock.src==='img'?'🖼️ reconnue à l’illustration':st.lock.src==='learn'?'🧠 reconnue (déjà mémorisée)':st.lock.src==='ocr'?'🔢 reconnue au numéro':'⌨️ choisie à la main')+'</span></div></div>'+stEdHTML(c.id)
   +'<div class="cs-act"><button class="main" data-a="add" data-q="1">＋1 Ajouter</button><button data-a="add" data-q="2">×2</button><button data-a="more" aria-label="Autres choix">⋯</button></div>'
-  +'<div style="text-align:center"><button class="cs-link" data-a="notit">Ce n’est pas la bonne carte</button></div>'}
+  +'<div class="cs-lks">'+altBtn()+'<button class="cs-link" data-a="notit">Ce n’est pas la bonne carte</button></div>'}
+/* la même image existe ailleurs : changer de série en un geste */
+function altBtn(){const n=st.lock&&st.lock.alt?altIds().length:0;return n?'<button class="cs-link" data-a="swap">Autre série ou version ('+n+')</button>':''}
+function altIds(){const L=st.lock,id=L.id,l=(L.alt||[]).filter(x=>x!==id),b=id.split('_')[0];if(rkOf(id)===1||rkOf(id)===2){msBindInit();for(const c of MS_ALL)if(c.id!==id&&!l.includes(c.id)&&c.id.split('_')[0]===b&&l.length<9)l.push(c.id)}return l}
 function addedHTML(){const e=st.sess[st.sess.length-1];if(!e)return'';const c=cardOf(e.id);if(!c)return'';
  return'<div class="cs-ok"><div class="cs-tick">✓</div><div class="grow"><b>'+nmOf(c)+'</b><div class="cs-sub">'+(e.q>1?'+'+e.q+' · ':'')+'possédée ×'+c.own+' · '+esc(cLab(c))+(st.learned===e.id?' · 🧠 mémorisée':'')+'</div></div><button data-a="undo">Annuler</button><button class="p" data-a="again">＋1</button></div>'}
-function candBtns(l){return l.map(x=>{const c=cardOf(x.id);return c?'<button class="cs-cand" data-a="cand" data-id="'+c.id+'">'+art(c)+'<div>'+esc(stI(c.id)?stI(c.id).lab:idNo(c.id))+'</div></button>':''}).join('')}
-function unkHTML(){return'<button class="cs-x" data-a="skip" aria-label="Fermer">✕</button><div class="cs-h">'+(ocrBusy&&!ocrFail?'<span class="cs-spin"></span>':'')+'Carte non reconnue</div><div class="cs-sub">'+(ocrFail?'Cette carte n’est pas encore dans mes images, et la lecture du numéro est indisponible (hors connexion ?). Saisis son numéro : je la mémoriserai pour la reconnaître ensuite.':'Cette carte n’est pas encore dans mes images. Je tente de lire son numéro, ou saisis-le : je la mémoriserai pour la reconnaître ensuite.')+'</div>'+(OLDX.size>PKN?'':'<div class="cs-sub" style="margin-top:8px">📚 Ancienne série (Carddass, Heroes…) ? Ouvre d’abord sa série dans Collection, puis relance le scanner : je reconnaîtrai ses cartes.</div>')
+const candL=c=>stI(c.id)?stI(c.id).lab:SDVI[c.id]?idNo(c.id):dzLab(c.id)?cLab(c)+' · '+(c.name||''):idNo(c.id);
+function candBtns(l){return l.map(x=>{const c=cardOf(x.id);return c?'<button class="cs-cand" data-a="cand" data-id="'+c.id+'"><span data-ph="'+c.id+'">'+art(c)+'</span><div>'+esc(candL(c))+'</div></button>':''}).join('')}
+function unkHTML(){return'<button class="cs-x" data-a="skip" aria-label="Fermer">✕</button><div class="cs-h">'+(ocrBusy&&!ocrFail?'<span class="cs-spin"></span>':'')+'Carte non reconnue</div><div class="cs-sub">'+(oldAll()?(ocrFail?'Cadre-la bien, sans reflet, et réessaie. Sinon, saisis son numéro : je la mémoriserai pour la reconnaître ensuite.':'Cadre-la bien, sans reflet. Je tente de lire son numéro, ou saisis-le : je la mémoriserai pour la reconnaître ensuite.'):ocrFail?'Cette carte n’est pas encore dans mes images, et la lecture du numéro est indisponible (hors connexion ?). Saisis son numéro : je la mémoriserai pour la reconnaître ensuite.':'Cette carte n’est pas encore dans mes images. Je tente de lire son numéro, ou saisis-le : je la mémoriserai pour la reconnaître ensuite.')+'</div>'+(oldAll()||OLDX.size>PKN?'':'<div class="cs-sub" style="margin-top:8px">📚 Ancienne série (Carddass, Heroes…) ? '+(PKS===1?'Leurs empreintes se téléchargent encore : réessaie dans quelques secondes.':'Vérifie ta connexion et relance le scanner, ou ouvre d’abord sa série dans Collection.')+'</div>')
  +(st.cands.length?'<div class="cs-sub" style="margin-top:10px">Peut-être :</div><div class="cs-cands">'+candBtns(st.cands)+'</div>':'')
  +'<div class="cs-act"><button class="main" data-a="man">⌨️ Saisir le numéro</button></div>'}
 function candsHTML(){const an=st.lastAn&&st.lastAn.res,l=(an&&an.top||[]).slice(0,6);
@@ -16329,15 +16474,15 @@ function manUpdate(){if(!ov)return;const nv=$q('#cs-numv'),sr=$q('#cs-ser'),el=$
  const n=parseInt(st.manQ,10)||0;
  if(!n){el.innerHTML='<div class="cs-sub">Tape les chiffres du numéro (ex. 35). La série se choisit au-dessus.</div>';return}
  msBindInit();const l=isSt(st.serie)?Object.keys(STO).filter(k=>STO[k].n===n).sort((a,b)=>/^ST/.test(STO[b].no)-/^ST/.test(STO[a].no)).map(k=>cardOf(st.serie+k.slice(5))).filter(Boolean):isSd(st.serie)?sdvAll().filter(c=>c.n===n&&SDVI[c.id].pre===st.serie.slice(3)):(dzSet(st.serie)?dzCards(dzSet(st.serie)):cards.concat(MS_ALL)).filter(c=>c.ext===st.serie&&c.n===n);
- el.innerHTML=l.length?l.map(v=>'<div class="cs-row"><div class="cs-th">'+art(v)+'</div><div><div class="nm">'+nmOf(v)+'</div><div class="sb">'+esc(cLab(v))+(SDVI[v.id]||stI(v.id)?'':' · '+esc(verLabel(v)))+rarT(v)+' · ×'+v.own+'</div></div><button data-a="addman" data-id="'+v.id+'">+1</button></div>').join(''):'<div class="cs-sub">Aucune carte '+esc(serPre(st.serie))+String(n).padStart(3,'0')+' dans la liste.</div>'}
+ el.innerHTML=l.length?l.map(v=>'<div class="cs-row">'+thH(v)+'<div><div class="nm">'+nmOf(v)+'</div><div class="sb">'+esc(cLab(v))+(SDVI[v.id]||stI(v.id)||/^([DE]\d+-|K[A-Z]|LG)/.test(v.id)?'':' · '+esc(verLabel(v)))+rarT(v)+' · ×'+v.own+'</div></div><button data-a="addman" data-id="'+v.id+'">+1</button></div>').join(''):'<div class="cs-sub">Aucune carte '+esc(serPre(st.serie))+String(n).padStart(3,'0')+' dans la liste.</div>';scPhs(l.slice(0,8).map(v=>v.id))}
 function manKey(d){if(st.manQ.length>=(dzSet(st.serie)&&dzSet(st.serie).dz.n>999?4:3))st.manQ='';st.manQ+=d;st.manMsg=null;manUpdate()}
 function manDel(){st.manQ=st.manQ.slice(0,-1);manUpdate()}
 function trayHTML(){const g=new Map();st.sess.forEach(e=>g.set(e.id,(g.get(e.id)||0)+e.q));
- const rows=[...g.entries()].reverse().map(([id,q])=>{const c=cardOf(id);return c?'<div class="cs-row"><div class="cs-th">'+art(c)+'</div><div><div class="nm">'+nmOf(c)+'</div><div class="sb">'+esc(cLab(c))+' · ajoutée ×'+q+' · total ×'+c.own+'</div></div><button class="g" data-a="rm" data-id="'+id+'" aria-label="Retirer un exemplaire">−1</button></div>':''}).join('');
+ const rows=[...g.entries()].reverse().map(([id,q])=>{const c=cardOf(id);return c?'<div class="cs-row">'+thH(c)+'<div><div class="nm">'+nmOf(c)+'</div><div class="sb">'+esc(cLab(c))+' · ajoutée ×'+q+' · total ×'+c.own+'</div></div><button class="g" data-a="rm" data-id="'+id+'" aria-label="Retirer un exemplaire">−1</button></div>':''}).join('');
  return'<button class="cs-x" data-a="back" aria-label="Fermer">✕</button><div class="cs-h">Ajoutées pendant ce scan</div>'+(rows?'<div class="cs-list">'+rows+'</div>':'<div class="cs-sub">Rien pour l’instant. Cadre une carte ou saisis son numéro.</div>')}
 function panel(){if(!ov)return;const p=$q('#cs-panel');if(!p)return;let h='';
  if(st.mode==='res')h=resHTML();else if(st.mode==='added')h=addedHTML();else if(st.mode==='unk')h=unkHTML();else if(st.mode==='cands')h=candsHTML();else if(st.mode==='man')h=manHTML();else if(st.mode==='tray')h=trayHTML();
- p.innerHTML=h?'<div class="cs-card">'+h+'</div>':'';ov.classList.toggle('cs_ask',st.mode==='res'&&!!(st.lock&&st.lock.ask));
+ p.innerHTML=h?'<div class="cs-card">'+h+'</div>':'';scPhs([...new Set([...p.querySelectorAll('[data-ph]')].map(e=>e.dataset.ph))]);ov.classList.toggle('cs_ask',st.mode==='res'&&!!(st.lock&&st.lock.ask));
  if(st.mode==='man')manUpdate();
  for(const b of ov.querySelectorAll('.cs-bb')){if(b.dataset.a==='man')b.setAttribute('aria-pressed',String(st.mode==='man'));if(b.dataset.a==='tray')b.setAttribute('aria-pressed',String(st.mode==='tray'))}
  if(st.photoMode||st.video){const b=$q('#cs-shotb');if(b){b.dataset.a='cam';b.innerHTML='<span>📷</span>Caméra'}}else{const b=$q('#cs-shotb');if(b&&b.dataset.a==='cam'){b.dataset.a='shot';b.innerHTML='<span>📸</span>Photo'}}}
@@ -16362,13 +16507,14 @@ function onClick(e){const t=e.target.closest('[data-a]');if(!t)return;const a=t.
  else if(a==='dig')manKey(t.dataset.d);
  else if(a==='del')manDel();
  else if(a==='add'){if(st.lock)doAdd(st.lock.id,+t.dataset.q||1)}
- else if(a==='addid'){doAdd(t.dataset.id,1)}
+ else if(a==='addid'){const id=t.dataset.id;if(st.pick&&new Set(st.pick.map(v=>serOf(v.id))).size>1)st.keep=serOf(id);if(st.lock)st.lock.id=id;doAdd(id,1)}
+ else if(a==='swap'){const l=[st.lock.id].concat(altIds()).map(cardOf).filter(Boolean);if(l.length>1){st.pick=l;panel()}}
  else if(a==='addman'){const id=t.dataset.id;st.lastSer=cardOf(id).ext;st.manQ='';doAdd(id,1,true)}
  else if(a==='again'){const e0=st.sess[st.sess.length-1];if(e0)doAdd(e0.id,1,st.mode==='man')}
  else if(a==='undo')undoLast();
  else if(a==='skip')leaveOverlayPanel();
- else if(a==='notit'||a==='more'){if(a==='notit'&&st.lock&&st.lock.src==='learn'){const id=st.lock.id;Eng.unlearn(STX.test(id)?stJ(id):id).then(learnTab).catch(()=>{});toast('Compris : je l’oublie')}st.mode='cands';panel()}
- else if(a==='cand'){const c=cardOf(t.dataset.id);if(c){st.lock={id:c.id,src:'man'};st.pick=null;st.stick=c.id;st.free=false;st.mode='res';panel()}}
+ else if(a==='notit'||a==='more'){if(a==='notit'&&st.lock&&st.lock.src==='learn'){const id=st.lock.id;Eng.unlearn(lId(id)).then(learnTab).catch(()=>{});toast('Compris : je l’oublie')}st.mode='cands';panel()}
+ else if(a==='cand'){const c=cardOf(t.dataset.id);if(c){const an=st.lastAn&&st.lastAn.res,F=an&&an.fam&&an.fam[0].id===c.id?an.fam.map(x=>x.id).concat(an.sis||[]):null;st.lock={id:c.id,src:'man',fam:F,alt:F?F.filter(x=>x!==c.id&&cardOf(x)):[]};st.pick=null;st.stick=c.id;st.stickF=F;st.free=false;st.mode='res';panel()}}
  else if(a==='rm'){const id=t.dataset.id,k=st.sess.map(x=>x.id).lastIndexOf(id),c=cardOf(id);if(k>=0&&c){const e0=st.sess[k];e0.q--;c.own=Math.max(0,c.own-1);const j=S.last.indexOf(id);if(j>=0)S.last.splice(j,1);if(e0.q<=0)st.sess.splice(k,1);save();countUI();panel()}}}
 function onFileChange(e){const i=e.target;if(i&&i.id==='cs-vid'){const f=i.files&&i.files[0];i.value='';fromVideo(f);return}if(i&&(i.id==='cs-file'||i.id==='cs-gal')){const f=i.files&&i.files[0];i.value='';fromFile(f)}}
 /* ---------- vidéo : on lit un film de tes cartes, chaque carte n'est ajoutée qu'une seule fois ---------- */
@@ -16423,16 +16569,18 @@ async function evalPhoto(src,W,H){const out=[];
  det.sort((a,b)=>b.conf-a.conf);const used=[];
  for(const d of det){if(used.length>=3)break;const c=d.quad.reduce((a,p)=>[a[0]+p[0]/4,a[1]+p[1]/4],[0,0]),cxy=[d.roi.x0+c[0]/d.roi.s,d.roi.y0+c[1]/d.roi.s];
   if(used.some(u=>Math.hypot(u[0]-cxy[0],u[1]-cxy[1])<Math.min(W,H)*.06))continue;used.push(cxy);
-  const roi=grabROI(d.g,src),r=await Eng.analyse(roi.img,roi.guide,{wide:true,full:true});if(!alive)return out;out.push({r,roi,g:d.g,tag:'det'})}
+  const roi=grabROI(d.g,src),r=await Eng.analyse(roi.img,roi.guide,{wide:true,full:true});if(!alive)return out;out.push({r,roi,g:d.g,tag:'det'});if(Eng.cx&&okR(r)&&(r.lv||0)>=.2)return out}
+ // (c) carte posée en largeur ou vignette carrée : cadres centrés
+ if(Eng.cx&&!out.some(e=>okR(e.r)))for(const f of [.88,.7,.54]){const gh=Math.min(H*f,W*1.4*f/.7),gw=gh*5/7;if(gw>W*1.05)continue;const g={x:W/2-gw/2,y:H/2-gh/2,w:gw,h:gh,vw:W,vh:H},roi=grabROI(g,src),r=await Eng.analyse(roi.img,roi.guide,{wide:true,full:true});if(!alive)return out;out.push({r,roi,g,tag:'det'});if(okR(r)&&(r.lv||0)>=.1)break}
  return out}
-function bestOf(list){let b=null;for(const e of list){const t=e.r.top&&e.r.top[0];if(!t)continue;if(!b||(e.r.z||0)>(b.r.z||0))b=e}return b}
+function bestOf(list){const v=e=>Eng.cx?e.r.top[0].s+1.36*e.r.margin+(e.r.z||0)/64-(e.r.alt?.25:0):e.r.z||0;let b=null;for(const e of list){if(!(e.r.top&&e.r.top[0]))continue;if(!b||v(e)>v(b))b=e}return b}
 async function photoRun(){let me=photo;
  try{
   let n=0;while((!Eng.ready||OLDBUSY)&&Eng.state!=='fail'&&n++<600&&alive&&photo===me){hint('Préparation du scanner… '+Math.round(Eng.progress*100)+' %');await sleep(100)}
   if(!alive||photo!==me)return;
   let W=photo.width,H=photo.height,src=photo,list=Eng.ready?await evalPhoto(src,W,H):[];if(!alive||photo!==me)return;
-  let b=bestOf(list);const okE=e=>{const t=e&&e.r.top&&e.r.top[0];return!!t&&SC.accepted(t.s,e.r.margin,e.r.z||0,Eng.n)};
-  if(Eng.ready&&!okE(b)&&PKP){hint('Encore un instant…');await pkWait(15000);if(!alive||photo!==me)return;if(PKS===2){list=await evalPhoto(src,W,H);if(!alive||photo!==me)return;b=bestOf(list)}}
+  let b=bestOf(list);const okE=e=>!!e&&okR(e.r);
+  if(Eng.ready&&PKP&&(!okE(b)||(Eng.cx&&rkOf(b.r.top[0].id)===3&&!sdKey(b.r.top[0].id)))){hint(Eng.cx?'Je charge les anciennes séries…':'Encore un instant…');await pkWait(25000);if(!alive||photo!==me)return;if(PKS===2){list=await evalPhoto(src,W,H);if(!alive||photo!==me)return;b=bestOf(list)}}
   // carte couchée sur le côté ? on essaie à 90° dans les deux sens
   if(Eng.ready&&!okE(b)&&W>H*1.05){
    const W0=photo.width,H0=photo.height;
@@ -16440,12 +16588,12 @@ async function photoRun(){let me=photo;
     if(b2&&(!b||(okE(b2)&&!okE(b))||(okE(b2)===okE(b)&&(b2.r.z||0)>(b.r.z||0)))){b=b2;src=rc;W=rc.width;H=rc.height}if(okE(b))break}
    if(src!==photo){const el=vid;try{el.src=src.toDataURL('image/jpeg',.85)}catch(_){}photo=src;me=photo;/* l'image affichée = l'image tournée */}}
   const r=b&&b.r;st.lastAn=r?{res:r,roi:b.roi,m:viewMap(),th:null}:null;
-  if(r&&r.det&&b.tag==='det'){const m=viewMap();if(m)drawPts(toScreen(r.det.quad,b.roi,m))}
+  if(r&&r.det&&b.tag==='det'){const m=viewMap();if(m)drawPts(toScreen(okR(r)&&r.qBest||r.det.quad,b.roi,m))}
   const t1=r&&r.top&&r.top[0];
-  if(t1&&SC.accepted(t1.s,r.margin,r.z||0,Eng.n)){st.cands=[];setLock(t1.id,isLearned(t1.id)?'learn':'img',t1.s,null,r.tw);return}
+  if(t1&&okR(r)){st.cands=[];setLock(t1.id,isLearned(t1.id)?'learn':'img',t1.s,null,r.fam,r.sis);return}
   if(r&&r.rid!=null&&(b.tag==='full'||(r.det&&r.conf>=.5))){st.unkR=[r.rid];st.unkT=NOW()}
   // sinon : « carte non reconnue » s'affiche vite (saisie du numéro possible) pendant que je tente de lire le numéro en arrière-plan
-  st.cands=(r&&(r.z||0)>=4.3?r.top||[]:[]).filter(x=>x.s>=.3).slice(0,3);
+  st.cands=(r&&(r.z||0)>=4.3?r.top||[]:[]).filter((x,i)=>x.s>=.3&&(!i||!x.d)).slice(0,3);
   const showUnk=()=>{if(alive&&photo===me&&st.mode==='live'){st.mode='unk';setClass('bad');hint('');panel()}};
   if(!ocrFail&&b){hint('Lecture du numéro…');ocrBusy=true;const tu=setTimeout(showUnk,4000);
    try{const qs=hy=>b.tag==='full'?[[W*.004,H*.004],[W*.996,H*.004],[W*.996,H*.996],[W*.004,H*.996]]:(r.det?ocrQuad(r.det.quad,hy):r.quad).map(([x,y])=>[b.roi.x0+x/b.roi.s,b.roi.y0+y/b.roi.s]);
@@ -16460,15 +16608,15 @@ async function photoRun(){let me=photo;
 const BGR=[['2x2',2,2],['3x3',3,3],['3x4',3,4],['4x3',4,3]];let bov=null,bGen=0;
 function bClose(){bGen++;if(bov){bov.remove();bov=null}}
 function bCss(){if(document.getElementById('bn-css'))return;const e=document.createElement('style');e.id='bn-css';
- e.textContent=`.bn{position:fixed;inset:0;z-index:99999;background:var(--bg);color:var(--tx);display:flex;flex-direction:column;font-family:var(--fb);padding-top:env(safe-area-inset-top,0px)}.bn-t{flex:none;display:flex;align-items:center;gap:10px;padding:10px 12px}.bn-t b{flex:1;font:400 20px var(--fd)}.bn-t button{width:42px;height:42px;border-radius:12px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);font-size:18px}.bn-g{flex:none;display:flex;gap:6px;padding:0 12px 8px}.bn-g button{flex:1;padding:9px 0;border-radius:10px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);font:inherit;font-size:13px}.bn-g button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}.bn-s{flex:none;padding:0 12px 8px;font-size:13px;color:var(--mu)}.bn-l{flex:1;overflow:auto;padding:0 12px 12px;display:grid;gap:8px;align-content:start}.bn-c{position:relative;border:2px solid var(--ln);border-radius:10px;background:var(--sf);padding:0;color:var(--tx);font:inherit;text-align:left;overflow:hidden}.bn-c img{display:block;width:100%;aspect-ratio:5/7;object-fit:cover}.bn-c div{padding:4px 6px 6px;font-size:11px;line-height:1.25}.bn-c div b{display:block;font-size:12px}.bn-c[aria-pressed=true]{border-color:var(--ok)}.bn-c[aria-pressed=true]::after{content:"✓";position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:var(--ok);color:#000;font-weight:700;display:flex;align-items:center;justify-content:center}.bn-c.no img{opacity:.5}.bn-c:disabled{opacity:.55}.bn-f{flex:none;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--ln);background:var(--bg)}`;
+ e.textContent=`.bn{position:fixed;inset:0;z-index:99999;background:var(--bg);color:var(--tx);display:flex;flex-direction:column;font-family:var(--fb);padding-top:env(safe-area-inset-top,0px)}.bn-t{flex:none;display:flex;align-items:center;gap:10px;padding:10px 12px}.bn-t b{flex:1;font:400 20px var(--fd)}.bn-t button{width:42px;height:42px;border-radius:12px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);font-size:18px}.bn-g{flex:none;display:flex;gap:6px;padding:0 12px 8px}.bn-g button{flex:1;padding:9px 0;border-radius:10px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);font:inherit;font-size:13px}.bn-g button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}.bn-s{flex:none;padding:0 12px 8px;font-size:13px;color:var(--mu)}.bn-l{flex:1;overflow:auto;padding:0 12px 12px;display:grid;gap:8px;align-content:start}.bn-c{position:relative;border:2px solid var(--ln);border-radius:10px;background:var(--sf);padding:0;color:var(--tx);font:inherit;text-align:left;overflow:hidden}.bn-c img{display:block;width:100%;aspect-ratio:5/7;object-fit:cover}.bn-c div{padding:4px 6px 6px;font-size:11px;line-height:1.25}.bn-c div b{display:block;font-size:12px}.bn-c[aria-pressed=true]{border-color:var(--ok)}.bn-c[aria-pressed=true]::after{content:"✓";position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:var(--ok);color:#000;font-weight:700;display:flex;align-items:center;justify-content:center}.bn-c.no img{opacity:.5}.bn-c:disabled{opacity:.55}.bn-w{min-width:0;display:flex;flex-direction:column;gap:4px}.bn-w .bn-c{width:100%}.bn-sel{width:100%;min-height:38px;border:1px solid var(--ln);border-radius:9px;background:var(--sf);color:var(--tx);font:inherit;font-size:12px;padding:0 4px;text-overflow:ellipsis}.bn-f{flex:none;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--ln);background:var(--bg)}`;
  document.head.appendChild(e)}
 async function binderFile(f){if(!f)return;let bmp;
  try{bmp=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(_){try{bmp=await createImageBitmap(f)}catch(e2){toast('Photo illisible');return}}
- bCss();bClose();Eng.urgent=true;Eng.start();stEdAuto();try{sdvPack();oldLoad()}catch(_){}
+ bCss();bClose();Eng.urgent=true;Eng.start();Eng.up();stEdAuto();try{sdvPack();oldLoad()}catch(_){}
  const g=BGR.find(x=>x[0]===(bmp.width>bmp.height*1.1?'4x3':'3x3'));
  bov=document.createElement('div');bov.className='bn';bov.setAttribute('role','dialog');bov.setAttribute('aria-label','Page de classeur');
  bov.innerHTML='<div class="bn-t"><button data-b="x" aria-label="Fermer">✕</button><b>Page de classeur</b></div><div class="bn-g">'+BGR.map(x=>'<button data-b="g" data-g="'+x[0]+'" aria-pressed="'+(x===g)+'">'+x[1]+'×'+x[2]+'</button>').join('')+'</div><div class="bn-s" id="bn-s"></div><div class="bn-l" id="bn-l"></div><div class="bn-f"><button class="btn" id="bn-add" data-b="add" disabled>Ajouter</button></div>';
- document.body.appendChild(bov);bov._bmp=bmp;bov.addEventListener('click',onBn);bScan(g)}
+ document.body.appendChild(bov);bov._bmp=bmp;bov.addEventListener('click',onBn);bov.addEventListener('change',onBnSel);st.keep='';bScan(g)}
 function bUpd(){if(!bov)return;const n=bov.querySelectorAll('.bn-c[aria-pressed=true]').length,b=bov.querySelector('#bn-add');b.disabled=!n;b.textContent=n?'Ajouter '+n+' carte'+(n>1?'s':''):'Ajouter'}
 function onBn(e){const t=e.target.closest('[data-b]');if(!t||!bov)return;const a=t.dataset.b;
  if(a==='x')bClose();
@@ -16476,25 +16624,33 @@ function onBn(e){const t=e.target.closest('[data-b]');if(!t||!bov)return;const a
  else if(a==='c'&&t.dataset.id){t.setAttribute('aria-pressed',String(t.getAttribute('aria-pressed')!=='true'));bUpd()}
  else if(a==='add'){let n=0;for(const b of bov.querySelectorAll('.bn-c[aria-pressed=true]')){const c=cardOf(b.dataset.id);if(!c)continue;bump('c',1);c.own+=1;S.last.unshift(c.id);(st.sess=st.sess||[]).push({id:c.id,q:1,t:Date.now()});n++}
   if(n){save();try{play('nice')}catch(_){}}bClose();toast(n+' carte'+(n>1?'s ajoutées':' ajoutée'));try{render()}catch(_){}}}
+const bLab=(b,c)=>{const e=b.querySelector('div');e.innerHTML='<b>'+(b._ok?'':'Peut-être : ')+nmOf(c)+'</b>'+esc(cLab(c))};
+/* une série choisie dans une case vaut pour les autres cases où elle est possible (sauf celles déjà corrigées à la main) */
+function onBnSel(e){const s=e.target.closest('.bn-sel');if(!s||!bov)return;s._m=1;bSerie(serOf(s.value),s)}
+function bSerie(k,only){for(const s of bov.querySelectorAll('.bn-sel')){const o=s===only?s.value:!s._m&&[...s.options].map(x=>x.value).find(id=>serOf(id)===k);if(!o)continue;s.value=o;const b=s.parentNode.querySelector('.bn-c'),c=cardOf(o);if(c){b.dataset.id=o;bLab(b,c)}}}
 async function bScan(g){const me=++bGen,bmp=bov._bmp,cols=g[1],rows=g[2],W=bmp.width,H=bmp.height,L=bov.querySelector('#bn-l'),T=bov.querySelector('#bn-s');
  L.style.gridTemplateColumns='repeat('+cols+',1fr)';L.innerHTML='';bUpd();
  let n=0;while(!Eng.ready&&Eng.state!=='fail'&&n++<600&&me===bGen&&bov){T.textContent='Préparation du scanner… '+Math.round(Eng.progress*100)+' %';await sleep(100)}
  if(me!==bGen||!bov)return;if(!Eng.ready){T.textContent='Scanner indisponible pour le moment.';return}
- if(PKP){await pkWait(9000);if(me!==bGen||!bov)return}for(let k=0;OLDBUSY&&k<80&&me===bGen&&bov;k++)await sleep(100);if(me!==bGen||!bov)return;
+ if(PKP){T.textContent='Je charge les anciennes séries…';await pkWait(25000);if(me!==bGen||!bov)return}for(let k=0;OLDBUSY&&k<80&&me===bGen&&bov;k++)await sleep(100);if(me!==bGen||!bov)return;
  const cw=W/cols,ch=H/rows;let ok=0;
  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
   if(me!==bGen||!bov)return;T.textContent='Analyse… '+(j*cols+i+1)+' / '+cols*rows;
   const gh=Math.min(ch*.94,cw*.94*7/5),gw=gh*5/7,x=i*cw+(cw-gw)/2,y=j*ch+(ch-gh)/2,
    s=Math.min(1,440/Math.max(gw,gh)),rw=Math.max(16,Math.round(gw*s)),rh=Math.max(16,Math.round(gh*s)),im=shrink(bmp,x,y,gw,gh,rw,rh),ins=Math.min(rw,rh)*.004,
    q=[[ins,ins],[rw-ins,ins],[rw-ins,rh-ins],[ins,rh-ins]];
-  let r=null;try{r=await Eng.analyse({w:rw,h:rh,d:im.data},{cx:rw/2,cy:rh/2,gw:rw,gh:rh},{wide:true,full:true,forceQuad:q})}catch(_){}
+  let r=null;try{r=await Eng.analyse({w:rw,h:rh,d:im.data},{cx:rw/2,cy:rh/2,gw:rw,gh:rh},{wide:true,full:true,forceQuad:q,cell:true})}catch(_){}
   if(me!==bGen||!bov)return;
-  const t=r&&r.top&&r.top[0],good=!!t&&SC.accepted(t.s,r.margin,r.z||0,Eng.n),c=t&&cardOf(t.id),cand=!!c&&(good||t.s>=.3);
+  const t=r&&r.top&&r.top[0],good=okR(r),P=good?famPick(r.fam&&r.fam.length?r.fam:[t]):null,c=t&&cardOf(P?P.id:t.id),cand=!!c&&(good||(Eng.cx?t.s>=.42&&r.margin>=.03&&r.z>=4.8:t.s>=.3)),sib=P&&c?(P.ask||[]).concat(P.alt.filter(x=>!(P.ask||[]).includes(x)),r.sis||[]).map(cardOf).filter(Boolean):[];
   const cv=document.createElement('canvas');cv.width=100;cv.height=140;cv.getContext('2d').drawImage(bmp,x,y,gw,gh,0,0,100,140);
   const b=document.createElement('button');b.type='button';b.className='bn-c'+(good?'':' no');b.dataset.b='c';
-  b.innerHTML='<img alt="" src="'+cv.toDataURL('image/jpeg',.7)+'"><div><b>'+(cand?(good?'':'Peut-être : ')+nmOf(c):'Non reconnue')+'</b>'+(cand?esc(cLab(c)):'—')+'</div>';
+  b._ok=good;b.innerHTML='<img alt="" src="'+cv.toDataURL('image/jpeg',.7)+'"><div><b>Non reconnue</b>—</div>';if(cand)bLab(b,c);
   if(cand){b.dataset.id=c.id;b.setAttribute('aria-pressed',String(good));if(good)ok++}else b.disabled=true;
-  L.appendChild(b);bUpd()}
+  const w=document.createElement('div');w.className='bn-w';w.appendChild(b);
+  if(sib.length>1||(sib.length===1&&sib[0].id!==c.id)){const s=document.createElement('select');s.className='bn-sel';s.setAttribute('aria-label','Série de cette carte');const l=sib.some(x=>x.id===c.id)?sib:[c].concat(sib);s.innerHTML=l.map(x=>'<option value="'+x.id+'"'+(x.id===c.id?' selected':'')+'>'+esc(cLab(x))+(SDVI[x.id]||stI(x.id)||x.ver!=='Normal'?' · '+esc(verLabel(x)):'')+'</option>').join('');if(P.ask)s._q=1;w.appendChild(s)}
+  L.appendChild(w);bUpd()}
+ /* cases à départager : la série la plus présente sur la page l'emporte */
+ {const n={};for(const s of L.querySelectorAll('.bn-sel'))if(s._q)for(const k of new Set([...s.options].map(o=>serOf(o.value))))n[k]=(n[k]||0)+1;const k=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];if(k&&n[k]>1)for(const s of L.querySelectorAll('.bn-sel'))if(s._q&&!s._m){const o=[...s.options].map(x=>x.value).find(id=>serOf(id)===k);if(o){s.value=o;const b=s.parentNode.querySelector('.bn-c'),c=cardOf(o);if(c){b.dataset.id=o;bLab(b,c)}}}}
  T.textContent=ok+' carte'+(ok>1?'s reconnues':' reconnue')+' sur '+cols*rows+' · touche une case pour corriger la sélection'}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-binder]');if(!t)return;e.stopPropagation();e.preventDefault();let i=document.getElementById('binfile');if(!i){i=document.createElement('input');i.type='file';i.id='binfile';i.accept='image/*';i.setAttribute('capture','environment');i.style.display='none';document.body.appendChild(i)}i.click()},true);
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='binfile'){const f=e.target.files[0];e.target.value='';binderFile(f)}},true);
@@ -16506,7 +16662,7 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='camfile'){con
 window.__scLearnN=()=>Eng.learned.size;
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-sclear]');if(!t)return;e.preventDefault();e.stopPropagation();
  if(confirm('Oublier les '+Eng.learned.size+' cartes mémorisées par le scanner ?'))Eng.unlearnAll().then(()=>{learnTab();toast('Scanner réinitialisé')}).catch(()=>toast('Impossible pour le moment'))},true);
-window.__sc={SC,Eng,sdvPack,sdTwins,setLock,stI,stE,stEdSet,STC,STO,STW,get pks(){return PKS},isLearned,snapCtx,learnFrom,evalPhoto,rotated,bestOf,open,close,st,ocrParse,numberImage,ocrPrep,ocrRead,NZ,OCRV,fromFile,getState:()=>({mode:st.mode,lock:st.lock,sess:st.sess,eng:Eng.state,auto:st.auto,stick:st.stick,free:st.free,photo:!!photo})};
+window.__sc={SC,Eng,sdvPack,sdTwins,famPick,okR,scPh,cLab,serOf,rkOf,setLock,stI,stE,stEdSet,STC,STO,STW,get pks(){return PKS},isLearned,snapCtx,learnFrom,evalPhoto,rotated,bestOf,open,close,st,ocrParse,numberImage,ocrPrep,ocrRead,NZ,OCRV,fromFile,getState:()=>({mode:st.mode,lock:st.lock,sess:st.sess,eng:Eng.state,auto:st.auto,stick:st.stick,free:st.free,photo:!!photo})};
 
 })();
 </script><script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script><script>
@@ -16529,6 +16685,7 @@ const TG={n:'Nouveau',a:'Amélioré',c:'Corrigé'};
 
 /* ---------- le journal : une entrée par version (la plus récente en haut) ---------- */
 const MJV=[
+{"v": 222, "d": "2026-12-29", "it": [["n", "📷", "Le scanner connaît toutes les séries", "57 700 cartes reconnues sans rien ouvrir avant : Carddass, Super Battle, PP Card, Heroes, Divers, promos, avant-premières… Si le dessin existe dans plusieurs séries, choisis la tienne : le scanner la garde pour les cartes suivantes.", "coll"], ["n", "🔄", "Cartes en largeur, à l’envers, vignettes carrées", "Pose la carte comme tu veux dans le cadre, le scanner la reconnaît quand même. Il est aussi deux fois plus rapide.", "coll"], ["c", "🖼️", "Anciennes cartes plus légères", "Une photo d’ancienne carte se charge seule, sans télécharger toute sa série.", "home"]]},
 {"v": 221, "d": "2026-12-28", "it": [["n", "📷", "ST01 dans le scanner", "Les cartes du Story Booster 01 (ST01) sont reconnues toutes seules, en japonais ou en anglais. Tu peux aussi taper leur numéro.", "coll"], ["n", "💶", "Vends les cartes de ton stock", "Carnet de ventes, onglet Stock : chaque carte, lot ou article a un bouton « Vendre » et un bouton « Mettre en vente ». Ton argent, ton bénéfice et ton stock se mettent à jour tout seuls.", "trade"]]},
 {"v": 220, "d": "2026-12-28", "it": [["n", "🃏", "Super Divers : vrais numéros et scanner", "Les cartes Super Divers (Part 1 à 11, packs AP, promos) ont leur vrai numéro, leur nom et leur rareté. Tape SDV6-024 dans la recherche, ou scanne ta carte : elle est reconnue tout de suite, sans ouvrir la série avant. Merci raydenxxx !", "coll"], ["f", "💬", "Cartes Super Divers dans le chat", "Les classeurs partagés montrent les photos des anciennes séries, et un numéro comme SDV6-024 écrit dans un message affiche la carte.", "chat"]]},
 {"v": 219, "d": "2026-12-22", "it": [["n","🎁","Un display virtuel offert à tout le monde","Sur l’accueil, touche « Récupérer mon cadeau » : tu gagnes 24 boosters virtuels à ouvrir, en plus de ton display de la semaine. À récupérer jusqu’au 31 décembre.","home"]]},

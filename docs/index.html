@@ -5540,7 +5540,7 @@ function finCalc(inp){const sales=inp.sales||[],buys=inp.buys||[],exp=inp.exp||[
   ledger,issues,checks,
   nSales:sales.length,nUnknown:nUnk,unknownCA:finR2(unkCA),dup,dupBuy,dupSale,warn}}
 /* ===== FIN-CALC:END ===== */
-const mkX=v=>({fav:v.fav||{},sell:v.sell||{},sales:v.sales||[],upg:v.upg||{},act:v.act||{},buys:v.buys||[],exp:finMigExp(v.exp),fin:finNorm(v.fin,v.exp),bud:v.bud||0,duel:v.duel||{w:0,l:0,d:0},trash:v.trash||[],opened:v.opened||{},adj:v.adj&&typeof v.adj==='object'&&!Array.isArray(v.adj)?v.adj:{},soon:v.soon||[],added:v.added||{},cd:v.cd&&typeof v.cd==='object'?v.cd:{},db:dbNorm(v.db),al:alNorm(v.al),pp:ppNorm(v.pp),tour:tourNorm(v.tour),ms:msNorm(v.ms),msd:msdNorm(v.msd),game:v.game==='ms'?'ms':'fw',en:v.en&&typeof v.en==='object'&&!Array.isArray(v.en)?v.en:{},ens:v.ens&&typeof v.ens==='object'&&!Array.isArray(v.ens)?v.ens:{},fwed:v.fwed==='en'?'en':'jp',msen:v.msen&&typeof v.msen==='object'&&!Array.isArray(v.msen)?v.msen:{},msed:v.msed==='en'?'en':'fr',shc:v.shc&&typeof v.shc==='object'&&!Array.isArray(v.shc)?v.shc:{},gr:v.gr&&typeof v.gr==='object'&&!Array.isArray(v.gr)?v.gr:{},adv:v.adv&&typeof v.adv==='object'&&!Array.isArray(v.adv)&&v.adv.o&&typeof v.adv.o==='object'?{y:+v.adv.y||0,o:v.adv.o}:undefined,cdb:v.cdb&&typeof v.cdb==='object'&&!Array.isArray(v.cdb)?v.cdb:{},gfts:v.gfts&&typeof v.gfts==='object'&&!Array.isArray(v.gfts)?v.gfts:{},refok:v.refok?1:0,refs:Array.isArray(v.refs)?v.refs:[],refby:typeof v.refby==='string'?v.refby:'',shcd:v.shcd?1:0,wn:Array.isArray(v.wn)?v.wn.filter(x=>x&&typeof x==='object').slice(0,100):[],wnp:v.wnp&&typeof v.wnp==='object'&&!Array.isArray(v.wnp)?v.wnp:{},wns:v.wns&&typeof v.wns==='object'&&!Array.isArray(v.wns)?{t:+v.wns.t||0,o:Array.isArray(v.wns.o)?v.wns.o.map(String).slice(-500):[]}:{t:0,o:[]},wnimp:Array.isArray(v.wnimp)?v.wnimp.map(String).slice(-3000):[],stk:(a=>a.length>800?a.filter(x=>+x.q>0).concat(a.filter(x=>!(+x.q>0))).slice(0,800):a)(Array.isArray(v.stk)?v.stk.filter(x=>x&&typeof x==='object'&&typeof x.id==='string'):[])});
+const mkX=v=>({fav:v.fav||{},sell:v.sell||{},sales:v.sales||[],upg:v.upg||{},act:v.act||{},buys:v.buys||[],exp:finMigExp(v.exp),fin:finNorm(v.fin,v.exp),bud:v.bud||0,duel:v.duel||{w:0,l:0,d:0},trash:v.trash||[],opened:v.opened||{},adj:v.adj&&typeof v.adj==='object'&&!Array.isArray(v.adj)?v.adj:{},soon:v.soon||[],added:v.added||{},cd:v.cd&&typeof v.cd==='object'?v.cd:{},db:dbNorm(v.db),al:alNorm(v.al),pp:ppNorm(v.pp),tour:tourNorm(v.tour),ms:msNorm(v.ms),msd:msdNorm(v.msd),game:v.game==='ms'?'ms':'fw',en:v.en&&typeof v.en==='object'&&!Array.isArray(v.en)?v.en:{},ens:v.ens&&typeof v.ens==='object'&&!Array.isArray(v.ens)?v.ens:{},fwed:v.fwed==='en'?'en':'jp',msen:v.msen&&typeof v.msen==='object'&&!Array.isArray(v.msen)?v.msen:{},msed:v.msed==='en'?'en':'fr',shc:v.shc&&typeof v.shc==='object'&&!Array.isArray(v.shc)?v.shc:{},gr:v.gr&&typeof v.gr==='object'&&!Array.isArray(v.gr)?v.gr:{},adv:v.adv&&typeof v.adv==='object'&&!Array.isArray(v.adv)&&v.adv.o&&typeof v.adv.o==='object'?{y:+v.adv.y||0,o:v.adv.o}:undefined,cdb:v.cdb&&typeof v.cdb==='object'&&!Array.isArray(v.cdb)?v.cdb:{},gfts:v.gfts&&typeof v.gfts==='object'&&!Array.isArray(v.gfts)?v.gfts:{},refok:v.refok?1:0,actr:v.actr?1:0,refs:Array.isArray(v.refs)?v.refs:[],refby:typeof v.refby==='string'?v.refby:'',shcd:v.shcd?1:0,wn:Array.isArray(v.wn)?v.wn.filter(x=>x&&typeof x==='object').slice(0,100):[],wnp:v.wnp&&typeof v.wnp==='object'&&!Array.isArray(v.wnp)?v.wnp:{},wns:v.wns&&typeof v.wns==='object'&&!Array.isArray(v.wns)?{t:+v.wns.t||0,o:Array.isArray(v.wns.o)?v.wns.o.map(String).slice(-500):[]}:{t:0,o:[]},wnimp:Array.isArray(v.wnimp)?v.wnimp.map(String).slice(-3000):[],stk:(a=>a.length>800?a.filter(x=>+x.q>0).concat(a.filter(x=>!(+x.q>0))).slice(0,800):a)(Array.isArray(v.stk)?v.stk.filter(x=>x&&typeof x==='object'&&typeof x.id==='string'):[])});
 let X=mkX({});try{const v=JSON.parse(localStorage.getItem('fb_x')||'null');if(v){if(!(v.fin&&v.fin.v>=FIN_VER)){try{if(!localStorage.getItem('fb_x_bak_v1'))localStorage.setItem('fb_x_bak_v1',localStorage.getItem('fb_x'));if(!localStorage.getItem('fb_x_bak_v2')&&v.fin&&v.fin.v===2)localStorage.setItem('fb_x_bak_v2',localStorage.getItem('fb_x'))}catch(e){}}X=mkX(v)}}catch(e){}
 const toTrash=(t,label,data)=>{X.trash.unshift({id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t,d:new Date().toISOString(),label,data});X.trash=X.trash.slice(0,60);saveX()};
 const nb=v=>parseFloat(String(v||'').replace(',','.'))||0,eur=v=>(v<0?'−':'')+Math.abs(v).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €',today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
@@ -7051,7 +7051,7 @@ document.addEventListener('click',e=>{const ss=e.target.closest&&e.target.closes
  if(g){const gv=g.dataset.game,v=gv==='ms'?'ms':'fw',ed=gv==='en'?'en':'jp';if(X.game!==v||(v==='fw'&&X.fwed!==ed)||(v==='ms'&&X.msed==='en')){X.game=v;if(v==='fw')X.fwed=ed;else X.msed='fr';saveX()}S.tab='coll';S.mode='cards';S.msm='cards';S.msel=null;if(v==='ms')S.mspick=true;else S.pick=true;window.scrollTo(0,0);render();return}
  if(S.tab!=='coll'||X.game!=='ms')return;
  const b=e.target.closest&&e.target.closest('[data-ms]');
- if(b){const id=b.dataset.id,n=msOwn(id)+(b.dataset.ms==='inc'?1:-1),was=msOwn(id);msSet(id,n);if(finIsMsSeal(id)&&was!==msOwn(id)){finAdjAdd(X.adj,id,was-msOwn(id));saveX()}const y=window.scrollY;render();window.scrollTo(0,y);return}
+ if(b){const id=b.dataset.id,n=msOwn(id)+(b.dataset.ms==='inc'?1:-1),was=msOwn(id);msSet(id,n);if(n>was&&msFind(id))bump('c',1);if(finIsMsSeal(id)&&was!==msOwn(id)){finAdjAdd(X.adj,id,was-msOwn(id));saveX()}const y=window.scrollY;render();window.scrollTo(0,y);return}
  const o=e.target.closest&&e.target.closest('[data-msopen]');if(o){S.msel=o.dataset.msopen;render();return}
  const d=e.target.closest&&e.target.closest('[data-msphdel]');if(d){phDel(d.dataset.msphdel).then(()=>render());return}
  const c=e.target.closest&&e.target.closest('[data-msclose]');if(c&&(c.classList.contains('sheet')?e.target===c:true)){S.msel=null;S.mspick=false;render();return}
@@ -7110,7 +7110,7 @@ function stats(){return statsFW()}
 function msTok(t){const m=/^bt0*(\d{1,2})-0*(\d{1,3})(spr|slr|gdr|a|alt)?(?:x(\d+))?$/i.exec(t);if(!m)return false;
  const nn=String(m[2]).padStart(3,'0'),base=[('BT'+m[1])+'-'+nn,('BT'+m[1].padStart(2,'0'))+'-'+nn].find(x=>MS_ALL.some(c=>c.id===x||c.id.startsWith(x+'-')));if(!base)return false;let id=base;
  if(m[3]){const k=m[3].toUpperCase();id=/^A/.test(k)?(MS_ALL.find(c=>c.id.startsWith(base+'-'))||{}).id:base+'-'+k}
- const c=id&&msFind(id);if(!c)return false;msSet(id,msOwn(id)+(m[4]?Math.max(1,+m[4]):1));return true}
+ const c=id&&msFind(id);if(!c)return false;msSet(id,msOwn(id)+(m[4]?Math.max(1,+m[4]):1));bump('c',m[4]?Math.max(1,+m[4]):1);return true}
 /* ----- événements ----- */
 document.addEventListener('click',e=>{
  const g=e.target.closest&&e.target.closest('[data-msgo]');if(g){e.stopPropagation();msOpenCard(g.dataset.msgo);return}
@@ -11912,7 +11912,7 @@ function enV(){if(S.mode==='sealed')S.mode='cards';const e=S.ext,N=cards.filter(
 <div style="height:10px"></div><input type="search" id="q" placeholder="🔎 Nom ou numéro (ex. 035)" value="${esc(S.q)}" aria-label="Rechercher">
 <div class="row">${ch('own','y','Possédées')}${ch('own','n','Manquantes')}${ch('ver','Normal','Normal')}${ch('ver','Alternative Art','Alt Art')}</div>
 <div class="sub" style="margin:6px 0">${l.length} carte${l.length>1?'s':''}</div>${csPages(l,c=>{const n=enOwn(c.id);return csCell(c.id,c.name,0,n,`<div class="card" style="width:100%">${art({...c,own:n})}</div>`,'data-enq="'+c.id+'" data-ed="-1"','data-enq="'+c.id+'" data-ed="1"')},c=>enOwn(c.id))||'<p class="sub">Aucune carte ne correspond. Retire un filtre.</p>'}`}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-enq]');if(!b)return;e.stopPropagation();const id=b.dataset.enq,n=Math.max(0,Math.min(99,enOwn(id)+(+b.dataset.ed||0)));if(!X.en)X.en={};if(n)X.en[id]=n;else delete X.en[id];saveX();try{if(+b.dataset.ed>0&&navigator.vibrate)navigator.vibrate(8)}catch(_){}render()},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-enq]');if(!b)return;e.stopPropagation();const id=b.dataset.enq,n=Math.max(0,Math.min(99,enOwn(id)+(+b.dataset.ed||0)));if(+b.dataset.ed>0)bump('c',1);if(!X.en)X.en={};if(n)X.en[id]=n;else delete X.en[id];saveX();try{if(+b.dataset.ed>0&&navigator.vibrate)navigator.vibrate(8)}catch(_){}render()},true);
 /* ===== EN-COLL:END ===== */
 function kGal(){if(X.game!=='ms'||S.tab!=='coll')return '';const s=msCur();if(!/^K/.test(s.id))return '';msHi(s.id+'-x');const L=KPK[s.id]||[];if(!L.length)return '';return `<div class="panel kgal"><b>📦 Boosters et displays</b><div class="kgal-l">${L.map(u=>`<img src="${u}" alt="" loading="lazy">`).join('')}</div></div>`}
 function coll(){const v=X.game==='ms'?msV()+'':X.fwed==='en'?enV():collFW();return v.replace('</header>','</header>'+gameBar())}
@@ -12064,7 +12064,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='29 déc. 2026 · 225';
+const BUILD='29 déc. 2026 · 226';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 
@@ -12739,6 +12739,7 @@ function cxCheck(pre){if(!pre)return;const b=cxSnap();if(!b||b.k!==pre.k)return;
  if(!m)return;toast('🏆 '+pre.k.split('|')[1]+' : '+m);try{play('w')}catch(e){}try{navigator.vibrate&&navigator.vibrate([30,60,30,60,90])}catch(e){}
  if(!RM){const f=document.createElement('div');f.className='flash';document.body.appendChild(f);setTimeout(()=>f.remove(),950)}}
 function cxBump(id,d){const pre=cxSnap(),ms=X.game==='ms',en=!ms&&X.fwed==='en';if(ms&&!cxRaw(id))return;
+ if(d>0&&(ms||en))bump('c',d);
  if(ms)msSet(id,msOwn(id)+d);
  else if(en){const n=Math.max(0,Math.min(99,enOwn(id)+d));if(!X.en)X.en={};if(n)X.en[id]=n;else delete X.en[id];saveX()}
  else{const c=BKC[id]||cards.find(y=>y.id===id);if(!c)return;if(d>0)bump('c',1);c.own=Math.max(0,(c.own||0)+d);save()}
@@ -12759,7 +12760,7 @@ function cxEnterAdd(v){const x=cxCtx();if(x.sealed)return;const q=v.trim(),m=/^0
  if(m){const n=+m[1],a=!!m[2];c=x.L.find(y=>+y.n===n&&x.isAlt(y)===a)||(a?null:x.L.find(y=>+y.n===n))||null}
  if(!c&&CXL.length===1)c=x.L.find(y=>y.id===CXL[0])||null;
  if(!c){toast(m?'Aucune carte n° '+m[1]+' dans '+cxSid(x):'Plusieurs cartes : tape le numéro ou touche la carte');return}
- const pre=cxSnap(),id=c.id;if(x.ed==='ms')msSet(id,msOwn(id)+1);else if(x.ed==='en'){if(!X.en)X.en={};X.en[id]=Math.min(99,enOwn(id)+1);saveX()}else{bump('c',1);c.own=(c.own||0)+1;save()}
+ const pre=cxSnap(),id=c.id;if(x.ed==='ms'||x.ed==='en')bump('c',1);if(x.ed==='ms')msSet(id,msOwn(id)+1);else if(x.ed==='en'){if(!X.en)X.en={};X.en[id]=Math.min(99,enOwn(id)+1);saveX()}else{bump('c',1);c.own=(c.own||0)+1;save()}
  try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}
  if(x.ed==='ms')S.msq='';else S.q='';CXPOP={id};render();const i=document.getElementById('cxq');if(i)try{i.focus({preventScroll:true})}catch(e){}
  toast('+1 · '+(idPre(id)+(c.name||'')).trim()+' (×'+x.own(c)+')');try{dbWatch()}catch(e){}cxCheck(pre)}
@@ -13009,7 +13010,7 @@ function dzArtLite(c){const q=msOwn(c[0]);let im='';try{im=PH[c[0]]||MS_CI[c[0]]
 let DZI=null;
 function dzFind(W,have){if(!W.length||typeof DZ_SETS==='undefined')return [];
  if(!DZI){DZI=[];try{fdRaw('')}catch(e){}
-  DZ_SETS.forEach(st=>{if(st.id==='D99001'||st.id==='E9005'||st.id==='E9006')return;const sn=st.n;st.c.forEach(c=>{const nm=c[1],x=/ DA$/.test(nm)?' dramatic art dramatique':/ SP$/.test(nm)?' super parallele parallel':/ P$/.test(nm)?' parallele parallel':'';
+  DZ_SETS.forEach(st=>{if(st.sh||st.id==='D99001'||st.id==='E9005'||st.id==='E9006')return;const sn=st.n;st.c.forEach(c=>{const nm=c[1],x=/ DA$/.test(nm)?' dramatic art dramatique':/ SP$/.test(nm)?' super parallele parallel':/ P$/.test(nm)?' parallele parallel':'';
    DZI.push({id:c[0],name:nm,h:SDVI[c[0]]?sdvHay(c[0],c[2])+' '+cxN(sn):cxN(nm+' '+sn+x)});try{if(FDRAW&&!FDRAW[c[0]])FDRAW[c[0]]=[c,st]}catch(e){}})})}
  const H=new Set(have.map(c=>c.id)),out=[];for(const x of DZI){if(!H.has(x.id)&&W.every(t=>x.h.includes(t)))out.push({id:x.id,name:x.name})}return out}
 
@@ -13298,7 +13299,7 @@ function dzPick(){const cat=MSK,om=dzOwnMap(),q=cxN(S.dzq||'').trim(),C=Object.v
  if(sel){body=`<button type="button" class="dz-back" data-dzc="">‹ Toutes les collections</button><h3 class="dz-h">${esc(sel.n)}</h3><div class="dz-l">`+sel.s.map(s=>{const o=om[s.id]||0,n=s.dz.n,cur=S.mss===s.id;
    return `<button type="button" class="dz-i${cur?' cur':''}" data-msset="${s.id}"${cur?' aria-current="true"':''}><b>${esc(s.dz.ser)}</b><span>${o} / ${n} cartes</span><i style="--p:${n?Math.round(o/n*100):0}%"></i></button>`}).join('')+'</div>'}
  else{const L=C.filter(c=>!q||cxN(c.n).includes(q));
-  body=`<input id="dzq" type="search" class="dz-q" placeholder="Chercher une collection" value="${esc(S.dzq||'')}" autocomplete="off" aria-label="Chercher une collection"><div class="dz-l">`+(L.map(c=>{const n=c.s.reduce((a,s)=>a+s.dz.n,0),o=c.s.reduce((a,s)=>a+(om[s.id]||0),0);
+  body=`<input id="dzq" type="search" class="dz-q" placeholder="Chercher une collection" value="${esc(S.dzq||'')}" autocomplete="off" aria-label="Chercher une collection"><div class="dz-l">`+(L.map(c=>{const n=c.s.reduce((a,s)=>a+(s.sh?0:s.dz.n),0),o=c.s.reduce((a,s)=>a+(s.sh?0:om[s.id]||0),0);
    return `<button type="button" class="dz-i" data-dzc="${c.idc}"><b>${esc(c.n)}</b><span>${c.s.length} série${c.s.length>1?'s':''} · ${o} / ${n} cartes</span><i style="--p:${n?Math.round(o/n*100):0}%"></i></button>`}).join('')||'<p class="sub">Aucune collection ne correspond.</p>')+'</div>'}
  return `<div class="sheet sr-sh" data-msclose><div role="dialog" aria-modal="true" aria-label="Choisir la série" class="sr-d dz-d"><div class="sr-hd"><i class="sr-gb"></i><div><h2>${DZ_CAT[cat][1]}</h2><div class="sub">${C.length} collections · photos de DBZ Collection</div></div><button class="sr-x" data-msclose aria-label="Fermer">✕</button></div><div class="dz-t" role="group" aria-label="Catégorie">${tabs}</div>${body}</div></div>`}
 function msEnOk(){return ['bt','db','tb','ex','pr','pre','rel','dk','spe'].includes(MSK)}
@@ -13315,7 +13316,7 @@ function dzFwTiles(c,om){const L=c.s.filter(t=>!/^FS12/.test(t.dz.ser)&&t.id!=='
  let h=sb.length?`<button type="button" data-dzc="${c.idc}" data-dzsub="sb" aria-pressed="${sb.some(cu)}" aria-label="Manga Booster ${sb.map(t=>t.dz.ser.slice(0,4)).join(' et ')}, ${stat(sb)} cartes"><span class="ms-dbl">MANGA<br>BOOSTER</span><small>${sb.map(t=>t.dz.ser.slice(0,4)).join(' · ')}</small></button>`:'';
  L.filter(t=>!sb.includes(t)).forEach(t=>{const[a,b]=lab(t);h+=`<button type="button" data-dzpick="${t.id}" aria-pressed="${cu(t)}" aria-label="${esc(t.dz.ser)}, ${stat([t])} cartes"><span class="ms-dbl">${a}</span><small>${esc(b)}</small></button>`});
  return h}
-function dzTile(c){const om=dzOwnMap(),n=c.s.reduce((a,t)=>a+t.dz.n,0),o=c.s.reduce((a,t)=>a+(om[t.id]||0),0),cur=X.game==='ms'&&c.s.some(t=>t.id===S.mss),im=DZ_TH[c.idc];
+function dzTile(c){const om=dzOwnMap(),n=c.s.reduce((a,t)=>a+(t.sh?0:t.dz.n),0),o=c.s.reduce((a,t)=>a+(t.sh?0:om[t.id]||0),0),cur=X.game==='ms'&&c.s.some(t=>t.id===S.mss),im=DZ_TH[c.idc];
  if(c.idc%9000===330)return dzFwTiles(c,om);
  return `<button type="button" data-dzc="${c.idc}" aria-pressed="${cur}" aria-label="${esc(c.n)}, ${o} carte${o>1?'s':''} sur ${n}">${im?`<img src="${im}" alt="" loading="lazy">`:'<span class="ms-dbl">CARTES</span>'}<small>${esc(c.n)}</small></button>`}
 function dzInject(h,cat,title,hide){const C=Object.values(DZ_COL).filter(c=>c.cat===cat&&c.s.length).sort((a,b)=>dzRk(a)-dzRk(b)||a.n.localeCompare(b.n,'fr'));if(!C.length)return h;
@@ -14039,7 +14040,8 @@ function stDzAll(){const r={fw:0,o:0};if(!X.ms)return r;for(const k in X.ms){con
   if(fw)r.fw+=n*p;else r.o+=n*p}return r}
 function stData(){msBindInit();
  const MA=MS_ALL,MP=c=>msPx(c.id)||0,fO=cards.filter(c=>c.own>0),mO=msOwnL();
- const uniq=fO.length+mO.length,all=cards.length+MA.length,copies=fO.reduce((a,c)=>a+c.own,0)+mO.reduce((a,c)=>a+c.own,0);
+ /* anciennes collections et Super Divers : comptées aussi, sur le total des séries commencées */
+ const OL=dbOl(),olN=Object.keys(OL.ser).reduce((a,k)=>a+(dzSet(k).sh?0:OL.ser[k].n),0),uniq=fO.length+mO.length+OL.d,all=cards.length+MA.length+olN,copies=fO.reduce((a,c)=>a+c.own,0)+mO.reduce((a,c)=>a+c.own,0)+OL.cp;
  const DZV=stDzAll(),vFw=fO.reduce((a,c)=>a+c.own*pxv(c),0)+stEnFw()+DZV.fw,vMa=stMaAll()+DZV.o,sa=sealAll(),
   vSe=sa.reduce((a,x)=>a+x.s.own*sealPx(x.e,x.t[0]),0)+MS_SETS.reduce((a,t)=>a+MS_SEAL.reduce((b,k)=>b+msOwn(t.id+'-'+k[0])*msCm(t.id+'-'+k[0]),0),0),
   msc=msSealCount(),sealN=sa.reduce((a,x)=>a+x.s.own,0)+msc.n,sealU=sa.filter(x=>x.s.own>0).length+msc.u;
@@ -14264,15 +14266,22 @@ hmHand=function(){const mode=S.hf||(S.last.length||Object.keys(X.added||{}).leng
  for(const id of S.last)put(id);
  return{mode,l}};
 /* --- 2. Dragon Balls et rang : les cartes Masters comptent aussi (comme dans Stats) --- */
-dbStats=function(){const ser={};let d=0,alt=0;
- for(const c of cards){const s=ser[c.ext]||(ser[c.ext]={n:0,o:0,nn:0,on:0}),has=c.own>0;s.n++;if(has){s.o++;d++}if(c.ver==='Normal'){s.nn++;if(has)s.on++}else if(has)alt++}
- for(const t of MS_SETS){const s=ser[t.id]||(ser[t.id]={n:0,o:0,nn:0,on:0});for(const c of t.c){const has=msOwn(c[0])>0,sp=msIsSpr(c);s.n++;if(has){s.o++;d++}if(!sp){s.nn++;if(has)s.on++}else if(has)alt++}}
- return{ser,d,alt}};
-dbBest=function(s,f){let b=null;for(const e in s.ser){const x=s.ser[e];if(!x||x.n<50)continue;const [cur,goal]=f(x);if(!goal)continue;const r=cur/goal;if(!b||r>b.r)b={r,cur,goal,lab:'Meilleure série : '+e}}return b?{cur:b.cur,goal:b.goal,lab:b.lab}:{cur:0,goal:1,lab:'Aucune série à compléter'}};
+const dbOl=()=>{const m={d:0,cp:0,alt:0,ser:{}},o=X.ms||{},vu=new Set();for(const k in o){const q=+o[k]||0,r=/^([DE]\d+)-\d+$/.exec(k);if(!(q>0)||!r)continue;const p=EMOF[k]||r[1],s=dzSet(p);if(!s)continue;
+  const sd=SDVI[k],u=sd?sd.no+'|'+sd.st:k;m.cp+=q;if(!vu.has(u)){vu.add(u);m.d++;if(sd&&sd.st)m.alt++}
+  if(sd)sd.st||(m.ser[p]=m.ser[p]||{o:0,on:0}).on++;else(m.ser[p]=m.ser[p]||{o:0,on:0}).on++;(m.ser[p]=m.ser[p]||{o:0,on:0}).o++}
+ for(const id in DZSH){let a=0,b=0;for(const k of DZSH[id])if(+o[k]>0){a++;if(!SDVI[k].st)b++}if(a)m.ser[id]={o:a,on:b}}
+ for(const p in m.ser){const s=dzSet(p),x=m.ser[p];x.n=s.dz.n;x.nn=s.dz.idc===335?s.c.filter(c=>!(SDVI[c[0]]&&SDVI[c[0]].st)).length:s.dz.n;x.nm=(s.dz.idc===335?'Super Divers · ':'')+s.dz.ser}
+ return m};
+dbStats=function(){const ser={},en=X.en||{},a=X.ms||{},b=X.msen||{};let d=0,alt=0;
+ for(const c of cards){const s=ser[c.ext]||(ser[c.ext]={n:0,o:0,nn:0,on:0}),has=c.own>0,any=has||+en[c.id]>0;s.n++;if(has)s.o++;if(any)d++;if(c.ver==='Normal'){s.nn++;if(has)s.on++}else if(any)alt++}
+ for(const t of MS_SETS){const s=ser[t.id]||(ser[t.id]={n:0,o:0,nn:0,on:0});for(const c of t.c){const has=+a[c[0]]>0||+b[c[0]]>0,sp=msIsSpr(c);s.n++;if(has){s.o++;d++}if(!sp){s.nn++;if(has)s.on++}else if(has)alt++}}
+ const O=dbOl();Object.assign(ser,O.ser);
+ return{ser,d:d+O.d,alt:alt+O.alt,ol:O}};
+dbBest=function(s,f){let b=null;for(const e in s.ser){const x=s.ser[e];if(!x||x.n<50)continue;const [cur,goal]=f(x);if(!goal)continue;const r=cur/goal;if(!b||r>b.r)b={r,cur,goal,lab:'Meilleure série : '+(x.nm||e)}}return b?{cur:b.cur,goal:b.goal,lab:b.lab}:{cur:0,goal:1,lab:'Aucune série à compléter'}};
 /* --- 3. Succès : 24 défis en plus des 7 Dragon Balls --- */
 function achData(){const D=stData(),A=stAct(),s=dbStats(),ed=D.ed;let full=0;for(const k in s.ser){const x=s.ser[k];if(x.n>=50&&x.nn&&x.on>=x.nn)full++}
  const act=X.act||{};let days=0,best=0;for(const k in act){const v=+((act[k]||{}).c)||0;if(v>0)days++;if(v>best)best=v}
- return{u:D.uniq,cp:D.copies,alt:D.aOwn,bo:D.bo,se:D.sealN,ed:['jp','en','fr','old'].filter(k=>ed[k][0]>0).length,ma:D.mO.length,st:A.st,days,best,sales:(X.sales||[]).length,val:D.val,top:D.top.length?D.top[0].p:0,full,bind:(typeof BIND!=='undefined'?BIND.length:0),want:D.W.length,fav:Object.keys(X.fav||{}).filter(k=>X.fav[k]).length}}
+ return{u:Math.max(D.uniq,s.d),cp:D.copies,alt:Math.max(D.aOwn,s.alt),bo:D.bo,se:D.sealN,ed:['jp','en','fr','old'].filter(k=>ed[k][0]>0).length,ma:D.mO.length,st:A.st,days,best,sales:(X.sales||[]).length,val:D.val,top:D.top.length?D.top[0].p:0,full,bind:(typeof BIND!=='undefined'?BIND.length:0),want:D.W.length,fav:Object.keys(X.fav||{}).filter(k=>X.fav[k]).length}}
 const ACH=[
  ['c250','🃏','Collectionneur','Possède 250 cartes différentes.',a=>[a.u,250]],
  ['c500','🗂️','Archiviste','Possède 500 cartes différentes.',a=>[a.u,500]],
@@ -14301,6 +14310,8 @@ const ACH=[
 const achGot=()=>{if(!X.db)return {};if(!X.db.ach)X.db.ach={};return X.db.ach};
 function achEval(a){a=a||achData();const g=achGot();return ACH.map(([k,ic,t,d,f])=>{const r=f(a),cur=r[0],goal=r[1],ok=cur>=goal;return{k,ic,t,d,cur,goal,eur:!!r[2],ok,lit:ok||!!g[k],at:g[k]||0}})}
 let ACHT=0;
+(function(){try{if(X.actr||!X.added)return;const m={};for(const k in X.added){const t=+X.added[k];if(!(t>0)||!(BKC[k]||/^[DE]\d+-\d+$/.test(k)||msFind(k)))continue;const d=new Date(t-new Date(t).getTimezoneOffset()*6e4).toISOString().slice(0,10);m[d]=(m[d]||0)+1}
+ for(const d in m){const a=X.act[d]||(X.act[d]={c:0,b:0});if((+a.c||0)<m[d])a.c=m[d]}X.actr=1;localStorage.setItem('fb_x',JSON.stringify(X))}catch(e){}})();
 function achWatch(){if(Date.now()-ACHT<4000)return;ACHT=Date.now();try{const g=achGot(),first=!X.db.achi,L=achEval(),nw=L.filter(x=>x.ok&&!g[x.k]);
  if(!nw.length&&!first)return;const t=Date.now();nw.forEach(x=>{g[x.k]=first?1:t});X.db.achi=1;saveX();
  if(!first&&nw.length)setTimeout(()=>{try{toast('🏆 Succès débloqué : '+nw[0].t+(nw.length>1?' (+'+(nw.length-1)+')':''))}catch(e){}},400)}catch(e){}}
@@ -14393,7 +14404,7 @@ let BKIX=null,BKST=0;
 function bkIx(){if(BKIX)return BKIX;const L=[];
  cards.forEach((c,i)=>{L.push({id:c.id,k:0,o:i,cc:bkNz(c.id).replace(/[^a-z0-9]/g,''),c:bkCode(c.id),t:bkNz(c.id+' '+(c.name||'')+' '+c.ext+' '+serNm(c.ext))})});
  try{msBindInit();MS_ALL.forEach((c,i)=>{L.push({id:c.id,k:1,o:i,cc:bkNz(c.id).replace(/[^a-z0-9]/g,''),c:bkCode(c.id),t:bkNz(c.id+' '+(c.name||'')+' '+c.ext+' '+msSetName(c.ext))})})}catch(e){}
- try{DZ_SETS.forEach((s,si)=>{const n=s.dz.n,w=s.dz.w,Ln=(DZ.nm||{})[s.id],base=bkNz(s.n);for(let k=1;k<=n;k++){const nm=Ln&&Ln[k-1]?Ln[k-1]:'';const id=s.id+'-'+String(k).padStart(w,'0'),sd=SDVI[id];L.push(sd?{id,k:2,o:si*1e4+k,t:base+' '+sdvHay(id,''),ds:s,dn:k,cc:bkNz(sd.no).replace(/[^a-z0-9]/g,''),c:/^\d+$/.test(sd.lab)?[...bkCode(sd.pre+'-0').slice(0,2),sd.n]:null}:{id,k:2,o:si*1e4+k,t:base+' '+k+' '+bkNz(nm),ds:s,dn:k})}})}catch(e){}
+ try{DZ_SETS.forEach((s,si)=>{if(s.sh)return;const n=s.dz.n,w=s.dz.w,Ln=(DZ.nm||{})[s.id],base=bkNz(s.n);for(let k=1;k<=n;k++){const nm=Ln&&Ln[k-1]?Ln[k-1]:'';const id=s.id+'-'+String(k).padStart(w,'0'),sd=SDVI[id];L.push(sd?{id,k:2,o:si*1e4+k,t:base+' '+sdvHay(id,''),ds:s,dn:k,cc:bkNz(sd.no).replace(/[^a-z0-9]/g,''),c:/^\d+$/.test(sd.lab)?[...bkCode(sd.pre+'-0').slice(0,2),sd.n]:null}:{id,k:2,o:si*1e4+k,t:base+' '+k+' '+bkNz(nm),ds:s,dn:k})}})}catch(e){}
  return BKIX=L}
 function bkSC(e){if(e.k===2){try{return dzCard(e.id)||null}catch(x){return null}}return BKC[e.id]||null}
 function bkSearch(q){
@@ -15280,7 +15291,7 @@ const srxIsMs=e=>MS_SETS.some(s=>s.id===e);
 function srxRow(attr,code,name,o,n){const p=pct(o,n),t=attr?'button':'div';
  return `<${t}${attr?' type="button"':''} class="ppsr${code?'':' srx-r'}"${attr?' '+attr:''}>${code?`<b class="ppsc">${esc(code)}</b>`:''}<span class="ppsn">${esc(name)}<span class="bar"><i style="width:${p}%"></i></span></span><span class="ppsv">${o}<small> / ${n}</small></span></${t}>`}
 const srxRows=(list,own,link,mk)=>list.map(mk||(s=>srxRow(link?`data-hms="${s.id}"`:'','',s.dz.ser||s.n,own[s.id]||0,s.dz.n))).join('');
-function srxColHtml(C,key,own,link,list,force,mk){const id=key+'|'+C.idc,op=!!(force||SRXO[id]);let o=0,n=0;list.forEach(s=>{o+=own[s.id]||0;n+=s.dz.n});
+function srxColHtml(C,key,own,link,list,force,mk){const id=key+'|'+C.idc,op=!!(force||SRXO[id]);let o=0,n=0;list.forEach(s=>{if(s.sh)return;o+=own[s.id]||0;n+=s.dz.n});
  return `<details class="srx-c" data-srxc="${id}"${op?' open':''}><summary><span>${esc(C.n)}</span><small>${o} / ${n} · ${list.length} série${list.length>1?'s':''}</small></summary><div class="srx-in">${op?srxRows(list,own,link,mk):''}</div></details>`}
 /* le bloc « Anciennes collections » ; q = recherche (déjà normalisée) */
 function srxOld(key,own,link,q,mk){SRXR[key]={own,link,mk};const N=s=>apNorm(s);let k=0,o=0,n=0,html='';
@@ -15288,7 +15299,7 @@ function srxOld(key,own,link,q,mk){SRXR[key]={own,link,mk};const N=s=>apNorm(s);
  if(q){let hit=0;['jp','us','frx'].forEach(cat=>{let h='';cols.filter(C=>C.cat===cat).forEach(C=>{const cm=N(C.n).includes(q),L=cm?C.s:C.s.filter(s=>N(s.dz.ser||s.n).includes(q));if(!L.length)return;hit+=L.length;h+=srxColHtml(C,key,own,link,L,true,mk)});
    if(h)html+=`<div class="srx-cat">${DZ_CAT[cat][0]} ${DZ_CAT[cat][1]}</div>`+h});
   return hit?`<div class="hmgn">📜 Anciennes collections</div>`+html:''}
- cols.forEach(C=>C.s.forEach(s=>{k++;o+=own[s.id]||0;n+=s.dz.n}));
+ cols.forEach(C=>C.s.forEach(s=>{k++;if(s.sh)return;o+=own[s.id]||0;n+=s.dz.n}));
  if(SRXT[key])['jp','us','frx'].forEach(cat=>{const h=cols.filter(C=>C.cat===cat).map(C=>srxColHtml(C,key,own,link,C.s,false,mk)).join('');if(h)html+=`<div class="srx-cat">${DZ_CAT[cat][0]} ${DZ_CAT[cat][1]}</div>`+h});
  return `<div class="hmgn">📜 Anciennes collections</div><div class="srx-sum">${k.toLocaleString('fr-FR')} séries · ${o.toLocaleString('fr-FR')} / ${n.toLocaleString('fr-FR')} cartes</div>${html}<button type="button" class="chip hmmore" data-srxo="${key}">${SRXT[key]?'Réduire ▴':'Voir les '+k.toLocaleString('fr-FR')+' séries ▾'}</button>`}
 function srxDeckCount(){const tot={},own={};cards.forEach(c=>{if(/^FS\d{2}$/.test(c.ext)){tot[c.ext]=(tot[c.ext]||0)+1;if(c.own>0)own[c.ext]=(own[c.ext]||0)+1}});return {tot,own}}
@@ -15455,6 +15466,16 @@ function gcOld(root){try{if(typeof IntersectionObserver==='undefined'||(navigato
  if(!GCIO)GCIO=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;const el=e.target,id=el.dataset.gci,sid=(/^([DE]\d+)-/.exec(id)||[])[1];GCIO.unobserve(el);if(!sid||el.dataset.gok||(!PH1&&GCSR.size>=4&&!GCSR.has(sid)))continue;GCSR.add(sid);try{msHi(id)}catch(x){}
    let n=0;const t=setInterval(()=>{n++;const o=document.getElementById('gcov');if(!o||n>40||MS_CI[id]){clearInterval(t);if(o&&MS_CI[id])gcImgs(o)}},500)}},{rootMargin:'60px'});
  root.querySelectorAll('.cg-cim[data-gci]:not([data-gok]):not([data-gio])').forEach(el=>{const id=el.dataset.gci;if(!/^[DE]\d+-/.test(id)||gcCardImg(id))return;el.dataset.gio='1';GCIO.observe(el)})}catch(e){}}
+/* AP1, AP2 et APT (40e anniversaire) : séries à part, mêmes cartes (mêmes identifiants) que « Cartes hors série » : collection commune, rien n'est compté deux fois */
+const DZSH={};(function(){try{const C=DZ_COL[335],H=DZ_BY['D1419'];if(!C||!H)return;
+ [['D99102','AP','AP1 Advance Pack'],['D99103','AP2','AP2 Advance Pack 2'],['D99104','APT','APT 40th Anniversary']].forEach(([id,pre,ser])=>{
+  const L=H.c.filter(c=>SDVI[c[0]]&&SDVI[c[0]].pre===pre);if(!L.length||DZ_BY[id])return;
+  const s={id,n:C.n+' · '+ser,sh:1,dz:{cat:C.cat,idc:335,col:C.n,ser,r:'',n:L.length,w:3},c:L};DZSH[id]=L.map(c=>c[0]);
+  L.forEach(c=>{SDVI[c[0]].ser=ser});DZ_SETS.push(s);DZ_BY[id]=s;const i=C.s.findIndex(x=>x.id==='D99101');if(i<0||pre==='APT')C.s.push(s);else C.s.splice(i,0,s)})}catch(e){console.warn('DZSH',e)}})();
+{const h0=dzHi;dzHi=function(sid){return h0.call(this,DZSH[sid]?'D1419':sid)}}
+{const g0=msSetOf,of={};for(const id in DZSH)for(const k of DZSH[id])of[k]=id;msSetOf=function(c){return c&&of[c[0]]?DZ_BY[of[c[0]]]:g0(c)}}
+{const add=(m,own)=>{for(const id in DZSH){let n=0;for(const k of DZSH[id])if(own(k)>0)n++;if(n)m[id]=n}return m},o0=dzOwnMap,s0=srxDzOwn,v0=srxVirtOwn;
+ dzOwnMap=function(){return add(o0(),k=>(X.ms||{})[k])};srxDzOwn=function(){return add(s0(),k=>(X.ms||{})[k])};srxVirtOwn=function(){return add(v0(),k=>(VIRT.q||{})[k])}}
 /* ===== SDVNO:END ===== */
 /* photos et prix des copies anglaises = ceux de la série japonaise */
 {const h1=dzHi;dzHi=function(sid){if(sid==='E9001'||sid==='E9002'||sid==='E9003'||sid==='E9004'||sid==='E9005'||sid==='E9006')return;const s=dzSet(sid);if(!s||!s.dz.src)return h1(sid);if(DZ_HI[sid])return;DZ_HI[sid]=1;const src=s.dz.src;
@@ -16692,6 +16713,7 @@ const TG={n:'Nouveau',a:'Amélioré',c:'Corrigé'};
 
 /* ---------- le journal : une entrée par version (la plus récente en haut) ---------- */
 const MJV=[
+{"v": 226, "d": "2026-12-29", "it": [["n", "🃏", "Super Divers : AP1, AP2 et 40th Anniversary", "Trois séries à part dans Dragon Ball Super Divers : Advance Pack 1 (30 cartes), Advance Pack 2 (31 cartes) et l’édition 40th Anniversary APT (62 cartes). Les cartes déjà cochées dans « Cartes hors série » y sont aussi.", "coll"], ["f", "🐉", "Toutes tes cartes comptent", "Les cartes Super Divers, les anciennes collections, les Masters et les cartes anglaises comptent maintenant dans les Dragon Balls, le rang, les succès et l’activité du jour. Les ajouts déjà faits à la main sont rattrapés.", "dball"]]},
 {"v": 225, "d": "2026-12-29", "it": [["a", "💎", "Les Alt Art à part", "Dans la vitrine et les filtres, L, C, UC, R, SR et SCR ne comptent plus que les cartes normales. Les Alt Art sont seulement dans ALT. Touche ALT puis une rareté pour voir par exemple les SR Alt Art.", "coll"]]},
 {"v": 224, "d": "2026-12-29", "it": [["n", "🃏", "FB12 complet", "Les deux derniers parallèles sont là : FB12-092 ★ (3-Minute « Do-Over ») et FB12-104 ★ (Sorbet). La série compte ses 162 cartes.", "coll"]]},
 {"v": 223, "d": "2026-12-29", "it": [["n", "🃏", "FB12 : 2 cartes ajoutées", "Jaco (FB12-004) et Sorbet (FB12-103) sont dans la Collection, les boosters virtuels et le scanner.", "coll"]]},

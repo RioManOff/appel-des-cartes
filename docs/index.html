@@ -12064,7 +12064,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='29 déc. 2026 · 226';
+const BUILD='29 déc. 2026 · 227';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 
@@ -12618,7 +12618,7 @@ function cxPort(x){
 function cxTag(at,lab,o,n,on,aria){const ok=n>0&&o>=n;return `<button type="button" class="cx-tag${ok?' ok':''}" ${at} aria-pressed="${on}" aria-label="${aria} : ${o} sur ${n}${ok?', complet':''}" style="--t:${n?(o/n*100).toFixed(1):0}%"><b>${lab}</b><span>${o}/${n}</span></button>`}
 function cxHero(x,s){
  const pc=cxPc(s.o,s.n),fullN=s.nN>0&&s.oN>=s.nN,fullA=s.n>0&&s.o>=s.n,pick=x.ed==='ms'?'data-mspick':'data-pick',
-  arr=d=>{if(x.ed==='ms'){const L=x.set.dz?DZ_COL[x.set.dz.idc].s:MS_SETS,i=L.indexOf(x.set),n=L.length;return `data-msset="${L[(i+(d>0?1:n-1))%n].id}"`}return `data-sr="${d>0?'next':'prev'}"`},
+  arr=d=>{if(x.ed==='ms'){const L=x.set.dz?dzSib(x.set):MS_SETS,i=L.indexOf(x.set),n=L.length;return `data-msset="${L[(i+(d>0?1:n-1))%n].id}"`}return `data-sr="${d>0?'next':'prev'}"`},
   rr=Object.keys(s.R).sort((a,b)=>cxRo(a)-cxRo(b)||a.localeCompare(b)),
   badge=fullA?`<em class="cx-bdg">${s.nA?'Master Set':'Complète'} ✓</em>`:fullN&&s.nA?`<em class="cx-bdg">Full Set ✓</em>`:'';
  const tags=(rr.length>1?rr.map(r=>cxTag(`data-cxr="${r}"`,r,s.R[r].o,s.R[r].n,x.F.rar===r,'Rareté '+r)).join(''):'')
@@ -12829,7 +12829,7 @@ function c4Ring(pc,R,w,cls){const C=+(2*Math.PI*R).toFixed(2),o=+(C*(1-Math.min(
  return `<svg class="${cls||''}" viewBox="0 0 ${S2} ${S2}" aria-hidden="true" focusable="false" style="--C:${C};--o:${o}"><circle class="bk" cx="${S2/2}" cy="${S2/2}" r="${R}" stroke-width="${w}"/><circle class="v" cx="${S2/2}" cy="${S2/2}" r="${R}" stroke-width="${w}" transform="rotate(-90 ${S2/2} ${S2/2})"/></svg>`}
 cxHero=function(x,s){
  const pc=cxPc(s.o,s.n),fullN=s.nN>0&&s.oN>=s.nN,fullA=s.n>0&&s.o>=s.n,pick=x.ed==='ms'?'data-mspick':'data-pick',
-  arr=d=>{if(x.ed==='ms'){const L=x.set.dz?DZ_COL[x.set.dz.idc].s:MS_SETS,i=L.indexOf(x.set),n=L.length;return `data-msset="${L[(i+(d>0?1:n-1))%n].id}"`}return `data-sr="${d>0?'next':'prev'}"`},
+  arr=d=>{if(x.ed==='ms'){const L=x.set.dz?dzSib(x.set):MS_SETS,i=L.indexOf(x.set),n=L.length;return `data-msset="${L[(i+(d>0?1:n-1))%n].id}"`}return `data-sr="${d>0?'next':'prev'}"`},
   rr=Object.keys(s.R).sort((a,b)=>cxRo(a)-cxRo(b)||a.localeCompare(b)),
   dz=x.set&&x.set.dz,code=dz?cxDzT(x.set)[0]:x.id,name=dz?cxDzT(x.set)[1]:x.nm,
   key=x.ed+'|'+x.id,anim=key!==CX4K&&!RM;CX4K=key;
@@ -12845,22 +12845,25 @@ cxHero=function(x,s){
  return `<section class="cx-hero c4h${fullA?' done':''}${anim?' anim':''}" style="--cr:${x.rgb};--pc:${pc}" aria-label="Série ${esc(code)} ${esc(name)}">`
   +`<div class="c4-bg" aria-hidden="true">${cxPort(x)}</div><i class="c4-aura" aria-hidden="true"></i>`
   +`<div class="c4-top"><button type="button" class="c4-pkb" ${pick} tabindex="-1" aria-hidden="true">${cxPort(x)}</button>`
-  +`<div class="c4-id"><div class="c4-r1"><button type="button" class="cx-hb c4-hb" ${pick} aria-haspopup="dialog" aria-label="Changer de série. Série actuelle : ${esc(code)} ${esc(name)}"><span class="c4-code${code.length>8?' lg':''}">${esc(code)}${CXIC.chev}</span><span class="c4-nm">${esc(name)}</span></button>`
+  +`<div class="c4-id"><div class="c4-r1"><button type="button" class="cx-hb c4-hb" ${pick} aria-haspopup="dialog" aria-label="Changer de série. Série actuelle : ${esc(code)} ${esc(name)}"><span class="c4-code${code.length>8?' lg':''}"${code.length>13?' style="font-size:21px;line-height:1.05"':''}>${esc(code)}${CXIC.chev}</span><span class="c4-nm">${esc(name)}</span></button>`
   +`<span class="cx-arrs"><button type="button" class="cx-arr" ${arr(-1)} aria-label="Série précédente">${CXIC.left}</button><button type="button" class="cx-arr" ${arr(1)} aria-label="Série suivante">${CXIC.right}</button></span></div>`
   +`<div class="c4-r2"><span class="c4-ring" role="img" aria-label="${pc} pour cent de la série">${c4Ring(pc,30,7,'c4-big')}<b>${pc}<small>%</small></b></span>`
-  +`<span class="c4-cnt"><span class="c4-n"><b>${s.o}</b><span>/${s.n}</span></span><small>carte${s.n>1?'s':''} possédée${s.o>1?'s':''}</small>${val?`<span class="c4-val">${eur(s.have)}</span>`:''}</span></div></div></div>`
+  +`<span class="c4-cnt"><span class="c4-n"><b>${s.o}</b><span>/${s.n}</span></span><small>carte${s.n>1?'s':''} possédée${s.n>1?'s':''}</small>${val?`<span class="c4-val">${eur(s.have)}</span>`:''}</span></div></div></div>`
   +`<div class="c4-trk" role="progressbar" aria-valuemin="0" aria-valuemax="${s.n}" aria-valuenow="${s.o}" aria-label="Cartes possédées dans la série"><i style="width:${s.n?Math.max(s.o?1.5:0,s.o/s.n*100).toFixed(1):0}%"></i>${[25,50,75].map(m=>`<span class="c4-tk${pc>=m?' on':''}" style="left:${m}%"><em>${m}</em></span>`).join('')}</div>`
   +`<div class="c4-achs">${ms1}${ms2}${dup}</div>`
   +(gems?`<div class="cx-tags c4-gems" role="group" aria-label="Filtrer par rareté">${gems}</div>`:'')+part
   +`<div class="c4-act">${cta}<button type="button" class="c4-sh" data-sershare aria-label="Partager cette série">📤<span>Partager</span></button></div></section>`};
 
 /* bande des séries de la même édition / catégorie */
+/* Fusion World, séries à part : les boosters (SB, ST) d'un côté, les promos et coffrets de l'autre ; FS12 et l'ancienne PROMO (déjà rangées ailleurs) restent cachées */
+const dzFwG=t=>t.dz.idc%9000!==330?'':/^S[BT]\d/.test(t.dz.ser)?'Manga et Story Boosters':'Promos et coffrets';
+function dzSib(set){const C=DZ_COL[set.dz.idc],L=C&&C.s||[],g=dzFwG(set);return g?L.filter(t=>t===set||dzFwG(t)===g&&!/^FS12/.test(t.dz.ser)&&t.id!=='D1392'):L}
 function c4RailL(x){
- if(x.ed==='ms'){if(x.set.dz){const C=DZ_COL[x.set.dz.idc];return C&&C.s?C.s.map(t=>{const st=msStat(t),T=cxDzT(t);return{id:t.id,code:T[0],nm:T[1],o:st.o,n:st.n,at:`data-msset="${t.id}"`,img:'',cls:''}}):[]}
+ if(x.ed==='ms'){if(x.set.dz){return dzSib(x.set).map(t=>{const st=msStat(t),T=cxDzT(t);return{id:t.id,code:T[0],nm:T[1],o:st.o,n:st.n,at:`data-msset="${t.id}"`,img:'',cls:''}})}
   const k=msKd(x.id);return MS_SETS.filter(t=>msKd(t.id)===k).map(t=>{const st=msStat(t),g=MS_IMG[t.id]||{};return{id:t.id,code:t.id,nm:t.n,o:st.o,n:st.n,at:`data-msset="${t.id}"`,img:g.pk||'',cls:''}})}
  const LL=isDeck(x.id)?DECKS:EXTS;return LL.map(([e,nm])=>{const N=SRB[e]||[],o=N.filter(c=>(x.ed==='en'?enOwn(c.id):c.own)>0).length;return{id:e,code:e,nm,o,n:N.length,at:`data-ext="${e}"`,img:'',cls:PACKIMG[e]?'srp-'+e:''}})}
 function c4Rail(x){const L=c4RailL(x);if(L.length<2)return '';const done=L.filter(y=>y.n&&y.o>=y.n).length;
- return `<div class="c4-rh"><b>Mes séries</b><span>${done?done+' complète'+cxS(done,'')+' · ':''}${L.length} série${cxS(L.length,'')}</span></div><div class="c4-rail" role="navigation" aria-label="Changer de série">${L.map(y=>{const p=cxPc(y.o,y.n),cur=y.id===x.id,ok=y.n&&y.o>=y.n;
+ return `<div class="c4-rh"><b>${x.set&&x.set.dz&&dzFwG(x.set)||'Mes séries'}</b><span>${done?done+' complète'+cxS(done,'')+' · ':''}${L.length} série${cxS(L.length,'')}</span></div><div class="c4-rail" role="navigation" aria-label="Changer de série">${L.map(y=>{const p=cxPc(y.o,y.n),cur=y.id===x.id,ok=y.n&&y.o>=y.n;
   return `<button type="button" class="c4-ri${cur?' cur':''}${ok?' ok':''}${y.o?'':' z'}" ${y.at}${cur?' aria-current="true"':''} aria-label="${esc(y.code)} ${esc(y.nm)}, ${y.o} carte${cxS(y.o,'')} sur ${y.n}">`
    +`<span class="c4-rt ${y.cls}"${y.img?` style="background-image:url(${y.img})"`:''}>${!y.img&&!y.cls?`<b>${esc(y.code)}</b>`:''}${ok?'<i>✓</i>':''}</span><span class="c4-rc">${esc(y.code)}</span><span class="c4-rb"><i style="width:${p}%"></i></span><span class="c4-rp">${p}%</span></button>`}).join('')}</div>`}
 
@@ -15401,7 +15404,7 @@ const PROMO_JP=[["E9002-001","FP-001"],["E9002-002","FP-002"],["E9002-003","FP-0
 /* ===== EM:END ===== */
 /* ===== AN2 : « 2nd ANNIVERSARY SET » (japonais E9005, anglais E9006) — liste officielle Bandai (fiches « 入手情報 / 2nd ANNIVERSARY SET ») :
    mêmes cartes que PROMO et Energy markers (mêmes numéros : collection commune, rien n'est compté deux fois) ===== */
-(function(){try{const A={E9005:[330,'jp','2nd ANNIVERSARY SET',["E9002-541", "E9002-542", "E9002-543", "E9002-544", "E9002-545", "E9002-546", "E9002-547", "E9002-548", "E9002-549", "E9002-550", "E9002-551"]],E9006:[9330,'us','2nd ANNIVERSARY SET (anglais)',["E9001-660", "E9001-661", "E9001-662", "E9001-663", "E9001-664", "E9001-665", "E9001-666", "E9001-667", "E9001-668", "E9001-669", "E9001-670"]]};window.AN2={};
+(function(){try{const A={E9005:[330,'jp','2nd Anniversary Set',["E9002-541", "E9002-542", "E9002-543", "E9002-544", "E9002-545", "E9002-546", "E9002-547", "E9002-548", "E9002-549", "E9002-550", "E9002-551"]],E9006:[9330,'us','2nd Anniversary Set (anglais)',["E9001-660", "E9001-661", "E9001-662", "E9001-663", "E9001-664", "E9001-665", "E9001-666", "E9001-667", "E9001-668", "E9001-669", "E9001-670"]]};window.AN2={};
  for(const id in A){const [idc,cat,ser,ids]=A[id],C=DZ_COL[idc];if(!C||DZ_BY[id])continue;AN2[id]=ids;
   const s={id,n:C.n+' · '+ser,dz:{cat,idc,col:C.n,ser,r:'',n:ids.length,w:3}};
   Object.defineProperty(s,'c',{get(){if(this._c)return this._c;const L=ids.map(k=>{const f=msFind(k);return f?[k,f[1],'C']:null}).filter(Boolean);return L.length===ids.length?(this._c=L):L},enumerable:true});
@@ -16713,6 +16716,7 @@ const TG={n:'Nouveau',a:'Amélioré',c:'Corrigé'};
 
 /* ---------- le journal : une entrée par version (la plus récente en haut) ---------- */
 const MJV=[
+{"v": 227, "d": "2026-12-29", "it": [["a", "🗂️", "Fusion World : séries mieux rangées", "Dans la bande « Mes séries », les Manga et Story Boosters (SB01, SB02, ST01) sont maintenant séparés des promos et coffrets anniversaire. FS12 et PROMO n’y sont plus en double.", "coll"]]},
 {"v": 226, "d": "2026-12-29", "it": [["n", "🃏", "Super Divers : AP1, AP2 et 40th Anniversary", "Trois séries à part dans Dragon Ball Super Divers : Advance Pack 1 (30 cartes), Advance Pack 2 (31 cartes) et l’édition 40th Anniversary APT (62 cartes). Les cartes déjà cochées dans « Cartes hors série » y sont aussi.", "coll"], ["f", "🐉", "Toutes tes cartes comptent", "Les cartes Super Divers, les anciennes collections, les Masters et les cartes anglaises comptent maintenant dans les Dragon Balls, le rang, les succès et l’activité du jour. Les ajouts déjà faits à la main sont rattrapés.", "dball"]]},
 {"v": 225, "d": "2026-12-29", "it": [["a", "💎", "Les Alt Art à part", "Dans la vitrine et les filtres, L, C, UC, R, SR et SCR ne comptent plus que les cartes normales. Les Alt Art sont seulement dans ALT. Touche ALT puis une rareté pour voir par exemple les SR Alt Art.", "coll"]]},
 {"v": 224, "d": "2026-12-29", "it": [["n", "🃏", "FB12 complet", "Les deux derniers parallèles sont là : FB12-092 ★ (3-Minute « Do-Over ») et FB12-104 ★ (Sorbet). La série compte ses 162 cartes.", "coll"]]},

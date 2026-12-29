@@ -12064,7 +12064,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='29 déc. 2026 · 224';
+const BUILD='29 déc. 2026 · 225';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 
@@ -12578,10 +12578,13 @@ function cxCtx(){
   F:{own:S.own||'',ver:S.ver==='Alternative Art'?'alt':S.ver==='Normal'?'norm':'',rar:S.rar||'',fx:S.fx||'',typ:S.typ||''},
   q:S.q||'',sealed:en?!!S.ensm:S.mode==='sealed',pool:()=>cards}}
 
+/* les Alt Art ne sont pas mélangées aux raretés normales : elles ont leur propre filtre */
+function cxAltR(x,c){if(!x.rn){x.rn=new Set();for(const y of x.L)if(y.rar&&!x.isAlt(y))x.rn.add(y.rar)}return x.isAlt(c)&&x.rn.has(c.rar)}
 function cxPass(x,c,skipOwn){const F=x.F,o=x.own(c);
  if(!skipOwn&&F.own&&(F.own==='y'?o<1:F.own==='n'?o>0:F.own==='d'?o<2:false))return false;
  if(F.ver&&(F.ver==='alt')!==x.isAlt(c))return false;
  if(F.rar&&(F.rar==='L'?!(c.type==='Leader'||c.rar==='L'):c.rar!==F.rar))return false;
+ if(F.rar&&F.ver!=='alt'&&cxAltR(x,c))return false;
  if(F.typ&&c.type!==F.typ)return false;
  if(F.fx&&(F.fx==='want'?!(x.want(c)>o):!(X[F.fx]&&X[F.fx][c.id])))return false;
  return true}
@@ -12591,7 +12594,7 @@ function cxStat(x){const s={o:0,n:x.L.length,oN:0,nN:0,oA:0,nA:0,dup:0,have:0,mn
  for(const c of x.L){const q=x.own(c),a=x.isAlt(c),p=x.px(c)||0;if(p)s.px=true;
   if(a){s.nA++;if(q)s.oA++}else{s.nN++;if(q)s.oN++}
   if(q){s.o++;s.copies+=q;s.have+=q*p;if(q>1)s.dup++}else if(a)s.ma+=p;else s.mn+=p;
-  const r=c.rar;if(r){const t=s.R[r]||(s.R[r]={n:0,o:0});t.n++;if(q)t.o++}}
+  const r=c.rar;if(r&&cxAltR(x,c))s.mix=1;else if(r){const t=s.R[r]||(s.R[r]={n:0,o:0});t.n++;if(q)t.o++}}
  return s}
 
 /* nouveau tri : par rareté (la plus rare d'abord) */
@@ -12619,7 +12622,7 @@ function cxHero(x,s){
   rr=Object.keys(s.R).sort((a,b)=>cxRo(a)-cxRo(b)||a.localeCompare(b)),
   badge=fullA?`<em class="cx-bdg">${s.nA?'Master Set':'Complète'} ✓</em>`:fullN&&s.nA?`<em class="cx-bdg">Full Set ✓</em>`:'';
  const tags=(rr.length>1?rr.map(r=>cxTag(`data-cxr="${r}"`,r,s.R[r].o,s.R[r].n,x.F.rar===r,'Rareté '+r)).join(''):'')
-  +(x.ed!=='ms'&&s.nA?cxTag('data-cxv="alt"','ALT',s.oA,s.nA,x.F.ver==='alt','Alternative Art'):'');
+  +((x.ed!=='ms'||s.mix)&&s.nA?cxTag('data-cxv="alt"','ALT',s.oA,s.nA,x.F.ver==='alt','Alternative Art'):'');
  const val=MKON&&s.px?` · valeur <b class="cx-hv">${eur(s.have)}</b>`:'';
  const part=x.ed==='ms'&&x.set.part?`<div class="cx-note">Liste partielle : ${s.n} cartes ajoutées pour l’instant, les autres arriveront.${x.set.lang?' '+esc(x.set.lang):''}</div>`:'';
  return `<section class="cx-hero${fullA?' done':''}" style="--cr:${x.rgb}" aria-label="Série ${esc(x.id)} ${esc(x.nm)}">`
@@ -12705,7 +12708,7 @@ function cxFiltSheet(x){if(!S.cxf||S.tab!=='coll'||x.sealed)return '';
  const sizes=CXV==='list'?'':`<div class="cx-fs2"><span>Taille des cartes</span><div class="cx-fc">${[['2','Grandes'],['3','Moyennes'],['4','Petites']].map(([v,t])=>ch(`data-gcs="${v}"`,GCS===v,t)).join('')}</div></div>`;
  const na=cb(c=>x.isAlt(c)),vers=na?ch('data-cxv="norm"',F.ver==='norm','Normales',cb(c=>!x.isAlt(c)))+ch('data-cxv="alt"',F.ver==='alt',x.altLab,na):'';
  const rs=[...new Set(x.L.map(c=>c.rar).filter(Boolean))].sort((a,b)=>cxRo(a)-cxRo(b)||a.localeCompare(b));
- const rars=rs.length>1?rs.map(r=>ch(`data-cxr="${r}"`,F.rar===r,r,cb(c=>c.rar===r))).join(''):'';
+ const rars=rs.length>1?rs.map(r=>ch(`data-cxr="${r}"`,F.rar===r,r,cb(c=>c.rar===r&&(F.ver==='alt'?x.isAlt(c):!cxAltR(x,c))))).join(''):'';
  const types=x.ed==='ms'?(x.L.some(c=>c.type==='Leader')?ch('data-cxr="L"',F.rar==='L','Leaders',cb(c=>c.type==='Leader')):''):['Leader','Battle','Extra'].filter(t=>x.L.some(c=>c.type===t)).map(t=>ch(`data-cxt="${t}"`,F.typ===t,t,cb(c=>c.type===t))).join('');
  const lists=[['fav','Favoris',CXIC.heart],['sell','À échanger',CXIC.swap],['upg','À remplacer',CXIC.wrench],['want','Recherchées',CXIC.target]].map(([k,t,ic])=>ch(`data-cxx="${k}"`,F.fx===k,t,cb(c=>k==='want'?x.want(c)>x.own(c):!!(X[k]&&X[k][c.id])),ic)).join('');
  const n=x.L.filter(c=>cxPass(x,c)&&cxMatch(c,W)).length,sec=(t,b)=>b?`<div class="cx-fs"><h3>${t}</h3><div class="cx-fc">${b}</div></div>`:'';
@@ -12832,7 +12835,7 @@ cxHero=function(x,s){
  const miss=s.n-s.o,cost=MKON&&s.px?s.mn+s.ma:0,val=MKON&&s.px;
  const gem=(at,lab,o,n,on,aria,rc)=>{const ok=n>0&&o>=n,p=n?o/n*100:0;return `<button type="button" class="c4-gem rc-${rc}${ok?' ok':''}" ${at} aria-pressed="${on}" aria-label="${aria} : ${o} sur ${n}${ok?', complet':''}">${c4Ring(p,17,3.4,'c4-gr')}<b>${esc(lab)}</b><span>${ok?'✓':o+'/'+n}</span></button>`};
  const gems=(rr.length>1?rr.map(r=>gem(`data-cxr="${r}"`,r,s.R[r].o,s.R[r].n,x.F.rar===r,'Rareté '+r,c4Rc(r))).join(''):'')
-  +(x.ed!=='ms'&&s.nA?gem('data-cxv="alt"','ALT',s.oA,s.nA,x.F.ver==='alt','Alternative Art','h'):'');
+  +((x.ed!=='ms'||s.mix)&&s.nA?gem('data-cxv="alt"','ALT',s.oA,s.nA,x.F.ver==='alt','Alternative Art','h'):'');
  const ms1=s.nA&&s.nN?`<span class="c4-ach${fullN?' ok':''}"><i>${fullN?'✓':''}</i><b>Full Set</b><small>${fullN?'complet':s.oN+'/'+s.nN}</small></span>`:'';
  const ms2=`<span class="c4-ach${fullA?' ok gold':''}"><i>${fullA?'★':''}</i><b>${s.nA&&s.nN?'Master Set':'Série complète'}</b><small>${fullA?'complet':s.o+'/'+s.n}</small></span>`;
  const dup=s.dup?`<button type="button" class="c4-ach btn" data-cxo="d" aria-pressed="${x.F.own==='d'}"><i>×2</i><b>Doubles</b><small>${s.dup} carte${cxS(s.dup,'')}</small></button>`:'';
@@ -16689,6 +16692,7 @@ const TG={n:'Nouveau',a:'Amélioré',c:'Corrigé'};
 
 /* ---------- le journal : une entrée par version (la plus récente en haut) ---------- */
 const MJV=[
+{"v": 225, "d": "2026-12-29", "it": [["a", "💎", "Les Alt Art à part", "Dans la vitrine et les filtres, L, C, UC, R, SR et SCR ne comptent plus que les cartes normales. Les Alt Art sont seulement dans ALT. Touche ALT puis une rareté pour voir par exemple les SR Alt Art.", "coll"]]},
 {"v": 224, "d": "2026-12-29", "it": [["n", "🃏", "FB12 complet", "Les deux derniers parallèles sont là : FB12-092 ★ (3-Minute « Do-Over ») et FB12-104 ★ (Sorbet). La série compte ses 162 cartes.", "coll"]]},
 {"v": 223, "d": "2026-12-29", "it": [["n", "🃏", "FB12 : 2 cartes ajoutées", "Jaco (FB12-004) et Sorbet (FB12-103) sont dans la Collection, les boosters virtuels et le scanner.", "coll"]]},
 {"v": 222, "d": "2026-12-29", "it": [["n", "📷", "Le scanner connaît toutes les séries", "57 700 cartes reconnues sans rien ouvrir avant : Carddass, Super Battle, PP Card, Heroes, Divers, promos, avant-premières… Si le dessin existe dans plusieurs séries, choisis la tienne : le scanner la garde pour les cartes suivantes.", "coll"], ["n", "🔄", "Cartes en largeur, à l’envers, vignettes carrées", "Pose la carte comme tu veux dans le cadre, le scanner la reconnaît quand même. Il est aussi deux fois plus rapide.", "coll"], ["c", "🖼️", "Anciennes cartes plus légères", "Une photo d’ancienne carte se charge seule, sans télécharger toute sa série.", "home"]]},

@@ -3315,7 +3315,8 @@ html.calm #app.enter>*{animation:none!important}
 .shx .btn.alt.sm{width:auto;min-height:40px;margin-top:12px;padding:8px 14px;font-size:14px}
 
 /* ---------- gérer ---------- */
-.shx-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:18px 0 16px;padding:4px;border:1px solid var(--hl);border-radius:14px;background:var(--sf)}
+.shx-seg{display:grid;grid-template-columns:repeat(3,auto);gap:4px;margin:18px 0 16px;padding:4px;border:1px solid var(--hl);border-radius:14px;background:var(--sf)}
+.mw-l{display:grid;gap:8px;margin-top:14px}.mw-r{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px;border:1px solid var(--hl);border-radius:14px;background:var(--sf);color:var(--tx)}.mw-r.off{opacity:.6}.mw-r img,.mw-r .mw-ni{width:46px;height:64px;object-fit:cover;border-radius:6px;background:var(--bg);display:grid;place-items:center;font-size:22px;grid-row:span 2}.mw-r b{display:block;font-size:15px;line-height:1.25;overflow-wrap:anywhere}.mw-r small{color:var(--mu);font-size:13px}.mw-r .shx-q{margin:0;height:44px}.mw-r .shx-q button{width:44px}.mw-a{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:4px 16px}.mw-a button{min-height:44px;padding:0;border:0;background:none;color:var(--tx);font:600 14px/1 var(--fb);text-decoration:underline;text-underline-offset:4px}.mw-a .ko{color:#ff7a6b}.mw-lk{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 0}.mw-lk a{color:var(--tx);font-size:14px;padding:10px 0}.mw-sb{display:block;width:100%;margin:0 0 8px}
 .shx-seg button{min-height:42px;border:0;border-radius:10px;background:none;color:var(--mu);font:700 15px/1 var(--fb)}
 .shx-seg button[aria-pressed="true"]{background:var(--bg);color:var(--tx);box-shadow:0 1px 0 var(--hl2),0 4px 10px -6px rgba(0,0,0,.6)}
 .shx-seg i{margin-left:4px;padding:2px 7px;border-radius:999px;background:var(--ac);color:#fff;font-size:12px;font-style:normal}
@@ -12083,7 +12084,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='30 déc. 2026 · 228';
+const BUILD='30 déc. 2026 · 229';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 
@@ -13488,7 +13489,7 @@ async function shApi(path,o){o=o||{};const h=Object.assign({},o.headers||{});if(
   if(r.status===204)return null;const t=await r.text();return t?JSON.parse(t):null}
 const shErr=e=>{const m=String(e&&e.message||'');return /Failed to fetch|NetworkError|Load failed/i.test(m)?'Pas de connexion internet : vérifie ton réseau puis réessaie':/JWT|token/i.test(m)?'Reconnecte-toi dans Réglages':e&&e.status>=500?'La boutique ne répond pas pour le moment : réessaie dans un instant':m||'Erreur inconnue : réessaie'};
 async function shLoad(force){if(SHP.busy||(!force&&SHP.ok&&Date.now()-SHP.t<60000))return;SHP.busy=true;SHP.err='';
-  try{const i=await shApi('/rest/v1/rpc/shop_info',{method:'POST',body:'{}'});SHP.ok=1;SHP.admin=!!(i&&i.admin);SHP.nouv=+(i&&i.nouvelles)||0;SHP.msgs=+(i&&i.messages)||0;
+  try{const i=await shApi('/rest/v1/rpc/shop_info',{method:'POST',body:'{}'});SHP.ok=1;SHP.admin=!!(i&&i.admin);mwFlag();SHP.nouv=+(i&&i.nouvelles)||0;SHP.msgs=+(i&&i.messages)||0;
     const [st,pr]=await Promise.all([shApi('/rest/v1/shop_settings?id=eq.1&select=data'),shApi('/rest/v1/shop_products?select=*&order=ordre.asc,id.desc')]);
     SHP.set=(st&&st[0]&&st[0].data)||{};SHP.prods=Array.isArray(pr)?pr:[];SHP.t=Date.now();
     if(SHP.admin&&!SHP.autoRm&&sh3dGone().length){SHP.autoRm=1;setTimeout(sh3dRmAuto,50)}
@@ -13627,8 +13628,9 @@ function shMine(){if(!SBS)return '<div class="shx-empty"><span aria-hidden="true
   return `<h3 class="shx-h1">Mes commandes</h3>`+(SHP.orders.length?SHP.orders.map(o=>shOrderCard(o,false)).join(''):'<div class="shx-empty"><span aria-hidden="true">📦</span><p>Tu n’as pas encore passé de commande.</p><button type="button" class="btn" data-shv="list">Voir les produits</button></div>')}
 async function shLoadMine(){if(!SBS)return;await shLoadUnr();try{SHP.orders=await shApi('/rest/v1/shop_orders?select=id,user_id,articles,total,statut,suivi,created_at&user_id=eq.'+encodeURIComponent(SBS.uid)+'&order=id.desc&limit=50')||[]}catch(e){SHP.orders=[];toast(shErr(e))}shDraw(1)}
 /* ---------- gérer (gérant) ---------- */
-function shAdm(){const sw=`<div class="shx-seg"><button type="button" aria-pressed="${SHP.aTab==='cmd'}" data-shatab="cmd">Commandes${SHP.nouv?` <i>${SHP.nouv}</i>`:''}</button><button type="button" aria-pressed="${SHP.aTab==='prod'}" data-shatab="prod">Produits <small>${SHP.prods.length}</small></button></div>`;
+function shAdm(){const sw=`<div class="shx-seg"><button type="button" aria-pressed="${SHP.aTab==='cmd'}" data-shatab="cmd">Commandes${SHP.nouv?` <i>${SHP.nouv}</i>`:''}</button><button type="button" aria-pressed="${SHP.aTab==='prod'}" data-shatab="prod">Produits <small>${SHP.prods.length}</small></button><button type="button" aria-pressed="${SHP.aTab==='web'}" data-shatab="web">🌐 Mon site${MW.cmd?` <i>${MW.cmd}</i>`:''}</button></div>`;
   if(SHP.aTab==='prod')return sw+shAdmProds();
+  if(SHP.aTab==='web')return sw+mwHtml();
   if(SHP.aOrders===null){shLoadAdm();return sw+'<p class="sub shx-wait">Chargement…</p>'}
   const L=SHP.aOrders,n=s=>L.filter(o=>o.statut===s).length,now=new Date(),mo=L.filter(o=>['payée','envoyée','terminée'].includes(o.statut)&&(d=>d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear())(new Date(o.created_at)));
   const ca=Math.round(mo.reduce((a,o)=>a+(+o.total||0),0)).toLocaleString('fr-FR');
@@ -13764,6 +13766,68 @@ async function shUpload(files){if(!SHP.ed||!files||!files.length)return;SHP.up=1
 setTimeout(()=>{let id='';try{id=new URLSearchParams(location.search).get('shop')||''}catch(e){}if(!id)return;try{const q=new URLSearchParams(location.search);q.delete('shop');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}catch(e){}
   let n=0;const go=()=>{if(++n>400)return;if(document.getElementById('splash')||document.querySelector('.sheet,#dbs,div.cs')||S.op){setTimeout(go,300);return}
     affOpen();let k=0;const w=()=>{if(++k>60)return;if(SHP.ok!==1){setTimeout(w,250);return}if(/^\d+$/.test(id)&&shProd(id))shGo('prod',{cur:+id,img:0,qty:1});else toast('Ce produit n’est plus en vente')};w()};go()},700);
+/* ===== MW : « Mon site » — le gérant met ses articles sur sa boutique web depuis l'appli.
+   Même projet Supabase que l'appli, tables bq_* ; les droits sont vérifiés par la base (bq_est_gerant). Prix en centimes. ===== */
+const MW={L:null,q:'',pick:'',f:null,busy:0,up:0,cmd:0,err:'',del:''},MW_URL='https://appel-des-cartes.lappeldescartes.workers.dev/';
+const MW_TYPES=['Carte','Booster','Display','Lot','Accessoire','Autre'],MW_ETATS=['Mint','Near Mint','Excellent','Good','Played','Neuf, scellé'],MW_LANG=['Japonais','Français','Anglais'];
+const mwPub=()=>SBC.url+'/storage/v1/object/public/bq-photos/',mwImg=u=>typeof u==='string'&&u.startsWith(mwPub())&&/^[\w.-]+$/.test(u.slice(mwPub().length))?u:'';
+const mwNew=()=>({id:null,type:'Carte',nom:'',numero:'',extension:'',rarete:'',prix:'',stock:'1',etat:'Near Mint',langue:'',description:'',photos:[],visible:true});
+function mwFlag(){try{if(!SBS)return;if(SHP.admin)localStorage.setItem('mw_ok',SBS.uid);else if(localStorage.getItem('mw_ok')===SBS.uid)localStorage.removeItem('mw_ok')}catch(e){}}
+function mwOn(){try{return !!SBS&&(SHP.admin||localStorage.getItem('mw_ok')===SBS.uid)}catch(e){return false}}
+async function mwLoad(){MW.err='';try{const [p,c]=await Promise.all([shApi('/rest/v1/bq_produits?select=*&order=cree_le.desc'),shApi('/rest/v1/bq_commandes?select=id&statut=in.(attente,payee)&limit=200')]);MW.L=p||[];MW.cmd=(c||[]).length}catch(e){MW.L=[];MW.err=shErr(e)}shDraw(1)}
+function mwFind(q){q=String(q||'').trim();if(/\d/.test(q))return wnxFind(q);if(q.length<3)return [];const n=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),k=n(q),o=[],seen=new Set();try{msBindInit()}catch(e){}
+  for(const c of cards.concat(MS_ALL||[])){if(c&&c.id&&!seen.has(c.id)&&n(c.name).includes(k)){seen.add(c.id);o.push(c);if(o.length>=12)break}}return o}
+function mwCard(){return MW.pick?HC(MW.pick):null}
+function mwRes(){const q=MW.q.trim();if(!q)return '<p class="shx-fine" style="text-align:left">Tape le numéro écrit en bas de la carte, ou son nom.</p>';
+  const L=mwFind(q);if(MW.pick&&!L.some(c=>c.id===MW.pick)){const c=mwCard();if(c&&c.id===q)L.unshift(c);else MW.pick=''}
+  if(!L.length)return '<p class="shx-fine" style="text-align:left">Aucune carte trouvée.</p>';if(!MW.pick&&L.length===1)MW.pick=L[0].id;
+  return '<div class="wnx-l">'+(MW.pick?L.filter(c=>c.id===MW.pick):L).map(c=>{let im='';try{im=ppHeroImg(c.id)||''}catch(e){}const px=HP(c);
+    return `<button type="button" class="wnx-c" data-mwpick="${esc(c.id)}" aria-pressed="${c.id===MW.pick}">${im?`<img src="${esc(im)}" alt="" loading="lazy">`:'<span class="wnx-ni">🃏</span>'}<span><b>${esc(c.name||c.id)}</b><small>${esc(c.id.replace(/_ALT/,' alt.'))}${c.rar?', '+esc(c.rar):''}${px>0?', cote '+fmtP(px)+' €':''}</small></span></button>`}).join('')+'</div>'+(MW.pick&&L.length>1?'<button type="button" class="shx-back" data-mwpick="">Choisir une autre carte</button>':'')}
+function mwForm(){const f=MW.f,carte=f.type==='Carte'&&!f.id;
+  const inp=(k,l,x)=>`<label class="sh-l">${l}<input data-mwf="${k}" value="${esc(f[k])}" ${x||''}></label>`,sel=(k,l,L)=>`<label class="sh-l">${l}<select data-mwf="${k}">${[...new Set(L.concat(f[k]||''))].map(v=>`<option value="${esc(v)}" ${v===(f[k]||'')?'selected':''}>${esc(v||'Non précisé')}</option>`).join('')}</select></label>`;
+  return `<button type="button" class="shx-back" data-mwx>‹ Annuler</button><h3 class="shx-h1">${f.id?'Modifier l’article':'Mettre sur mon site'}</h3>${sel('type','Type',MW_TYPES)}`+
+   (carte?`<label class="sh-l">Numéro ou nom de la carte<input id="mw-q" autocomplete="off" autocapitalize="characters" placeholder="FB11-036" value="${esc(MW.q)}"></label><div id="mw-r">${mwRes()}</div>`:inp('nom','Nom de l’article','maxlength="120" placeholder="ex. Booster FB12"'))+
+   `<div class="sh-row">${inp('prix','Prix (€)','inputmode="decimal" placeholder="4,50"')}${inp('stock','Quantité','inputmode="numeric"')}</div><div class="sh-row">${sel('etat','État',MW_ETATS)}${sel('langue','Langue',MW_LANG)}</div>
+   <div class="sh-l">Photos de ton article (4 maximum)</div><div class="sh-phs">${f.photos.map((u,k)=>`<div><img src="${esc(mwImg(u))}" alt="Photo ${k+1}"><button type="button" data-mwpx="${k}" style="right:4px" aria-label="Retirer la photo ${k+1}">✕</button></div>`).join('')}${f.photos.length<4?`<label class="sh-add">${MW.up?'⏳ Envoi…':'📷 Ajouter'}<input type="file" accept="image/*" multiple data-mwup hidden ${MW.up?'disabled':''}></label>`:''}</div>
+   <label class="sh-l">Description (facultatif)<textarea data-mwf="description" rows="4" maxlength="3000">${esc(f.description)}</textarea></label>
+   <label class="sh-ck"><input type="checkbox" data-mwf="visible" ${f.visible?'checked':''}> Visible sur le site</label>
+   <button type="button" class="btn" data-mwsave ${MW.busy||MW.up?'disabled':''}>${MW.busy?'⏳ Envoi…':f.id?'Enregistrer':'Mettre sur mon site'}</button>`}
+function mwHtml(){if(MW.f)return mwForm();if(MW.L===null){if(!MW.w){MW.w=1;mwLoad().then(()=>{MW.w=0})}return '<p class="sub shx-wait">Chargement…</p>'}
+  return `<div class="shx-adm"><button type="button" class="btn" data-mwnew>➕ Mettre un article</button></div><div class="mw-lk"><a href="${MW_URL}" target="_blank" rel="noopener">Voir mon site</a><a href="${MW_URL}#gestion" target="_blank" rel="noopener">${MW.cmd?MW.cmd+' '+shPl(MW.cmd,'commande')+' à traiter':'Commandes et réglages'}</a></div>`+
+   (MW.err?`<div class="shx-empty"><p>${esc(MW.err)}</p><button type="button" class="btn alt" data-mwre>Réessayer</button></div>`:!MW.L.length?'<div class="shx-empty"><span aria-hidden="true">🌐</span><p>Ton site est vide : touche « Mettre un article » pour ajouter le premier.</p></div>':
+   `<div class="mw-l">${MW.L.map(p=>{const im=mwImg((p.photos||[])[0]);return `<div class="mw-r${p.visible?'':' off'}">${im?`<img src="${esc(im)}" alt="" loading="lazy">`:'<span class="mw-ni" aria-hidden="true">🃏</span>'}<div><b>${esc(p.nom)}</b><small>${esc(p.numero?p.numero.replace(/_ALT/,' alt.'):p.type)}, ${shEur(p.prix/100)}${p.visible?'':', masqué'}</small></div><div class="shx-q sm"><button type="button" data-mwstk="${esc(p.id)}:-1" aria-label="Un de moins" ${p.stock>0?'':'disabled'}>−</button><b>${+p.stock}</b><button type="button" data-mwstk="${esc(p.id)}:1" aria-label="Un de plus">+</button></div><div class="mw-a"><button type="button" data-mwedit="${esc(p.id)}">Modifier</button><button type="button" data-mwvis="${esc(p.id)}">${p.visible?'Masquer':'Afficher'}</button><button type="button" class="ko" data-mwdel="${esc(p.id)}">${MW.del===p.id?'Confirmer la suppression':'Supprimer'}</button></div></div>`}).join('')}</div>`)}
+async function mwPatch(id,b){await shApi('/rest/v1/bq_produits?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(b)});const p=(MW.L||[]).find(x=>x.id===id);if(p)Object.assign(p,b)}
+async function mwSave(){const f=MW.f;if(!f||MW.busy)return;const b={type:f.type,nom:String(f.nom||'').trim().slice(0,120),numero:f.numero,extension:f.extension,rarete:f.rarete,etat:f.etat,langue:f.langue,description:String(f.description||'').trim().slice(0,3000),photos:f.photos,visible:!!f.visible};
+  if(f.type==='Carte'&&!f.id){const c=mwCard();if(!c){toast('Choisis d’abord la carte');return}Object.assign(b,{nom:String(c.name||c.id).slice(0,120),numero:c.id,extension:c.id.split('-')[0],rarete:c.rar||''});if(!b.langue)b.langue=cards.some(x=>x.id===c.id)?'Japonais':'Français'}
+  if(!b.nom){toast('Donne un nom à l’article');return}const px=shNum(f.prix);if(px===null||!(px>0)){toast('Indique le prix');return}b.prix=Math.round(px*100);
+  const st=parseInt(f.stock,10);if(!(st>=0)){toast('Indique la quantité');return}b.stock=st;
+  MW.busy=1;shDraw(1);try{if(f.id)await mwPatch(f.id,b);else await shApi('/rest/v1/bq_produits',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(b)});MW.f=null;MW.L=null;toast(f.id?'Article enregistré':'C’est sur ton site 🌐')}catch(e){toast(shErr(e))}MW.busy=0;shDraw(f===MW.f?1:0)}
+async function mwUpload(files){const f=MW.f;if(!f||MW.up)return;const L=[...files].slice(0,4-f.photos.length);if(!L.length)return;MW.up=1;shDraw(1);
+  for(const x of L){try{const b=await shJpeg(x),n=Date.now().toString(36)+Math.random().toString(36).slice(2,10)+'.jpg',t=await sbTok(),r=await fetch(SBC.url+'/storage/v1/object/bq-photos/'+n,{method:'POST',headers:{apikey:SBC.key,Authorization:'Bearer '+t,'Content-Type':'image/jpeg','Cache-Control':'max-age=31536000'},body:b});
+    if(!r.ok)throw new Error(r.status===400||r.status===403?'Envoi refusé : es-tu bien connecté avec le compte gérant ?':'Envoi de la photo impossible');f.photos.push(mwPub()+n)}catch(e){toast(shErr(e));break}}MW.up=0;shDraw(1)}
+/* depuis la fiche d'une carte : ouvre le formulaire déjà rempli */
+function mwOpen(id){const c=HC(id);if(!c)return;MW.f=mwNew();MW.f.langue=cards.some(x=>x.id===id)?'Japonais':'Français';MW.q=id;MW.pick=id;S.sel=null;S.msel=null;render();affOpen();let n=0;
+  const go=()=>{if(++n>75){toast('La Boutique ne répond pas : réessaie');return}if(!document.getElementById('aff-sh'))return;if(SHP.ok!==1){setTimeout(go,200);return}if(!SHP.admin){MW.f=null;toast('Réservé au compte gérant');return}shGo('adm',{aTab:'web'})};go()}
+function mwBtn(h,id){return h&&id&&mwOn()?h.replace(/<button class="btn"[^>]* data-(?:close|msclose)[^>]*>|<button[^>]*class="btn[^>]*data-(?:close|msclose)[^>]*>/,m=>`<button type="button" class="btn alt mw-sb" data-mwcard="${esc(id)}">🌐 Mettre sur mon site</button>`+m):h}
+{const f0=sheet;sheet=function(){return mwBtn(f0.apply(this,arguments),S.sel)}}
+{const f1=msSheet;msSheet=function(){return mwBtn(f1.apply(this,arguments),S.msel)}}
+document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.mwcard)return mwOpen(d.mwcard);
+  if('mwnew' in d){MW.f=mwNew();MW.q='';MW.pick='';return shDraw()}
+  if('mwx' in d){MW.f=null;return shDraw()}
+  if('mwre' in d){MW.L=null;return shDraw()}
+  if('mwsave' in d)return mwSave();
+  if('mwpick' in d){MW.pick=d.mwpick;const r=document.getElementById('mw-r');if(MW.pick&&MW.f)MW.f.langue=cards.some(x=>x.id===MW.pick)?'Japonais':'Français';const l=document.querySelector('[data-mwf="langue"]');if(l&&MW.f)l.value=MW.f.langue;if(r)r.innerHTML=mwRes();return}
+  if(d.mwpx){MW.f.photos.splice(+d.mwpx,1);return shDraw(1)}
+  if(d.mwedit){const p=MW.L.find(x=>x.id===d.mwedit);if(!p)return;MW.f=Object.assign(mwNew(),p,{prix:shFr(p.prix/100),stock:String(p.stock),photos:(p.photos||[]).filter(mwImg)});return shDraw()}
+  try{
+  if(d.mwstk){const i=d.mwstk.lastIndexOf(':'),p=MW.L.find(x=>x.id===d.mwstk.slice(0,i));if(!p)return;t.disabled=true;await mwPatch(p.id,{stock:Math.max(0,p.stock+ +d.mwstk.slice(i+1))});return shDraw(1)}
+  if(d.mwvis){const p=MW.L.find(x=>x.id===d.mwvis);if(!p)return;t.disabled=true;await mwPatch(p.id,{visible:!p.visible});toast(p.visible?'Visible sur ton site':'Masqué sur ton site');return shDraw(1)}
+  if(d.mwdel){if(MW.del!==d.mwdel){MW.del=d.mwdel;return shDraw(1)}t.disabled=true;await shApi('/rest/v1/bq_produits?id=eq.'+encodeURIComponent(d.mwdel),{method:'DELETE',headers:{Prefer:'return=minimal'}});MW.L=MW.L.filter(x=>x.id!==d.mwdel);MW.del='';toast('Article supprimé du site');return shDraw(1)}
+  }catch(er){toast(shErr(er));shDraw(1)}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='mw-q'){MW.q=t.value;MW.pick='';const r=document.getElementById('mw-r');if(r)r.innerHTML=mwRes()}else if(t.dataset&&t.dataset.mwf&&MW.f)MW.f[t.dataset.mwf]=t.type==='checkbox'?t.checked:t.value});
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;if('mwup' in t.dataset)return mwUpload(t.files);if(t.dataset.mwf==='type'&&MW.f){MW.f.type=t.value;if(t.value!=='Carte'&&MW.f.etat==='Near Mint')MW.f.etat=/^(Booster|Display)$/.test(t.value)?'Neuf, scellé':'';shDraw(1)}});
+/* ===== MW:END ===== */
 /* ===== SHOP-3D : mes impressions 3D, à mettre en vente en une touche (gérant) + poubelle sur chaque produit ===== */
 const SH3D=[
  {titre:'Présentoir 2 boîtiers magnétiques',prix:4.99,ordre:3,ph:['presentoir_magnets_2_face','presentoir_magnets_2_biais','presentoir_magnets_2_vide'],
@@ -16735,6 +16799,7 @@ const TG={n:'Nouveau',a:'Amélioré',c:'Corrigé'};
 
 /* ---------- le journal : une entrée par version (la plus récente en haut) ---------- */
 const MJV=[
+{"v": 229, "d": "2026-12-30", "it": [["n", "🌐", "Boutique web gérée depuis l’appli", "Le gérant peut mettre ses cartes, boosters et displays sur le site de la boutique directement depuis l’appli : numéro, prix, quantité et photos. Visible seulement par le compte gérant.", ""]]},
 {"v": 228, "d": "2026-12-30", "it": [["n", "📢", "Tes annonces Whatnot depuis l’appli", "Tu vends sur Whatnot ? Dans le Carnet de ventes, connecte ton compte avec ta clé API : tape le numéro d’une carte et son prix, l’appli crée l’annonce avec la photo, le titre et la description. Ta clé est gardée chiffrée et tu peux la supprimer quand tu veux.", "trade"]]},
 {"v": 227, "d": "2026-12-29", "it": [["a", "🗂️", "Fusion World : séries mieux rangées", "Dans la bande « Mes séries », les Manga et Story Boosters (SB01, SB02, ST01) sont maintenant séparés des promos et coffrets anniversaire. FS12 et PROMO n’y sont plus en double.", "coll"]]},
 {"v": 226, "d": "2026-12-29", "it": [["n", "🃏", "Super Divers : AP1, AP2 et 40th Anniversary", "Trois séries à part dans Dragon Ball Super Divers : Advance Pack 1 (30 cartes), Advance Pack 2 (31 cartes) et l’édition 40th Anniversary APT (62 cartes). Les cartes déjà cochées dans « Cartes hors série » y sont aussi.", "coll"], ["f", "🐉", "Toutes tes cartes comptent", "Les cartes Super Divers, les anciennes collections, les Masters et les cartes anglaises comptent maintenant dans les Dragon Balls, le rang, les succès et l’activité du jour. Les ajouts déjà faits à la main sont rattrapés.", "dball"]]},

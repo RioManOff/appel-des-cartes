@@ -12087,7 +12087,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='30 déc. 2026 · 230';
+const BUILD='30 déc. 2026 · 231';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 
@@ -13780,6 +13780,10 @@ function mwOn(){try{return !!SBS&&(SHP.admin||localStorage.getItem('mw_ok')===SB
 async function mwLoad(){MW.err='';try{const [p,c]=await Promise.all([shApi('/rest/v1/bq_produits?select=*&order=cree_le.desc'),shApi('/rest/v1/bq_commandes?select=id&statut=in.(attente,payee)&limit=200')]);MW.L=p||[];MW.cmd=(c||[]).length}catch(e){MW.L=[];MW.err=shErr(e)}shDraw(1)}
 function mwFind(q){q=String(q||'').trim();if(/\d/.test(q))return wnxFind(q);if(q.length<3)return [];const n=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),k=n(q),o=[],seen=new Set();try{msBindInit()}catch(e){}
   for(const c of cards.concat(MS_ALL||[])){if(c&&c.id&&!seen.has(c.id)&&n(c.name).includes(k)){seen.add(c.id);o.push(c);if(o.length>=12)break}}return o}
+/* description écrite toute seule quand le gérant n'en met pas ; l'état et la langue sont déjà affichés à part sur le site */
+function mwDesc(c,type,nom){const env=type==='Carte'?'Envoi soigné : carte sous sleeve, dans une enveloppe protégée.':'Envoi soigné, dans un emballage protégé.';if(!c)return String(nom||'').trim()+'.\n\n'+env;
+  const fw=cards.some(x=>x.id===c.id),alt=/_ALT/.test(c.id),e=c.id.split('-')[0],sn=String(HN(c.ext)||'').trim(),b=c.id.replace(/_.*$/,'');
+  return `${c.name||b}, carte ${b}${alt?' en version alternative':''}${c.rar?', rareté '+c.rar:''}.\nExtension ${e}${sn&&sn!==e?' '+sn:''}, ${fw?'Dragon Ball Super Card Game Fusion World':'Dragon Ball Super Card Game Masters'}.\n\n${env}`}
 function mwCard(){return MW.pick?HC(MW.pick):null}
 function mwRes(){const q=MW.q.trim();if(!q)return '<p class="shx-fine" style="text-align:left">Tape le numéro écrit en bas de la carte, ou son nom.</p>';
   const L=mwFind(q);if(MW.pick&&!L.some(c=>c.id===MW.pick)){const c=mwCard();if(c&&c.id===q)L.unshift(c);else MW.pick=''}
@@ -13792,7 +13796,7 @@ function mwForm(){const f=MW.f,carte=f.type==='Carte'&&!f.id;
    (carte?`<label class="sh-l">Numéro ou nom de la carte<input id="mw-q" autocomplete="off" autocapitalize="characters" placeholder="FB11-036" value="${esc(MW.q)}"></label><div id="mw-r">${mwRes()}</div>`:inp('nom','Nom de l’article','maxlength="120" placeholder="ex. Booster FB12"'))+
    `<div class="sh-row">${inp('prix','Prix (€)','inputmode="decimal" placeholder="4,50"')}${inp('stock','Quantité','inputmode="numeric"')}</div><div class="sh-row">${sel('etat','État',MW_ETATS)}${sel('langue','Langue',MW_LANG)}</div>
    <div class="sh-l">Photos de ton article (4 maximum)</div><div class="sh-phs">${f.photos.map((u,k)=>`<div><img src="${esc(mwImg(u))}" alt="Photo ${k+1}"><button type="button" data-mwpx="${k}" style="right:4px" aria-label="Retirer la photo ${k+1}">✕</button></div>`).join('')}${f.photos.length<4?`<label class="sh-add">${MW.up?'⏳ Envoi…':'📷 Ajouter'}<input type="file" accept="image/*" multiple data-mwup hidden ${MW.up?'disabled':''}></label>`:''}</div>
-   <label class="sh-l">Description (facultatif)<textarea data-mwf="description" rows="4" maxlength="3000">${esc(f.description)}</textarea></label>
+   <label class="sh-l">Description<textarea data-mwf="description" rows="5" maxlength="3000" placeholder="Laisse vide : elle s’écrit toute seule">${esc(f.description)}</textarea></label>
    <label class="sh-ck"><input type="checkbox" data-mwf="visible" ${f.visible?'checked':''}> Visible sur le site</label>
    <button type="button" class="btn" data-mwsave ${MW.busy||MW.up?'disabled':''}>${MW.busy?'⏳ Envoi…':f.id?'Enregistrer':'Mettre sur mon site'}</button>`}
 function mwHtml(){if(MW.f)return mwForm();if(MW.L===null){if(!MW.w){MW.w=1;mwLoad().then(()=>{MW.w=0})}return '<p class="sub shx-wait">Chargement…</p>'}
@@ -13804,6 +13808,7 @@ async function mwSave(){const f=MW.f;if(!f||MW.busy)return;const b={type:f.type,
   if(f.type==='Carte'&&!f.id){const c=mwCard();if(!c){toast('Choisis d’abord la carte');return}Object.assign(b,{nom:String(c.name||c.id).slice(0,120),numero:c.id,extension:c.id.split('-')[0],rarete:c.rar||''});if(!b.langue)b.langue=cards.some(x=>x.id===c.id)?'Japonais':'Français'}
   if(!b.nom){toast('Donne un nom à l’article');return}const px=shNum(f.prix);if(px===null||!(px>0)){toast('Indique le prix');return}b.prix=Math.round(px*100);
   const st=parseInt(f.stock,10);if(!(st>=0)){toast('Indique la quantité');return}b.stock=st;
+  if(!b.description)b.description=mwDesc(HC(b.numero),b.type,b.nom);
   MW.busy=1;shDraw(1);try{if(f.id)await mwPatch(f.id,b);else await shApi('/rest/v1/bq_produits',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(b)});MW.f=null;MW.L=null;toast(f.id?'Article enregistré':'C’est sur ton site 🌐')}catch(e){toast(shErr(e))}MW.busy=0;shDraw(f===MW.f?1:0)}
 async function mwUpload(files){const f=MW.f;if(!f||MW.up)return;const L=[...files].slice(0,4-f.photos.length);if(!L.length)return;MW.up=1;shDraw(1);
   for(const x of L){try{const b=await shJpeg(x),n=Date.now().toString(36)+Math.random().toString(36).slice(2,10)+'.jpg',t=await sbTok(),r=await fetch(SBC.url+'/storage/v1/object/bq-photos/'+n,{method:'POST',headers:{apikey:SBC.key,Authorization:'Bearer '+t,'Content-Type':'image/jpeg','Cache-Control':'max-age=31536000'},body:b});
@@ -13833,7 +13838,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;if(
 /* --- depuis le stock du Carnet : « Mettre en vente » › Mon site --- */
 async function mwPut(x,p){SKO.b=1;render();const q=Math.max(0,(+x.q||0)-(x.shp?skxWait(x):0)),prix=Math.round(p*100);
   try{let ok=false;if(x.web){const r=await shApi('/rest/v1/bq_produits?id=eq.'+encodeURIComponent(x.web),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({prix,stock:q,visible:true})});ok=!!(r&&r.length);if(!ok)x.web=''}
-    if(!ok){const c=x.cid&&HC(x.cid),b={type:c?'Carte':x.k==='l'?'Lot':/display/i.test(x.t)?'Display':/booster/i.test(x.t)?'Booster':'Autre',nom:String(c&&c.name||skxT(x)).slice(0,120),numero:c?c.id:'',extension:c?c.id.split('-')[0]:'',rarete:c&&c.rar||'',etat:c?'Near Mint':'',langue:c?(cards.some(y=>y.id===c.id)?'Japonais':'Français'):'',description:String(x.desc||'').slice(0,3000),photos:(x.ph||[]).map(shImg).filter(Boolean).slice(0,4),visible:true,prix,stock:q};
+    if(!ok){const c=x.cid&&HC(x.cid),b={type:c?'Carte':x.k==='l'?'Lot':/display/i.test(x.t)?'Display':/booster/i.test(x.t)?'Booster':'Autre',nom:String(c&&c.name||skxT(x)).slice(0,120),numero:c?c.id:'',extension:c?c.id.split('-')[0]:'',rarete:c&&c.rar||'',etat:c?'Near Mint':'',langue:c?(cards.some(y=>y.id===c.id)?'Japonais':'Français'):'',description:String(x.desc||'').trim().slice(0,3000)||mwDesc(c,c?'Carte':'',skxT(x)),photos:(x.ph||[]).map(shImg).filter(Boolean).slice(0,4),visible:true,prix,stock:q};
       if(!b.photos.length){let u=stkImg(x);if(u){if(!/^(https?:|data:image\/|blob:)/.test(u))u=new URL(u,location.href).href;try{u=await wnAutoUp(u)}catch(e){u=''}if(shImg(u))b.photos=[u]}}
       const r=await shApi('/rest/v1/bq_produits',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(b)});if(!(r&&r[0]&&r[0].id))throw new Error('Le site n’a pas confirmé l’ajout');x.web=r[0].id}
     MW.L=null;SKO.b=0;skxFlag(x.id,'g',1);skxDone(x,'En vente sur ton site à '+eur(p)+' 🌐')}
@@ -16821,6 +16826,7 @@ const TG={n:'Nouveau',a:'Amélioré',c:'Corrigé'};
 
 /* ---------- le journal : une entrée par version (la plus récente en haut) ---------- */
 const MJV=[
+{"v": 231, "d": "2026-12-30", "it": [["a", "📝", "Descriptions automatiques sur le site", "Les articles envoyés sur le site de la boutique ont maintenant une description écrite toute seule : nom, numéro, version, rareté, extension et envoi. Réservé au compte gérant.", "trade"]]},
 {"v": 230, "d": "2026-12-30", "it": [["a", "🌐", "Du Stock vers le site de la boutique", "Carnet de ventes, onglet Stock : « Mettre en vente » propose maintenant « Mon site ». La carte part sur le site avec son prix, sa quantité et sa photo, et le stock se suit des deux côtés. Visible seulement par le compte gérant.", "trade"]]},
 {"v": 229, "d": "2026-12-30", "it": [["n", "🌐", "Boutique web gérée depuis l’appli", "Le gérant peut mettre ses cartes, boosters et displays sur le site de la boutique directement depuis l’appli : numéro, prix, quantité et photos. Visible seulement par le compte gérant.", ""]]},
 {"v": 228, "d": "2026-12-30", "it": [["n", "📢", "Tes annonces Whatnot depuis l’appli", "Tu vends sur Whatnot ? Dans le Carnet de ventes, connecte ton compte avec ta clé API : tape le numéro d’une carte et son prix, l’appli crée l’annonce avec la photo, le titre et la description. Ta clé est gardée chiffrée et tu peux la supprimer quand tu veux.", "trade"]]},

@@ -10860,10 +10860,10 @@ ${oth?`<div class="sub">${oth} autre${oth>1?'s':''} article${oth>1?'s':''} dans 
 </div>`}
 
 /* ===== SKX : vendre un article du stock ou le mettre en vente =====
-   X.stk : q = encore en stock, p = payé pièce, s = prix de vente demandé, sl = où il est en vente {m membres, b Boutique, w Whatnot, a ailleurs},
+   X.stk : q = encore en stock, p = payé pièce, s = prix de vente demandé, sl = où il est en vente {g mon site, m membres, b Boutique de l'appli, w Whatnot, a ailleurs}, web = son article sur le site,
            an = son annonce entre membres, shp = son produit dans la Boutique, so = commandes de la Boutique déjà notées dans les ventes.
    X.sales liée : sk = l'article. X.exp lié (t:'stock', sk) = payé × (encore en stock + vendus) : l'argent sorti pour ce stock. ===== */
-const SKW={m:['👥','Membres'],b:['🛒','Boutique'],w:['⚡','Whatnot'],a:['📝','Ailleurs']},
+const SKW={g:['🌐','Mon site'],m:['👥','Membres'],b:['🛒','Boutique'],w:['⚡','Whatnot'],a:['📝','Ailleurs']},
  skxOn=x=>Object.keys(SKW).filter(k=>x&&x.sl&&x.sl[k]),
  skxUid=k=>k+Date.now().toString(36)+Math.random().toString(36).slice(2,5),
  skxSold=id=>X.sales.reduce((a,s)=>a+(s&&s.sk===id?vnQ(s):0),0),
@@ -10919,13 +10919,14 @@ function skxList(x,adm){const p=nb(x.p),ct=skxCote(x),on=skxOn(x),
 <label>Prix de vente (€ / pièce)<input class="fi" id="ko-p" inputmode="decimal" placeholder="0,00" value="${esc(SKO.p)}"></label>
 <div class="sub" id="ko-b">${skxHint(x)}</div>
 ${on.length?`<button type="button" class="btn alt" data-skprix${SKO.b?' disabled':''}><span>✓ Changer le prix</span></button>`:''}
-<div class="stk-w">${row('m','Annonce aux membres','Dans « Annonces », avec la photo et le prix')}${adm?row('b','Ma Boutique',x.shp?'Le remettre en vente':'Photo, prix et stock déjà remplis'):''}${x.sl&&x.sl.w||skxWn(x)?row('w','Whatnot','Avec l’annonce express'):''}${row('a','Ailleurs','Vinted, Cardmarket, en main propre… : je le note seulement')}</div></div>`}
+<div class="stk-w">${adm?row('g','Mon site',x.web?'Le remettre en vente sur le site':'Sur ta boutique web, visible tout de suite'):''}${row('m','Annonce aux membres','Dans « Annonces », avec la photo et le prix')}${adm?row('b','Boutique de l’appli',x.shp?'Le remettre en vente':'Photo, prix et stock déjà remplis'):''}${x.sl&&x.sl.w||skxWn(x)?row('w','Whatnot','Avec l’annonce express'):''}${row('a','Ailleurs','Vinted, Cardmarket, en main propre… : je le note seulement')}</div></div>`}
 function skxHint(x){const p=nb(x.p),s=nb(SKO.p),ct=skxCote(x),a=[];if(ct>0)a.push('Cote Cardmarket : <b>'+eur(ct)+'</b>');if(p>0&&s>0)a.push('bénéfice prévu : <b style="color:'+tvCol(s-p)+'">'+tvSg(s-p)+'</b> pièce');return a.join(' · ')||'Choisis ton prix, puis où tu le vends.'}
 function skxWn(x){try{return !!(x.cid&&WN.info&&WN.info.cle&&WN.uid===(SBS&&SBS.uid)&&wnxFind(x.cid).some(c=>c.id===x.cid))}catch(_){return false}}
 /* prix choisi dans la feuille ouverte ; 0 si manquant */
 function skxPrice(x){const p=Math.round(nb(SKO.p)*100)/100;if(!(p>0)){toast('Indique ton prix de vente');const i=document.getElementById('ko-p');if(i)i.focus();return 0}x.s=String(p);saveX();return p}
 const skxDone=(x,t)=>{SKO.id='';SKO.m='';toast(t);render()};
 async function skxPut(x,k){if(SKO.b)return;const p=skxPrice(x);if(!p)return;
+ if(k==='g')return mwPut(x,p);
  if(k==='a'){skxFlag(x.id,'a',1);skxDone(x,'En vente à '+eur(p)+' ✓');return}
  if(k==='m'){SKO.id='';SKO.m='';render();anOpen();if(!SBS)return;
   AN.form={g:'vend',c:x.cid?[x.cid]:[],q:'',tx:((x.k==='c'?'':skxT(x)+(x.desc?' : '+x.desc:''))+((+x.q||1)>1?(x.k==='c'?'':' · ')+x.q+' disponibles':'')).slice(0,300),px:shFr(p),busy:false,ph:[],up:false,sk:x.id};anDraw();return}
@@ -10936,11 +10937,13 @@ async function skxPut(x,k){if(SKO.b)return;const p=skxPrice(x);if(!p)return;
   SKO.id='';SKO.m='';render();skxShopNew(x,p)}}
 async function skxOff(x,k){if(SKO.b)return;
  try{if(k==='m'&&x.an){SKO.b=1;await frApi('/rest/v1/annonces?id=eq.'+(+x.an),{method:'DELETE'});if(AN.L)AN.L=AN.L.filter(y=>y.id!==+x.an);x.an=0}
+  if(k==='g'&&x.web){SKO.b=1;await mwPatch(x.web,{visible:false})}
   if(k==='b'&&x.shp){SKO.b=1;await shApi('/rest/v1/shop_products?id=eq.'+(+x.shp),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({actif:false,updated_at:new Date().toISOString()})});SHP.t=0}}
  catch(e){SKO.b=0;toast(shErr(e));render();return}
- SKO.b=0;skxFlag(x.id,k,0);toast(k==='w'?'Noté · enlève-le aussi sur Whatnot':k==='b'?'Masqué dans ta Boutique ✓':k==='m'?'Annonce retirée ✓':'Retiré de la vente ✓');render()}
+ SKO.b=0;skxFlag(x.id,k,0);toast(k==='w'?'Noté · enlève-le aussi sur Whatnot':k==='g'?'Retiré de ton site ✓':k==='b'?'Masqué dans la Boutique de l’appli ✓':k==='m'?'Annonce retirée ✓':'Retiré de la vente ✓');render()}
 async function skxPrix(x){if(SKO.b)return;const p=skxPrice(x);if(!p)return;SKO.b=1;let ko='';
  if(x.sl&&x.sl.b&&x.shp&&skxAdm())try{await shApi('/rest/v1/shop_products?id=eq.'+(+x.shp),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({prix:p,updated_at:new Date().toISOString()})});SHP.t=0}catch(e){ko='ta Boutique'}
+ if(x.sl&&x.sl.g&&x.web&&skxAdm())try{await mwPatch(x.web,{prix:Math.round(p*100)})}catch(e){ko=ko?ko+' et ton site':'ton site'}
  if(x.sl&&x.sl.m&&x.an)try{await frApi('/rest/v1/annonces?id=eq.'+(+x.an),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({prix:p})});AN.t=0}catch(e){ko=ko?ko+' et ton annonce':'ton annonce'}
  SKO.b=0;skxDone(x,ko?'⚠️ Prix noté ici, mais pas changé dans '+ko:'Nouveau prix : '+eur(p)+' ✓'+(x.sl&&x.sl.w?' · change-le aussi sur Whatnot':''))}
 /* ----- la Boutique du gérant ----- */
@@ -12084,7 +12087,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='30 déc. 2026 · 229';
+const BUILD='30 déc. 2026 · 230';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 
@@ -13770,7 +13773,7 @@ setTimeout(()=>{let id='';try{id=new URLSearchParams(location.search).get('shop'
    Même projet Supabase que l'appli, tables bq_* ; les droits sont vérifiés par la base (bq_est_gerant). Prix en centimes. ===== */
 const MW={L:null,q:'',pick:'',f:null,busy:0,up:0,cmd:0,err:'',del:''},MW_URL='https://appel-des-cartes.lappeldescartes.workers.dev/';
 const MW_TYPES=['Carte','Booster','Display','Lot','Accessoire','Autre'],MW_ETATS=['Mint','Near Mint','Excellent','Good','Played','Neuf, scellé'],MW_LANG=['Japonais','Français','Anglais'];
-const mwPub=()=>SBC.url+'/storage/v1/object/public/bq-photos/',mwImg=u=>typeof u==='string'&&u.startsWith(mwPub())&&/^[\w.-]+$/.test(u.slice(mwPub().length))?u:'';
+const mwPub=()=>SBC.url+'/storage/v1/object/public/bq-photos/',mwImg=u=>typeof u==='string'&&u.startsWith(mwPub())&&/^[\w.-]+$/.test(u.slice(mwPub().length))?u:shImg(u);
 const mwNew=()=>({id:null,type:'Carte',nom:'',numero:'',extension:'',rarete:'',prix:'',stock:'1',etat:'Near Mint',langue:'',description:'',photos:[],visible:true});
 function mwFlag(){try{if(!SBS)return;if(SHP.admin)localStorage.setItem('mw_ok',SBS.uid);else if(localStorage.getItem('mw_ok')===SBS.uid)localStorage.removeItem('mw_ok')}catch(e){}}
 function mwOn(){try{return !!SBS&&(SHP.admin||localStorage.getItem('mw_ok')===SBS.uid)}catch(e){return false}}
@@ -13827,6 +13830,25 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   }catch(er){toast(shErr(er));shDraw(1)}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='mw-q'){MW.q=t.value;MW.pick='';const r=document.getElementById('mw-r');if(r)r.innerHTML=mwRes()}else if(t.dataset&&t.dataset.mwf&&MW.f)MW.f[t.dataset.mwf]=t.type==='checkbox'?t.checked:t.value});
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;if('mwup' in t.dataset)return mwUpload(t.files);if(t.dataset.mwf==='type'&&MW.f){MW.f.type=t.value;if(t.value!=='Carte'&&MW.f.etat==='Near Mint')MW.f.etat=/^(Booster|Display)$/.test(t.value)?'Neuf, scellé':'';shDraw(1)}});
+/* --- depuis le stock du Carnet : « Mettre en vente » › Mon site --- */
+async function mwPut(x,p){SKO.b=1;render();const q=Math.max(0,(+x.q||0)-(x.shp?skxWait(x):0)),prix=Math.round(p*100);
+  try{let ok=false;if(x.web){const r=await shApi('/rest/v1/bq_produits?id=eq.'+encodeURIComponent(x.web),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({prix,stock:q,visible:true})});ok=!!(r&&r.length);if(!ok)x.web=''}
+    if(!ok){const c=x.cid&&HC(x.cid),b={type:c?'Carte':x.k==='l'?'Lot':/display/i.test(x.t)?'Display':/booster/i.test(x.t)?'Booster':'Autre',nom:String(c&&c.name||skxT(x)).slice(0,120),numero:c?c.id:'',extension:c?c.id.split('-')[0]:'',rarete:c&&c.rar||'',etat:c?'Near Mint':'',langue:c?(cards.some(y=>y.id===c.id)?'Japonais':'Français'):'',description:String(x.desc||'').slice(0,3000),photos:(x.ph||[]).map(shImg).filter(Boolean).slice(0,4),visible:true,prix,stock:q};
+      if(!b.photos.length){let u=stkImg(x);if(u){if(!/^(https?:|data:image\/|blob:)/.test(u))u=new URL(u,location.href).href;try{u=await wnAutoUp(u)}catch(e){u=''}if(shImg(u))b.photos=[u]}}
+      const r=await shApi('/rest/v1/bq_produits',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(b)});if(!(r&&r[0]&&r[0].id))throw new Error('Le site n’a pas confirmé l’ajout');x.web=r[0].id}
+    MW.L=null;SKO.b=0;skxFlag(x.id,'g',1);skxDone(x,'En vente sur ton site à '+eur(p)+' 🌐')}
+  catch(e){SKO.b=0;toast(shErr(e));render()}}
+/* une vente notée ici baisse aussi le stock du site */
+async function mwStk(x,d){if(!x||!x.web||!d||!skxAdm())return;try{const r=await shApi('/rest/v1/bq_produits?id=eq.'+encodeURIComponent(x.web)+'&select=stock');if(!r||!r[0])return;await mwPatch(x.web,{stock:Math.max(0,r[0].stock+d)})}catch(e){toast('⚠️ Stock de ton site pas mis à jour : vérifie-le')}}
+{const f0=skxShop;skxShop=function(x,d){mwStk(x,d);return f0.apply(this,arguments)}}
+/* so = vente venue d'une commande : l'autre boutique doit baisser aussi (clé « web: » = commande du site) */
+{const f0=skxSale;skxSale=function(x,o){const r=f0.apply(this,arguments);if(o&&o.so&&r){if(/^web:/.test(o.so))skxShop0(x,-r.q);else mwStk(x,-r.q)}return r}}
+async function skxShop0(x,d){return skxShop(Object.assign({},x,{web:''}),d)}
+/* commandes payées du site : la vente est notée une seule fois dans le Carnet */
+async function mwOrders(){const by=new Map();(X.stk||[]).forEach(x=>{if(x&&x.web)by.set(x.web,x)});if(!by.size||!skxAdm())return;let L;
+  try{L=await shApi('/rest/v1/bq_commandes?select=numero,client,lignes,cree_le&statut=in.(payee,expediee,livree)&order=cree_le.desc&limit=300')}catch(e){return}let n=0,t=0;
+  (L||[]).forEach(o=>(Array.isArray(o.lignes)?o.lignes:[]).forEach(a=>{const x=by.get(a.id);if(!x)return;const k='web:'+o.numero+':'+a.id;if((x.so||[]).includes(k))return;x.so=(x.so||[]).concat(k).slice(-100);skxSale(x,{q:a.qte,price:a.prix/100,who:String(o.client&&o.client.nom||'').slice(0,40)+' (site)',d:o.cree_le,so:k});n++;t+=a.prix/100*a.qte}));
+  if(n){toast('🌐 '+n+' '+shPl(n,'vente')+' du site notée'+(n>1?'s':'')+' : '+eur(t));if(S.tab==='trade'&&!SKO.id&&!SKF)render()}}
 /* ===== MW:END ===== */
 /* ===== SHOP-3D : mes impressions 3D, à mettre en vente en une touche (gérant) + poubelle sur chaque produit ===== */
 const SH3D=[
@@ -13964,7 +13986,7 @@ const bqSold=()=>BQ.orders.filter(o=>BQ_SOLD.includes(o.statut));
 function bqSum(L){return L.reduce((a,o)=>{const r=bqOrd(o);a.n++;a.ca+=r.ca;a.cout+=r.cout;a.ben+=r.ben;a.miss+=r.miss;return a},{n:0,ca:0,cout:0,ben:0,miss:0})}
 async function bqLoad(){if(!SBS||BQ.busy)return;BQ.busy=1;
   try{const i=await shApi('/rest/v1/rpc/shop_info',{method:'POST',body:'{}'});BQ.admin=!!(i&&i.admin);
-    if(BQ.admin){const [o,p]=await Promise.all([shApi('/rest/v1/shop_orders?select=id,pseudo,articles,total,statut,created_at&order=id.desc&limit=1000'),shApi('/rest/v1/shop_products?select=id,titre,prix,photos,actif&order=ordre.asc,id.desc')]);BQ.orders=o||[];BQ.prods=p||[];try{skxOrders()}catch(_){}}
+    if(BQ.admin){const [o,p]=await Promise.all([shApi('/rest/v1/shop_orders?select=id,pseudo,articles,total,statut,created_at&order=id.desc&limit=1000'),shApi('/rest/v1/shop_products?select=id,titre,prix,photos,actif&order=ordre.asc,id.desc')]);BQ.orders=o||[];BQ.prods=p||[];try{skxOrders()}catch(_){}try{mwOrders()}catch(_){}}
     BQ.err=''}catch(e){BQ.err=shErr(e)}
   BQ.t=Date.now();BQ.busy=0;
   const a=document.activeElement;if((S.tab==='home'||S.tab==='trade')&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))&&!document.getElementById('aff-sh'))render()}
@@ -16799,6 +16821,7 @@ const TG={n:'Nouveau',a:'Amélioré',c:'Corrigé'};
 
 /* ---------- le journal : une entrée par version (la plus récente en haut) ---------- */
 const MJV=[
+{"v": 230, "d": "2026-12-30", "it": [["a", "🌐", "Du Stock vers le site de la boutique", "Carnet de ventes, onglet Stock : « Mettre en vente » propose maintenant « Mon site ». La carte part sur le site avec son prix, sa quantité et sa photo, et le stock se suit des deux côtés. Visible seulement par le compte gérant.", "trade"]]},
 {"v": 229, "d": "2026-12-30", "it": [["n", "🌐", "Boutique web gérée depuis l’appli", "Le gérant peut mettre ses cartes, boosters et displays sur le site de la boutique directement depuis l’appli : numéro, prix, quantité et photos. Visible seulement par le compte gérant.", ""]]},
 {"v": 228, "d": "2026-12-30", "it": [["n", "📢", "Tes annonces Whatnot depuis l’appli", "Tu vends sur Whatnot ? Dans le Carnet de ventes, connecte ton compte avec ta clé API : tape le numéro d’une carte et son prix, l’appli crée l’annonce avec la photo, le titre et la description. Ta clé est gardée chiffrée et tu peux la supprimer quand tu veux.", "trade"]]},
 {"v": 227, "d": "2026-12-29", "it": [["a", "🗂️", "Fusion World : séries mieux rangées", "Dans la bande « Mes séries », les Manga et Story Boosters (SB01, SB02, ST01) sont maintenant séparés des promos et coffrets anniversaire. FS12 et PROMO n’y sont plus en double.", "coll"]]},

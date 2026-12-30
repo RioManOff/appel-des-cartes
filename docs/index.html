@@ -10167,7 +10167,7 @@ ${cvSpark(SL,EXop,res)}
  const acts=`<div class="cv-act" role="group" aria-label="Noter quelque chose">
 <button type="button" class="cv-a sell" data-tvf="sale" aria-pressed="${!!(TVS||VL)}"><span class="cv-ai" aria-hidden="true">💶</span><b>J’ai vendu</b><small>une carte ou du scellé</small></button>
 <button type="button" class="cv-a" data-tvf="buy" aria-pressed="${TVF==='buy'}"><span class="cv-ai" aria-hidden="true">🛒</span><b>J’ai acheté</b><small>du stock à revendre</small></button>
-<button type="button" class="cv-a" data-tvf="exp" aria-pressed="${TVF==='exp'}"><span class="cv-ai" aria-hidden="true">🧾</span><b>J’ai payé</b><small>des frais</small></button></div>${adm?wnxHTML():''}${adm&&!WN_OFF?`<button type="button" class="cv-wnb" data-wnopen aria-pressed="${!!WN.open}"><span aria-hidden="true">📢</span> Mettre une annonce sur Whatnot <small>gérant</small>${wnToBook().length?`<em class="wn-badge">💰 ${wnToBook().length} payée${wnToBook().length>1?'s':''}</em>`:''}</button>`:''}`;
+<button type="button" class="cv-a" data-tvf="exp" aria-pressed="${TVF==='exp'}"><span class="cv-ai" aria-hidden="true">🧾</span><b>J’ai payé</b><small>des frais</small></button></div>${wnxHTML()}${adm&&!WN_OFF?`<button type="button" class="cv-wnb" data-wnopen aria-pressed="${!!WN.open}"><span aria-hidden="true">📢</span> Mettre une annonce sur Whatnot <small>gérant</small>${wnToBook().length?`<em class="wn-badge">💰 ${wnToBook().length} payée${wnToBook().length>1?'s':''}</em>`:''}</button>`:''}`;
  /* ----- formulaires (mêmes champs et mêmes enregistrements qu'avant) ----- */
  const uS=VN.k==='s'?'pièce':'carte';
  const saleForm=`<div class="panel vnf tv-form tv-sale cv-form" id="tv-sale"><div class="tv-fh"><b>💶 J’ai vendu</b><button type="button" class="tv-x" data-tvf="-" aria-label="Fermer sans enregistrer">✕</button></div>
@@ -10284,19 +10284,20 @@ const WN_CAT='12',
  WN_APPCOND={'Mint':'Mint','Near Mint':'Near Mint','Excellent':'Light Played','Bon':'Moderately Played','Joué':'Heavily Played','Abîmé':'Damaged'},
  WN_GS={PSA:'Professional Sports Authenticator (PSA)',BGS:'Beckett Grading Services (BGS)',CGC:'Certified Guaranty Company (CGC)'},
  WN_FMT=[['bin','💶 Achat immédiat','visible tout de suite dans ta boutique Whatnot'],['auc','🔨 Enchère en live','prête pour ton prochain live (une enchère se vend seulement en live)'],['draft','📝 Brouillon','créée sur Whatnot sans être en vente : tu la finis dans Whatnot']];
+const WN_DIM={carte:{name:'Carte',weight:{value:19,unit:'gram'},dimensions:{length:16,width:11,height:1,unit:'centimeter'}},lot:{name:'Lot de cartes',weight:{value:99,unit:'gram'},dimensions:{length:18,width:12,height:3,unit:'centimeter'}}};
 const wnNew=()=>({k:'c',cid:'',c:'',e:'',t:'booster',title:'',desc:'',price:'',q:1,fmt:'bin',cond:'Near Mint',prof:'carte',ph:[],cost:'',src:'',grade:null});
 const wnWait=ms=>new Promise(r=>setTimeout(r,ms));
 const wnUid=()=>{try{return crypto.randomUUID()}catch(e){return 'adc-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12)}};
 async function wnRpc(name,body){return shApi('/rest/v1/rpc/'+name,{method:'POST',body:JSON.stringify(body||{})})}
-const wnSqlErr=e=>{const m=String(e&&e.message||'');return /wn_info|wn_appel|wn_cle|schema cache|Could not find the function/i.test(m)||e&&e.status===404?'Le serveur n’est pas encore prêt : lance une fois le fichier whatnot.sql dans Supabase (SQL Editor).':shErr(e)};
-async function wnLoad(force){if(WN.loading||(!force&&WN.info))return;WN.loading=true;
- try{if(!SBS)throw Object.assign(new Error('Connecte-toi avec ton compte gérant (Réglages › Compte)'),{nologin:1});WN.info=await wnRpc('wn_info',{})}
+const wnSqlErr=e=>{const m=String(e&&e.message||'');return /wn_info|wn_appel|wn_cle|schema cache|Could not find the function/i.test(m)||e&&e.status===404?'Le serveur n’est pas encore prêt : réessaie plus tard.':shErr(e)};
+async function wnLoad(force){if(WN.loading||(!force&&WN.info&&WN.uid===(SBS&&SBS.uid)))return;WN.loading=true;WN.uid=SBS&&SBS.uid;
+ try{if(!SBS)throw Object.assign(new Error('Connecte-toi à ton compte (Réglages › Compte)'),{nologin:1});WN.info=await wnRpc('wn_info',{})}
  catch(e){WN.info={err:e&&e.nologin?e.message:wnSqlErr(e)}}
  WN.loading=false;if(S.tab==='trade')render()}
 /* un appel Whatnot passe par le serveur ; 2 appels par seconde au plus (limite Whatnot) */
 function wnMsg(r){const s=r&&r.status,b=(r&&r.body)||{};
  if(s===401)return 'Whatnot refuse la clé : elle est fausse ou a expiré. Crée-en une nouvelle sur Whatnot et remplace-la ici.';
- if(s===403)return 'Whatnot refuse : ta clé n’a pas les bonnes permissions. Elle doit avoir Inventory et Merchandising en lecture et écriture, et Orders en lecture.';
+ if(s===403)return 'Whatnot refuse : ta clé n’a pas les bonnes permissions. Elle doit avoir Inventory et Merchandising en lecture et écriture.';
  let d=b&&b.detail;if(Array.isArray(d))d=d.map(x=>(x&&x.loc?[].concat(x.loc).filter(y=>y!=='body').join('.')+' : ':'')+(x&&x.msg||'')).join(' · ');
  return 'Whatnot répond '+(s||'?')+(b&&b.title?' · '+b.title:'')+(d?' · '+String(d).slice(0,300):typeof b==='string'&&b?' · '+b.slice(0,200):'')}
 async function wnApi(m,path,body){
@@ -10344,6 +10345,11 @@ function wnAutoSrc(f){try{if(!f)return '';let u='';
  if(u&&!/^(https?:|data:image\/|blob:)/.test(u))u=new URL(u,location.href).href;
  return /^(https:|data:image\/|blob:)/.test(u)?u:''}catch(e){return ''}}
 async function wnAutoUp(src){
+ if(!(BQ&&BQ.admin)){try{const r=await fetch(src);if(!r.ok)throw 0;const bl=await r.blob(),b=await shJpeg(bl),t=await sbTok();let q=5381;for(let i=0;i<src.length;i+=Math.max(1,src.length>>12))q=(q*33^src.charCodeAt(i))>>>0;
+   const n=SBS.uid+'/'+src.length.toString(36)+q.toString(36)+'.jpg',u=SBC.url+'/storage/v1/object/public/wnph/'+n;
+   const x=await fetch(SBC.url+'/storage/v1/object/wnph/'+n,{method:'POST',headers:{apikey:SBC.key,Authorization:'Bearer '+t,'Content-Type':'image/jpeg','x-upsert':'false'},body:b});
+   if(x.ok)return u;const j=await x.json().catch(()=>({}));if(x.status===409||/duplicate|already exists/i.test((j.error||'')+' '+(j.message||'')))return u;throw 0}
+  catch(e){return /^https:/.test(src)&&!/^https?:\/\/(localhost|127\.)/.test(src)?src:''}}
  try{const r=await fetch(src);if(!r.ok)throw 0;const bl=await r.blob();if(!/^image\//.test(bl.type)&&!/^data:image/.test(src))throw 0;
   const b=await shJpeg(bl),n='wn/'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+'.jpg',t=await sbTok();
   const x=await fetch(SBC.url+'/storage/v1/object/shop/'+n,{method:'POST',headers:{apikey:SBC.key,Authorization:'Bearer '+t,'Content-Type':'image/jpeg','x-upsert':'false'},body:b});
@@ -10395,8 +10401,10 @@ async function wnGo(){const f=WNF;if(WN.busy||!f)return;
   if(f.desc.trim())body.description=f.desc.trim().slice(0,5000);
   if(f.ph.length)body.media=f.ph.slice(0,12).map((u,i)=>({url:u,alt:i?'photo '+(i+1):'face'}));
   if(nb(f.cost)>0)body.cost_per_item={amount:nb(f.cost).toFixed(2),currency:'EUR'};
-  try{prod=await wnApi('POST','/products',body)}
-  catch(e){if(e.wn&&e.wn.status===422&&body.attributes.length){body.attributes=[];prod=await wnApi('POST','/products',body)}else throw e}
+  {const at=body.attributes,dp=body.dimension_profile,own=saved&&String(saved)!==dp.id?[{id:String(saved)}]:[],dps=[dp].concat(own,[WN_DIM[pk]||WN_DIM.carte]);let er=null;
+   for(const [i,d] of dps.entries()){for(const a of at.length?[at,[]]:[[]]){try{prod=await wnApi('POST','/products',Object.assign({},body,{dimension_profile:d,attributes:a}));break}catch(e){er=er||e;if(!(e.wn&&[400,404,422].includes(e.wn.status)))throw e}}
+    if(prod){if(i&&i===dps.length-1&&prod.dimension_profile&&prod.dimension_profile.id)X.wnp=Object.assign({},X.wnp||{},{[pk]:String(prod.dimension_profile.id)});break}}
+   if(!prod)throw er}
   if(!prod||!prod.id)throw new Error('Whatnot n’a pas renvoyé l’annonce créée');
   if(!pd[2].id&&prod.dimension_profile&&prod.dimension_profile.id){X.wnp=Object.assign({},X.wnp||{},{[pk]:String(prod.dimension_profile.id)})}
   st('2/5 · Prix…');
@@ -10453,9 +10461,9 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  if(d.wnretry!==undefined){WN.info=null;wnLoad(true);render();return}
  if(d.wnchg!==undefined){WN.key=true;render();setTimeout(()=>{const i=$('#wn-k');if(i)i.focus()},60);return}
  if(d.wnkeyx!==undefined){WN.key=false;render();return}
- if(d.wnkey!==undefined){const i=$('#wn-k'),v=i?i.value.trim():'';if(v.length<20){toast('Colle ta clé API Whatnot en entier');return}
-  t.disabled=true;(async()=>{try{await wnRpc('wn_cle',{p_cle:v});if(i)i.value='';WN.key=false;WN.info=await wnRpc('wn_info',{});WN.test='';toast('Clé enregistrée ✓')}catch(er){toast(wnSqlErr(er))}t.disabled=false;render()})();return}
- if(d.wntest!==undefined){WN.test='…';render();(async()=>{try{await wnApi('GET','/products?limit=1');let ok=1;try{await wnApi('GET','/orders?limit=1')}catch(o){if(o&&o.wn&&(o.wn.status===403||o.wn.status===401))ok=0;else throw o}WN.test=ok?'✅ Ta clé marche : Whatnot répond.':'⚠️ Ta clé marche pour créer des annonces, mais elle ne peut pas lire tes commandes : recrée-la en cochant aussi Orders (lecture), sinon l’appli ne saura pas quand c’est vendu et payé.'}catch(er){WN.test='⚠️ '+(er&&er.wn?er.message:wnSqlErr(er))}render()})();return}
+ if(d.wnkey!==undefined){const i=$('#wn-k'),v=i?i.value.trim():'';if(v.length<20||!/^wn_[\w.-]+$/.test(v)){toast('Colle ta clé API Whatnot en entier : elle commence par wn_');return}
+  t.disabled=true;(async()=>{try{await wnRpc('wn_cle',{p_cle:v});if(i)i.value='';WN.key=false;WN.info=await wnRpc('wn_info',{});WN.test='';WNX.msg='';toast('Clé enregistrée ✓')}catch(er){toast(wnSqlErr(er))}t.disabled=false;render()})();return}
+ if(d.wntest!==undefined){WN.test='…';render();(async()=>{try{await wnApi('GET','/products?limit=1');let ok=1;if(!WN_OFF)try{await wnApi('GET','/orders?limit=1')}catch(o){if(o&&o.wn&&(o.wn.status===403||o.wn.status===401))ok=0;else throw o}WN.test=ok?'✅ Ta clé marche : Whatnot répond.':'⚠️ Ta clé marche pour créer des annonces, mais elle ne peut pas lire tes commandes : recrée-la en cochant aussi Orders (lecture), sinon l’appli ne saura pas quand c’est vendu et payé.'}catch(er){WN.test='⚠️ '+(er&&er.wn?er.message:wnSqlErr(er))}render()})();return}
  if(d.wndel!==undefined){if(!WN.delc){WN.delc=true;render();return}WN.delc=false;(async()=>{try{await wnRpc('wn_cle',{p_cle:''});WN.info=await wnRpc('wn_info',{});toast('Clé supprimée du serveur')}catch(er){toast(wnSqlErr(er))}render()})();return}
  if(d.wnk!==undefined){WNF.k=d.wnk;if(d.wnk==='s'){if(!WNF.e)WNF.e=S.ext;wnFromSeal(WNF.e,WNF.t||'booster')}else if(d.wnk==='b'){WNF.cid='';WNF.c='';WNF.grade=null;WNF.src='';WNF.sid=0;WNF.cond='New';WNF.prof='lot';WNF.title='';WNF.desc='';WNF.ph=[];WNF.price='';WNF.q=1;if(!SHP.ok)shLoad()}else if(d.wnk==='o'){WNF.cid='';WNF.c='';WNF.grade=null;WNF.src='';WNF.cond='Near Mint';WNF.prof='lot'}render();return}
  if(d.wnt!==undefined){wnFromSeal(WNF.e||S.ext,d.wnt);render();return}
@@ -10560,18 +10568,29 @@ function wnxRes(){const L=wnxFind(WNX.q);if(!WNX.q.trim())return '<div class="su
  if(!L.some(c=>c.id===WNX.pick))WNX.pick=L[0].id;
  return (L.length>1?'<div class="sub">'+L.length+' versions : touche la bonne.</div>':'')+'<div class="wnx-l">'+L.map(c=>{let im='';try{im=ppHeroImg(c.id)||''}catch(_){}const px=HP(c);
   return `<button type="button" class="wnx-c" data-wnxp="${esc(c.id)}" aria-pressed="${c.id===WNX.pick}">${im?`<img src="${esc(im)}" alt="" loading="lazy">`:'<span class="wnx-ni">🃏</span>'}<span><b>${esc(c.name||c.id)}</b><small>${esc(c.id.replace(/_.*$/,''))}${c.rar?' · '+esc(c.rar):''}${/_/.test(c.id)?' · '+esc(HN(c.ext)||''):''}${px>0?' · cote '+fmtP(px)+' €':''}</small></span></button>`}).join('')+'</div>'}
-function wnxHTML(){const i=WN.info;if(!i&&!WN.loading)setTimeout(()=>{try{wnLoad()}catch(_){}},0);
- const head='<div class="tv-fh"><b>⚡ Annonce Whatnot express</b></div>';
- if(!i)return `<div class="panel vnf cv-form wnx">${head}<div class="sub">Connexion…</div></div>`;
- if(i.err||!i.admin)return `<div class="panel vnf cv-form wnx">${head}<div class="sub">${esc(i.err||'Réservé au compte gérant.')}</div></div>`;
- if(!i.cle)return `<div class="panel vnf cv-form wnx">${head}<div class="sub">Ta clé Whatnot n’est plus enregistrée sur le serveur.</div></div>`;
+function wnxKey(i){return `<div class="panel vnf cv-form wn wnx"><div class="tv-fh"><b>📢 Connecter mon compte Whatnot</b><button type="button" class="tv-x" data-wnkeyx aria-label="Fermer">✕</button></div>
+<div class="sub">Pour ceux qui vendent déjà sur Whatnot : avec ta clé API, tu crées tes annonces ici avec juste le numéro de la carte et le prix.</div>
+<ol class="wn-steps"><li>Ouvre <a href="https://www.whatnot.com/dashboard/developer?tab=tokens" target="_blank" rel="noopener noreferrer">ton espace développeur Whatnot</a>, onglet « Personal access tokens ».</li><li>Touche « Generate new token », donne-lui un nom et coche seulement <b>Inventory</b> et <b>Merchandising</b> en lecture et écriture. Si tu fais des lives, coche aussi <b>Shows</b> en lecture.</li><li>Copie la clé (elle commence par <code>wn_</code>) et colle-la ici.</li></ol>
+<label>Ta clé API Whatnot<input class="fi" id="wn-k" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="wn_pat_…"></label>
+<button type="button" class="btn" data-wnkey><span>🔒 Enregistrer ma clé</span></button>
+<div class="sub">🔒 Ta clé est gardée chiffrée sur le serveur de l’appli, liée à ton compte. Elle ne s’affiche plus jamais et ne sert qu’à créer les annonces que tu demandes. Ne la donne à personne, même dans le chat. Tu peux la supprimer ici ou sur Whatnot quand tu veux.</div></div>`}
+function wnxHTML(){const i0=WN.uid===(SBS&&SBS.uid)?WN.info:null,i=i0;
+ const btn=(at,s)=>`<button type="button" class="cv-wnb" ${at}><span aria-hidden="true">📢</span> Mes annonces Whatnot <small>${s}</small></button>`;
+ if(!SBS)return btn('data-wnlog','compte requis');
+ if(!i&&!WN.loading)setTimeout(()=>{try{wnLoad()}catch(_){}},0);
+ if(!i)return '';
+ if(i.err||!(i.admin||i.v>=2))return i.err&&BQ&&BQ.admin?`<div class="panel vnf cv-form wnx"><div class="wn-msg ko">${esc(i.err)}</div><button type="button" class="btn alt" data-wnretry><span>Réessayer</span></button></div>`:'';
+ if(WN.key)return wnxKey(i);
+ if(!i.cle)return btn('data-wnchg','connecter');
+ const head=`<div class="tv-fh"><b>⚡ Annonce Whatnot express</b></div>`,foot=`<div class="wn-key"><span>🔒 Clé enregistrée <b>…${esc(i.fin||'')}</b></span><span class="wn-kb"><button type="button" class="tv-tag" data-wntest>${WN.test==='…'?'Test…':'Tester'}</button><button type="button" class="tv-tag" data-wnchg>Changer</button><button type="button" class="tv-tag del${WN.delc?' cf':''}" data-wndel>${WN.delc?'Confirmer ?':'Supprimer'}</button></span></div>${WN.test&&WN.test!=='…'?`<div class="wn-msg ${/^✅/.test(WN.test)?'ok':'ko'}">${esc(WN.test)}</div>`:''}`;
  const sg=(v,l)=>`<button type="button" aria-pressed="${WNX.fmt===v}" data-wnxf="${v}">${l}</button>`;
  return `<div class="panel vnf cv-form wnx">${head}<div class="wnx-in"><label>N° de la carte<input class="fi" id="wnx-q" autocomplete="off" autocapitalize="characters" placeholder="BT24-076" value="${esc(WNX.q)}"></label><label>${WNX.fmt==='auc'?'Mise de départ':'Prix'} (€)<input class="fi" id="wnx-p" inputmode="decimal" placeholder="0,00" value="${esc(WNX.p)}"></label></div>
  <div class="seg wnx-f">${sg('bin','🛒 Achat immédiat')}${sg('auc','🔨 Enchère (prochain live)')}</div>
  <div id="wnx-r">${wnxRes()}</div>
  <button type="button" class="btn" data-wnxgo${WNX.busy?' disabled':''}><span>${WNX.busy?'⏳ '+esc(WN.step||'Envoi…'):'📢 Mettre sur Whatnot'}</span></button>
  ${WNX.msg?`<div class="wn-msg ${WNX.ok?'ok':'ko'}">${WNX.msg}</div>`:''}
- <div class="sub">Titre, description, photo, état et poids sont remplis tout seuls.</div></div>`}
+ <div class="sub">Titre, description, photo, état et poids sont remplis tout seuls. Vérifie l’état de la carte sur Whatnot.</div>${foot}</div>`}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-wnlog]');if(t){e.stopPropagation();toast('Connecte-toi d’abord : Réglages › Compte')}},true);
 async function wnxGo(){if(WNX.busy||WN.busy)return;const qi=$('#wnx-q'),pi=$('#wnx-p');if(qi)WNX.q=qi.value;if(pi)WNX.p=pi.value;
  const L=wnxFind(WNX.q),c=HC(L.some(x=>x.id===WNX.pick)?WNX.pick:(L[0]||{}).id);
  if(!c){toast('Numéro de carte introuvable');return}
@@ -10899,9 +10918,9 @@ function skxList(x,adm){const p=nb(x.p),ct=skxCote(x),on=skxOn(x),
 <label>Prix de vente (€ / pièce)<input class="fi" id="ko-p" inputmode="decimal" placeholder="0,00" value="${esc(SKO.p)}"></label>
 <div class="sub" id="ko-b">${skxHint(x)}</div>
 ${on.length?`<button type="button" class="btn alt" data-skprix${SKO.b?' disabled':''}><span>✓ Changer le prix</span></button>`:''}
-<div class="stk-w">${row('m','Annonce aux membres','Dans « Annonces », avec la photo et le prix')}${adm?row('b','Ma Boutique',x.shp?'Le remettre en vente':'Photo, prix et stock déjà remplis'):''}${adm&&(x.sl&&x.sl.w||skxWn(x))?row('w','Whatnot','Avec l’annonce express'):''}${row('a','Ailleurs','Vinted, Cardmarket, en main propre… : je le note seulement')}</div></div>`}
+<div class="stk-w">${row('m','Annonce aux membres','Dans « Annonces », avec la photo et le prix')}${adm?row('b','Ma Boutique',x.shp?'Le remettre en vente':'Photo, prix et stock déjà remplis'):''}${x.sl&&x.sl.w||skxWn(x)?row('w','Whatnot','Avec l’annonce express'):''}${row('a','Ailleurs','Vinted, Cardmarket, en main propre… : je le note seulement')}</div></div>`}
 function skxHint(x){const p=nb(x.p),s=nb(SKO.p),ct=skxCote(x),a=[];if(ct>0)a.push('Cote Cardmarket : <b>'+eur(ct)+'</b>');if(p>0&&s>0)a.push('bénéfice prévu : <b style="color:'+tvCol(s-p)+'">'+tvSg(s-p)+'</b> pièce');return a.join(' · ')||'Choisis ton prix, puis où tu le vends.'}
-function skxWn(x){try{return !!(x.cid&&WN.info&&WN.info.cle&&wnxFind(x.cid).some(c=>c.id===x.cid))}catch(_){return false}}
+function skxWn(x){try{return !!(x.cid&&WN.info&&WN.info.cle&&WN.uid===(SBS&&SBS.uid)&&wnxFind(x.cid).some(c=>c.id===x.cid))}catch(_){return false}}
 /* prix choisi dans la feuille ouverte ; 0 si manquant */
 function skxPrice(x){const p=Math.round(nb(SKO.p)*100)/100;if(!(p>0)){toast('Indique ton prix de vente');const i=document.getElementById('ko-p');if(i)i.focus();return 0}x.s=String(p);saveX();return p}
 const skxDone=(x,t)=>{SKO.id='';SKO.m='';toast(t);render()};
@@ -12064,7 +12083,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='29 déc. 2026 · 227';
+const BUILD='30 déc. 2026 · 228';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 
@@ -12074,7 +12093,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  if(!SBS){toast('Tu n’es pas connecté');return}
  if(!DELC){DELC=1;b.textContent='⚠️ Touche encore pour supprimer définitivement ton compte';b.classList.add('cf');setTimeout(()=>{DELC=0;if(b.isConnected){b.textContent='🗑️ Supprimer mon compte';b.classList.remove('cf')}},6000);return}
  DELC=0;b.disabled=true;b.textContent='Suppression…';
- try{const t=await sbTok(),r=await sbFetch('/rest/v1/rpc/supprimer_mon_compte',{method:'POST',headers:{Authorization:'Bearer '+t},body:'{}'});if(!r.ok)throw 0;
+ try{if(WN.info&&WN.info.cle&&WN.uid===SBS.uid&&!WN.info.admin)try{await wnRpc('wn_cle',{p_cle:''})}catch(_){}const t=await sbTok(),r=await sbFetch('/rest/v1/rpc/supprimer_mon_compte',{method:'POST',headers:{Authorization:'Bearer '+t},body:'{}'});if(!r.ok)throw 0;
   SBS=null;SBAUTO=false;SBMSG='';try{localStorage.removeItem('fb_sbs');localStorage.removeItem('fb_syncat');localStorage.setItem('fb_sba','0')}catch(_){}
   toast('Compte supprimé ✓ · ta collection reste sur ce téléphone');render()}
  catch(_){b.disabled=false;b.textContent='🗑️ Supprimer mon compte';toast('Suppression impossible pour le moment : réessaie')}},true);
@@ -16716,6 +16735,7 @@ const TG={n:'Nouveau',a:'Amélioré',c:'Corrigé'};
 
 /* ---------- le journal : une entrée par version (la plus récente en haut) ---------- */
 const MJV=[
+{"v": 228, "d": "2026-12-30", "it": [["n", "📢", "Tes annonces Whatnot depuis l’appli", "Tu vends sur Whatnot ? Dans le Carnet de ventes, connecte ton compte avec ta clé API : tape le numéro d’une carte et son prix, l’appli crée l’annonce avec la photo, le titre et la description. Ta clé est gardée chiffrée et tu peux la supprimer quand tu veux.", "trade"]]},
 {"v": 227, "d": "2026-12-29", "it": [["a", "🗂️", "Fusion World : séries mieux rangées", "Dans la bande « Mes séries », les Manga et Story Boosters (SB01, SB02, ST01) sont maintenant séparés des promos et coffrets anniversaire. FS12 et PROMO n’y sont plus en double.", "coll"]]},
 {"v": 226, "d": "2026-12-29", "it": [["n", "🃏", "Super Divers : AP1, AP2 et 40th Anniversary", "Trois séries à part dans Dragon Ball Super Divers : Advance Pack 1 (30 cartes), Advance Pack 2 (31 cartes) et l’édition 40th Anniversary APT (62 cartes). Les cartes déjà cochées dans « Cartes hors série » y sont aussi.", "coll"], ["f", "🐉", "Toutes tes cartes comptent", "Les cartes Super Divers, les anciennes collections, les Masters et les cartes anglaises comptent maintenant dans les Dragon Balls, le rang, les succès et l’activité du jour. Les ajouts déjà faits à la main sont rattrapés.", "dball"]]},
 {"v": 225, "d": "2026-12-29", "it": [["a", "💎", "Les Alt Art à part", "Dans la vitrine et les filtres, L, C, UC, R, SR et SCR ne comptent plus que les cartes normales. Les Alt Art sont seulement dans ALT. Touche ALT puis une rareté pour voir par exemple les SR Alt Art.", "coll"]]},

@@ -12087,7 +12087,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='30 déc. 2026 · 231';
+const BUILD='30 déc. 2026 · 232';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 
@@ -16809,6 +16809,7 @@ window.__sc={SC,Eng,sdvPack,sdTwins,famPick,okR,scPh,cLab,serOf,rkOf,setLock,stI
 </script><script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script><script>
 /* ===== MAJ : « Mises à jour » — chaque version datée, guide de toutes les fonctions, alerte et installation des nouvelles versions =====
    Nouvelle version : ajouter un bloc {v,d,it:[[type,icône,titre,texte,écran]]} tout en haut de MJV, monter BUILD,
+   (sauf ce qui concerne seulement le gérant ou son site de vente : ne rien mettre dans MJV)
    et publier docs/version.json avec le même numéro, par exemple {"v":53,"build":"31 oct. 2026 · 53"}.
    type : n = nouveau · a = amélioré · c = corrigé — écran (facultatif) : une clé de GO, ou une valeur de data-go */
 (function(){
@@ -16826,9 +16827,6 @@ const TG={n:'Nouveau',a:'Amélioré',c:'Corrigé'};
 
 /* ---------- le journal : une entrée par version (la plus récente en haut) ---------- */
 const MJV=[
-{"v": 231, "d": "2026-12-30", "it": [["a", "📝", "Descriptions automatiques sur le site", "Les articles envoyés sur le site de la boutique ont maintenant une description écrite toute seule : nom, numéro, version, rareté, extension et envoi. Réservé au compte gérant.", "trade"]]},
-{"v": 230, "d": "2026-12-30", "it": [["a", "🌐", "Du Stock vers le site de la boutique", "Carnet de ventes, onglet Stock : « Mettre en vente » propose maintenant « Mon site ». La carte part sur le site avec son prix, sa quantité et sa photo, et le stock se suit des deux côtés. Visible seulement par le compte gérant.", "trade"]]},
-{"v": 229, "d": "2026-12-30", "it": [["n", "🌐", "Boutique web gérée depuis l’appli", "Le gérant peut mettre ses cartes, boosters et displays sur le site de la boutique directement depuis l’appli : numéro, prix, quantité et photos. Visible seulement par le compte gérant.", ""]]},
 {"v": 228, "d": "2026-12-30", "it": [["n", "📢", "Tes annonces Whatnot depuis l’appli", "Tu vends sur Whatnot ? Dans le Carnet de ventes, connecte ton compte avec ta clé API : tape le numéro d’une carte et son prix, l’appli crée l’annonce avec la photo, le titre et la description. Ta clé est gardée chiffrée et tu peux la supprimer quand tu veux.", "trade"]]},
 {"v": 227, "d": "2026-12-29", "it": [["a", "🗂️", "Fusion World : séries mieux rangées", "Dans la bande « Mes séries », les Manga et Story Boosters (SB01, SB02, ST01) sont maintenant séparés des promos et coffrets anniversaire. FS12 et PROMO n’y sont plus en double.", "coll"]]},
 {"v": 226, "d": "2026-12-29", "it": [["n", "🃏", "Super Divers : AP1, AP2 et 40th Anniversary", "Trois séries à part dans Dragon Ball Super Divers : Advance Pack 1 (30 cartes), Advance Pack 2 (31 cartes) et l’édition 40th Anniversary APT (62 cartes). Les cartes déjà cochées dans « Cartes hors série » y sont aussi.", "coll"], ["f", "🐉", "Toutes tes cartes comptent", "Les cartes Super Divers, les anciennes collections, les Masters et les cartes anglaises comptent maintenant dans les Dragon Balls, le rang, les succès et l’activité du jour. Les ajouts déjà faits à la main sont rattrapés.", "dball"]]},

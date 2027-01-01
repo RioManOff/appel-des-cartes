@@ -12087,7 +12087,7 @@ function valSheet(){if(!S.vsh)return '';
 ${top.length?`<h2>Ce qui pèse le plus</h2><div class="panel">${top.map(c=>`<div class="ap-tr"><span class="vnth sm">${art({...c,own:1,ver:'Normal'})}</span><span class="ap-tn"><b>${esc(c.name||c.id)}</b><small>${c.id.replace(/_ALT\d?$/,'')}${c.ver!=='Normal'?' · Alt Art':''}${c.own>1?' · ×'+c.own:''}</small></span><span class="ap-tv"><b>${eur(pxv(c)*c.own)}</b>${c.own>1?`<small>${c.own} × ${eur(pxv(c))}</small>`:''}</span></div>`).join('')}</div>`:''}
 <button class="btn" data-close style="margin-top:12px">Fermer</button></div></div>`}
 /* ===== Réglages v2 ===== */
-const BUILD='30 déc. 2026 · 232';
+const BUILD='1 janv. 2027 · 233';
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('#mj li[data-mjgo]')){e.preventDefault();e.target.click()}});
 const agoFr=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.floor(m/60);if(h<24)return 'il y a '+h+' h';const d=Math.floor(h/24);return 'il y a '+d+' jour'+(d>1?'s':'')};
 
@@ -13492,7 +13492,7 @@ async function shApi(path,o){o=o||{};const h=Object.assign({},o.headers||{});if(
   if(r.status===204)return null;const t=await r.text();return t?JSON.parse(t):null}
 const shErr=e=>{const m=String(e&&e.message||'');return /Failed to fetch|NetworkError|Load failed/i.test(m)?'Pas de connexion internet : vérifie ton réseau puis réessaie':/JWT|token/i.test(m)?'Reconnecte-toi dans Réglages':e&&e.status>=500?'La boutique ne répond pas pour le moment : réessaie dans un instant':m||'Erreur inconnue : réessaie'};
 async function shLoad(force){if(SHP.busy||(!force&&SHP.ok&&Date.now()-SHP.t<60000))return;SHP.busy=true;SHP.err='';
-  try{const i=await shApi('/rest/v1/rpc/shop_info',{method:'POST',body:'{}'});SHP.ok=1;SHP.admin=!!(i&&i.admin);mwFlag();SHP.nouv=+(i&&i.nouvelles)||0;SHP.msgs=+(i&&i.messages)||0;
+  try{const i=await shApi('/rest/v1/rpc/shop_info',{method:'POST',body:'{}'});SHP.ok=1;SHP.admin=!!(i&&i.admin);SHP.web=SHP.admin||(!!SBS&&await shApi('/rest/v1/rpc/bq_est_gerant',{method:'POST',body:'{}'}).then(v=>v===true,()=>false));mwFlag();SHP.nouv=+(i&&i.nouvelles)||0;SHP.msgs=+(i&&i.messages)||0;
     const [st,pr]=await Promise.all([shApi('/rest/v1/shop_settings?id=eq.1&select=data'),shApi('/rest/v1/shop_products?select=*&order=ordre.asc,id.desc')]);
     SHP.set=(st&&st[0]&&st[0].data)||{};SHP.prods=Array.isArray(pr)?pr:[];SHP.t=Date.now();
     if(SHP.admin&&!SHP.autoRm&&sh3dGone().length){SHP.autoRm=1;setTimeout(sh3dRmAuto,50)}
@@ -13543,7 +13543,7 @@ function shTop(){const n=shCartN();
   return `<div class="shx-hd"><div class="shx-top"><button type="button" class="shx-x" data-affx aria-label="Fermer la boutique">✕</button><h2>Boutique</h2>`+
    (SHP.ok===1?`<button type="button" class="shx-cartb${SHP.v==='cart'?' on':''}" data-shv="cart" aria-label="Panier : ${n} ${shPl(n,'article')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L20.6 8H6.1"/><circle cx="10" cy="19.6" r="1.4"/><circle cx="17" cy="19.6" r="1.4"/></svg>${n?`<i>${n}</i>`:''}</button>`:'<span class="shx-cartb" aria-hidden="true"></span>')+`</div>${shTabs()}</div>`}
 function shTabs(){const b=(v,l,n,on)=>`<button type="button" class="shx-tab${on?' on':''}" data-shv="${v}" ${on?'aria-current="page"':''}>${l}${n?` <i>${n}</i>`:''}</button>`,V=SHP.v;
-  return `<div class="shx-tabs" role="navigation" aria-label="Boutique">${SHP.ok===1?b('list','Produits',0,V==='list'||V==='prod'||(V==='edit'&&SHP.edFrom!=='adm'))+(SBS?b('mine','Mes commandes',SHP.admin?0:SHP.msgs,V==='mine'):''):''}${b('amz','Amazon',0,V==='amz')}${SHP.admin?b('adm','Gérer',SHP.nouv+SHP.msgs,V==='adm'||(V==='edit'&&SHP.edFrom==='adm')):''}</div>`}
+  return `<div class="shx-tabs" role="navigation" aria-label="Boutique">${SHP.ok===1?b('list','Produits',0,V==='list'||V==='prod'||(V==='edit'&&SHP.edFrom!=='adm'))+(SBS?b('mine','Mes commandes',SHP.admin?0:SHP.msgs,V==='mine'):''):''}${b('amz','Amazon',0,V==='amz')}${SHP.admin||SHP.web?b('adm','Gérer',SHP.admin?SHP.nouv+SHP.msgs:MW.cmd,V==='adm'||(V==='edit'&&SHP.edFrom==='adm')):''}</div>`}
 /* ---------- vitrine ---------- */
 function shList(){const s=SHP.set,L=SHP.prods,vis=L.filter(p=>p.actif||SHP.admin);
   const head=`<div class="shx-intro"><h3>${esc(s.titre||'Ma boutique')}</h3>${s.intro?`<p>${esc(s.intro)}</p>`:''}</div>`;
@@ -13631,7 +13631,7 @@ function shMine(){if(!SBS)return '<div class="shx-empty"><span aria-hidden="true
   return `<h3 class="shx-h1">Mes commandes</h3>`+(SHP.orders.length?SHP.orders.map(o=>shOrderCard(o,false)).join(''):'<div class="shx-empty"><span aria-hidden="true">📦</span><p>Tu n’as pas encore passé de commande.</p><button type="button" class="btn" data-shv="list">Voir les produits</button></div>')}
 async function shLoadMine(){if(!SBS)return;await shLoadUnr();try{SHP.orders=await shApi('/rest/v1/shop_orders?select=id,user_id,articles,total,statut,suivi,created_at&user_id=eq.'+encodeURIComponent(SBS.uid)+'&order=id.desc&limit=50')||[]}catch(e){SHP.orders=[];toast(shErr(e))}shDraw(1)}
 /* ---------- gérer (gérant) ---------- */
-function shAdm(){const sw=`<div class="shx-seg"><button type="button" aria-pressed="${SHP.aTab==='cmd'}" data-shatab="cmd">Commandes${SHP.nouv?` <i>${SHP.nouv}</i>`:''}</button><button type="button" aria-pressed="${SHP.aTab==='prod'}" data-shatab="prod">Produits <small>${SHP.prods.length}</small></button><button type="button" aria-pressed="${SHP.aTab==='web'}" data-shatab="web">🌐 Mon site${MW.cmd?` <i>${MW.cmd}</i>`:''}</button></div>`;
+function shAdm(){if(!SHP.admin)return mwHtml();const sw=`<div class="shx-seg"><button type="button" aria-pressed="${SHP.aTab==='cmd'}" data-shatab="cmd">Commandes${SHP.nouv?` <i>${SHP.nouv}</i>`:''}</button><button type="button" aria-pressed="${SHP.aTab==='prod'}" data-shatab="prod">Produits <small>${SHP.prods.length}</small></button><button type="button" aria-pressed="${SHP.aTab==='web'}" data-shatab="web">🌐 Mon site${MW.cmd?` <i>${MW.cmd}</i>`:''}</button></div>`;
   if(SHP.aTab==='prod')return sw+shAdmProds();
   if(SHP.aTab==='web')return sw+mwHtml();
   if(SHP.aOrders===null){shLoadAdm();return sw+'<p class="sub shx-wait">Chargement…</p>'}
@@ -13673,7 +13673,7 @@ function shAmz(){const L=(AFF&&AFF.items||[]).filter(x=>x&&affUrl(x.url));const 
    '<p class="aff-n">En tant que Partenaire Amazon, L’Appel des Cartes réalise un bénéfice sur les achats remplissant les conditions requises. Le prix ne change pas pour toi.</p>'}
 /* ---------- affichage ---------- */
 function shBody(){if(SHP.ok!==1&&SHP.v!=='amz'){if(SHP.ok===-1)SHP.v='amz';else return SHP.err?`<div class="shx-empty"><span aria-hidden="true">📡</span><p>${esc(SHP.err)}</p><button type="button" class="btn alt" data-shretry>Réessayer</button></div>`:'<div class="shx-skel" role="status" aria-label="Chargement de la boutique"><i></i><i></i><i></i><i></i></div>'}
-  return SHP.v==='prod'?shProdView():SHP.v==='cart'?shCart():SHP.v==='mine'?shMine():SHP.v==='adm'&&SHP.admin?shAdm():SHP.v==='edit'&&SHP.admin?shEdit():SHP.v==='amz'?shAmz():shList()}
+  return SHP.v==='prod'?shProdView():SHP.v==='cart'?shCart():SHP.v==='mine'?shMine():SHP.v==='adm'&&(SHP.admin||SHP.web)?shAdm():SHP.v==='edit'&&SHP.admin?shEdit():SHP.v==='amz'?shAmz():shList()}
 function shBars(){if(SHP.ok!==1)return '';return SHP.v==='prod'?shBuyBar():SHP.v==='list'?shCartBar():''}
 function shDraw(keep){const o=document.getElementById('aff-sh');if(!o)return;const d=o.querySelector('.aff-d'),y=d?d.scrollTop:0;
   /* on garde le focus clavier sur le même bouton après le nouvel affichage */
@@ -13775,8 +13775,8 @@ const MW={L:null,q:'',pick:'',f:null,busy:0,up:0,cmd:0,err:'',del:''},MW_URL='ht
 const MW_TYPES=['Carte','Booster','Display','Lot','Accessoire','Autre'],MW_ETATS=['Mint','Near Mint','Excellent','Good','Played','Neuf, scellé'],MW_LANG=['Japonais','Français','Anglais'];
 const mwPub=()=>SBC.url+'/storage/v1/object/public/bq-photos/',mwImg=u=>typeof u==='string'&&u.startsWith(mwPub())&&/^[\w.-]+$/.test(u.slice(mwPub().length))?u:shImg(u);
 const mwNew=()=>({id:null,type:'Carte',nom:'',numero:'',extension:'',rarete:'',prix:'',stock:'1',etat:'Near Mint',langue:'',description:'',photos:[],visible:true});
-function mwFlag(){try{if(!SBS)return;if(SHP.admin)localStorage.setItem('mw_ok',SBS.uid);else if(localStorage.getItem('mw_ok')===SBS.uid)localStorage.removeItem('mw_ok')}catch(e){}}
-function mwOn(){try{return !!SBS&&(SHP.admin||localStorage.getItem('mw_ok')===SBS.uid)}catch(e){return false}}
+function mwFlag(){try{if(!SBS)return;if(SHP.web)localStorage.setItem('mw_ok',SBS.uid);else if(localStorage.getItem('mw_ok')===SBS.uid)localStorage.removeItem('mw_ok')}catch(e){}}
+function mwOn(){try{return !!SBS&&(SHP.web||localStorage.getItem('mw_ok')===SBS.uid)}catch(e){return false}}
 async function mwLoad(){MW.err='';try{const [p,c]=await Promise.all([shApi('/rest/v1/bq_produits?select=*&order=cree_le.desc'),shApi('/rest/v1/bq_commandes?select=id&statut=in.(attente,payee)&limit=200')]);MW.L=p||[];MW.cmd=(c||[]).length}catch(e){MW.L=[];MW.err=shErr(e)}shDraw(1)}
 function mwFind(q){q=String(q||'').trim();if(/\d/.test(q))return wnxFind(q);if(q.length<3)return [];const n=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),k=n(q),o=[],seen=new Set();try{msBindInit()}catch(e){}
   for(const c of cards.concat(MS_ALL||[])){if(c&&c.id&&!seen.has(c.id)&&n(c.name).includes(k)){seen.add(c.id);o.push(c);if(o.length>=12)break}}return o}
@@ -13815,7 +13815,7 @@ async function mwUpload(files){const f=MW.f;if(!f||MW.up)return;const L=[...file
     if(!r.ok)throw new Error(r.status===400||r.status===403?'Envoi refusé : es-tu bien connecté avec le compte gérant ?':'Envoi de la photo impossible');f.photos.push(mwPub()+n)}catch(e){toast(shErr(e));break}}MW.up=0;shDraw(1)}
 /* depuis la fiche d'une carte : ouvre le formulaire déjà rempli */
 function mwOpen(id){const c=HC(id);if(!c)return;MW.f=mwNew();MW.f.langue=cards.some(x=>x.id===id)?'Japonais':'Français';MW.q=id;MW.pick=id;S.sel=null;S.msel=null;render();affOpen();let n=0;
-  const go=()=>{if(++n>75){toast('La Boutique ne répond pas : réessaie');return}if(!document.getElementById('aff-sh'))return;if(SHP.ok!==1){setTimeout(go,200);return}if(!SHP.admin){MW.f=null;toast('Réservé au compte gérant');return}shGo('adm',{aTab:'web'})};go()}
+  const go=()=>{if(++n>75){toast('La Boutique ne répond pas : réessaie');return}if(!document.getElementById('aff-sh'))return;if(SHP.ok!==1){setTimeout(go,200);return}if(!SHP.web){MW.f=null;toast('Réservé au compte gérant');return}shGo('adm',{aTab:'web'})};go()}
 function mwBtn(h,id){return h&&id&&mwOn()?h.replace(/<button class="btn"[^>]* data-(?:close|msclose)[^>]*>|<button[^>]*class="btn[^>]*data-(?:close|msclose)[^>]*>/,m=>`<button type="button" class="btn alt mw-sb" data-mwcard="${esc(id)}">🌐 Mettre sur mon site</button>`+m):h}
 {const f0=sheet;sheet=function(){return mwBtn(f0.apply(this,arguments),S.sel)}}
 {const f1=msSheet;msSheet=function(){return mwBtn(f1.apply(this,arguments),S.msel)}}

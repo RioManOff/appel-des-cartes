@@ -13441,7 +13441,7 @@ async function affOpen(){affClose();if(!AFF)await affLoad();
  o.innerHTML=`<div role="dialog" aria-modal="true" aria-label="Boutique" class="aff-d"><div class="aff-top"><h2>🛒 Boutique</h2><button type="button" class="sr-x" data-affx aria-label="Fermer">✕</button></div>${body}<p class="aff-n">En tant que Partenaire Amazon, L’Appel des Cartes réalise un bénéfice sur les achats remplissant les conditions requises. Le prix ne change pas pour toi.</p></div>`;
  o.addEventListener('click',e=>{if(e.target===o||(e.target.closest&&e.target.closest('[data-affx]')))affClose()});
  document.body.appendChild(o);document.addEventListener('keydown',affKey);const x=o.querySelector('[data-affx]');if(x)try{x.focus({preventScroll:true})}catch(_){}}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-affshop]');if(!t)return;e.stopPropagation();S.menu=false;S.mnmore=false;render();affOpen()},true);
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-affshop]');if(!t)return;e.stopPropagation();S.menu=false;S.mnmore=false;render();window.open('https://appel-des-cartes.lappeldescartes.workers.dev','_blank','noopener')},true);
 /* ===== AFF-SHOP:END ===== */
 
 /* ===== NOTIF-GO : toucher une notification ouvre le bon endroit (message privé, chat général, boutique) ===== */
